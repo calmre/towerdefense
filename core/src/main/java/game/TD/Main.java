@@ -1,111 +1,130 @@
 package game.TD;
 
+import com.badlogic.ashley.core.Engine;
+import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FillViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.badlogic.gdx.Gdx;
+import game.TD.entities.enemies.EnemyFactory;
+import game.TD.entities.towers.TowerFactory;
+import game.TD.entities.towers.TowerType;
+import com.badlogic.gdx.math.Vector2;
+import game.TD.systems.*;
 
+import java.util.Arrays;
+import java.util.List;
 
+import static game.TD.entities.enemies.EnemyType.BASIC;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
+    private static final int WORLD_WIDTH = 1600;
+    private static final int WORLD_HEIGHT = 900;
+    private static float centerX = WORLD_WIDTH / 2f;
+    private static float centerY = WORLD_HEIGHT / 2f;
     private SpriteBatch batch;
-    private Texture map, towerSheet;
-    TextureRegion towerSprite;
+    private Texture map;
     private OrthographicCamera camera;
     private Viewport viewport;
     private ShapeRenderer shapeRenderer;
-    private Stage stage;
-    private Label debugText;
+    private Engine engine;
 
+    private RenderSystem renderSystem;
+    private int wave = 1;
 
-
-    private static final int WORLD_WIDTH = 1600;
-    private static final int WORLD_HEIGHT = 900;
 
 
     @Override
     public void create() {
         batch = new SpriteBatch();
-        map = new Texture("map/straight.png");
-        towerSheet = new Texture("towers/basic_tower.png");
+        Texture initialMap = new Texture("map/straight.png");
 
 
+        // Setup camera and viewport
         camera = new OrthographicCamera();
-        viewport = new FitViewport(WORLD_WIDTH,WORLD_HEIGHT,camera);
+        viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         viewport.apply();
-
-        stage = new Stage(viewport);
-        Gdx.input.setInputProcessor(stage);
-
-
-        camera.position.set(WORLD_HEIGHT/2f,WORLD_HEIGHT/2f,0);
-        camera.zoom -= 0.3f;
+        camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
         camera.update();
-        int offsetX = 25;  // Adjust these to match the correct part of your sprite sheet
-        int offsetY = 17;
-        int frameWidth = 80;  // Change this to your sprite width
-        int frameHeight = 80; // Change this to your sprite height
 
-        // This creates a 2D array of TextureRegions
-        towerSprite = new TextureRegion(towerSheet,offsetX,offsetY,frameWidth, frameHeight);
 
+        engine = new Engine();
+        engine.addSystem(new ShootingSystem());
+        engine.addSystem(new BulletSystem());
+        engine.addSystem(new EnemySystem());
+        engine.addSystem(new WaypointSystem());
+
+
+
+
+        renderSystem = new RenderSystem(camera, batch, initialMap);
+        engine.addSystem(renderSystem);
+
+        // Create and add entities to Ashley engine
+
+        List<Vector2> path = Arrays.asList(
+            new Vector2(100, 400),  // Start
+            new Vector2(500, 400),  // Move right
+            new Vector2(500, 700),  // Move up
+            new Vector2(900, 700),  // Move right
+            new Vector2(1300, 500)  // Move down & exit
+        );
+
+        List<Vector2> straight = Arrays.asList(
+            new Vector2(5,centerY-40),  // Start
+            new Vector2(1500, centerY-40)  // Move down & exit
+        );
+
+
+
+        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, centerX, centerY+10);
+        engine.addEntity(basicTower);
+
+        spawnEnemies(straight);
 
         shapeRenderer = new ShapeRenderer();
+
+
+    }
+
+    private void spawnEnemies(List<Vector2> path) {
+        for (int i = 0; i < 5; i++) { // Spawns 5 enemies
+            Entity enemy = EnemyFactory.createBasicEnemy(BASIC, 5, centerY-40, path);
+            engine.addEntity(enemy);
+        }
+    }
+
+    private void nextWave() {
+        wave++;
+        String newMapPath = "map/straight_wave_" + wave + ".png";  // Example file naming
+        if (Gdx.files.internal(newMapPath).exists()) {  // Ensure file exists
+            renderSystem.updateMap(new Texture(newMapPath));
+        }
     }
 
     @Override
     public void resize(int width, int height) {
-        viewport.update(width, height, true); // Recalculate viewport when the window size changes
+        viewport.update(width, height, true);
     }
-
 
     @Override
     public void render() {
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
         batch.setProjectionMatrix(camera.combined);
 
-        float towerX = WORLD_WIDTH/2f-towerSprite.getRegionWidth()/2f;
-        float towerY = WORLD_HEIGHT/2f+20;
+        float deltaTime = Gdx.graphics.getDeltaTime();
+        engine.update(deltaTime);
 
-        batch.begin();
-        batch.draw(map,0,0,WORLD_WIDTH,WORLD_HEIGHT);
-        batch.draw(towerSprite, towerX,towerY);
-        batch.end();
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.SPACE)) {
+            nextWave();
+        }
 
-        drawBorder(towerSprite,towerX,towerY);
     }
 
-    @Override
-    public void dispose() {
-        batch.dispose();
-        map.dispose();
-    }
-
-
-    private void drawBorder(TextureRegion region, float x, float y) {
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.RED);
-
-        // Get the width and height from the TextureRegion
-        float width = region.getRegionWidth();
-        float height = region.getRegionHeight();
-
-        // Adjust so it matches the sprite's position exactly
-        float scaleFactor = camera.zoom;
-        shapeRenderer.rect(x, y, width, height);
-
-        shapeRenderer.end();
-    }
 }

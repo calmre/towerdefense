@@ -1,0 +1,16 @@
+{
+  "waves": [
+    {
+      "waveNumber": 1,
+      "enemyType": "BASIC",
+      "count": 5,
+      "interval": 0.5
+    },
+    {
+      "waveNumber": 2,
+      "enemyType": "BASIC",
+      "count": 50,
+      "interval": 1
+    }
+  ]
+}
