@@ -16,44 +16,38 @@ import java.util.List;
 
 public class EnemyFactory {
 
-    //private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/towers.atlas"));
-
-    private static final Texture ENEMY_TEXTURE = new Texture("entity/beetle_enemy.png");
-
-    public static Entity createBasicEnemy(EnemyType enemyType, float x, float y, List<Vector2> waypoints) {
+    //private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemies.atlas"));
+    private static final Texture BASIC_TEXTURE = new Texture("entity/beetle_enemy.png");
+    public static Entity createEnemy(EnemyType enemyType, float x, float y, List<Vector2> waypoints) {
         TextureRegion enemyRegion;
-        float health = 1;
-        float speed = 100;
-    /*
+        float health;
+        float speed;
+
         switch (enemyType) {
             case BASIC:
-                enemyRegion = ATLAS.findRegion("row-1-column-1");
-                float health = 0;
-                float speed = 0;
+                //enemyRegion = ATLAS.findRegion("basic_enemy"); // Use correct atlas region name
+                health = 100;
+                speed = 50;
                 break;
             case GRUNT:
-                enemyRegion = ATLAS.findRegion("sniper_tower");
-                float health = 0;
-            float speed = 0;
+                //enemyRegion = ATLAS.findRegion("grunt_enemy");
+                health = 150;
+                speed = 40;
                 break;
             case FAST:
-                enemyRegion = ATLAS.findRegion("cannon_tower");
-                float health = 0;
-            float speed = 0;
+               //enemyRegion = ATLAS.findRegion("fast_enemy");
+                health = 80;
+                speed = 80;
                 break;
             default:
-                throw new IllegalArgumentException("Unknown Tower Type!");
+                throw new IllegalArgumentException("Unknown Enemy Type!");
         }
-        */
-
 
         Entity enemy = new Entity();
         enemy.add(new PositionComponent(x, y));
         enemy.add(new VelocityComponent(speed));
         enemy.add(new WaypointComponent(waypoints));
-        enemy.add(new SpriteComponent(new Sprite(ENEMY_TEXTURE)));
-
-
+        enemy.add(new SpriteComponent(new Sprite(BASIC_TEXTURE)));
 
         return enemy;
     }
