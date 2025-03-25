@@ -62,6 +62,7 @@ public class RenderSystem extends EntitySystem {
         batch.end();
 
         renderZoomedRectangle();
+        renderTowerRange();
 
     }
 
@@ -89,6 +90,21 @@ public class RenderSystem extends EntitySystem {
 
         // Draw the rectangle
         shapeRenderer.rect(centerX, centerY, width, height);
+
+        shapeRenderer.end();
+    }
+    
+    private void renderTowerRange(){
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(Color.BLUE);
+
+        float centerX = camera.position.x;
+        float centerY = camera.position.y;
+           
+        
+        // Draw the rectangle
+        shapeRenderer.circle(centerX, centerY, 100);
 
         shapeRenderer.end();
     }
