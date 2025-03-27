@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 
 public class TowerTrackingSystem extends EntitySystem {
-    private ImmutableArray<Entity> towerEntities;
+    private ImmutableArray<Entity> towerEntities,bullets;
     private ImmutableArray<Entity> enemyEntities;
 
     @Override
@@ -19,17 +19,35 @@ public class TowerTrackingSystem extends EntitySystem {
         towerEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class, DirectionComponent.class, SpriteComponent.class).get());
         // Get all enemies
         enemyEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class).get()); // 🔥 Only get actual enemies
-
+        
+        bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, BulletComponent.class,DirectionComponent.class, SpriteComponent.class).get()); // 🔥 Only get actual enemies
 
     }
 
     @Override
     public void update(float deltaTime) {
-
+        
         for (Entity tower : towerEntities) {
             Entity frontmostEnemy = getFrontmostEnemy(tower, enemyEntities);
-            rotateTowerToEnemy(tower, frontmostEnemy);
+            TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+            float fireTimer = towerComp.fireTimer;
+            float fireRate = towerComp.fireRate;
+            fireTimer += deltaTime;
+            
+            if(frontmostEnemy!=null&& fireTimer>= fireRate){
+                shoot(tower,frontmostEnemy);
+                fireTimer = 0;
+            }
+            
         }
+
+    }
+    
+    
+    private void shoot(Entity tower,Entity frontmostEnemy){
+        
+        rotateTowerToEnemy(tower, frontmostEnemy);
+
 
     }
 
