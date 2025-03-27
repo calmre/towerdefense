@@ -52,6 +52,7 @@ public class TowerFactory {
         towerSprite.setPosition(x, y);
         tower.add(new SpriteComponent(towerSprite));
         tower.add(new TowerComponent(type, range, fireRate, damage)); // Attach tower stats
+        tower.add(new DirectionComponent(new Vector2(0, 1))); // Matches the sprite's actual direction
 
         return tower;
     }

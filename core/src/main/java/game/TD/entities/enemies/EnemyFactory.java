@@ -7,17 +7,13 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-import game.TD.components.PositionComponent;
-import game.TD.components.SpriteComponent;
-import game.TD.components.VelocityComponent;
-import game.TD.components.WaypointComponent;
+import game.TD.components.*;
 
 import java.util.List;
 
 public class EnemyFactory {
 
-    //private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemies.atlas"));
-    private static final Texture BASIC_TEXTURE = new Texture("entity/beetle_enemy.png");
+    private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemy.atlas"));
     public static Entity createEnemy(EnemyType enemyType, float x, float y, List<Vector2> waypoints) {
         TextureRegion enemyRegion;
         float health;
@@ -25,17 +21,17 @@ public class EnemyFactory {
 
         switch (enemyType) {
             case BASIC:
-                //enemyRegion = ATLAS.findRegion("basic_enemy"); // Use correct atlas region name
+                enemyRegion = ATLAS.findRegion("worm");
                 health = 100;
                 speed = 50;
                 break;
             case GRUNT:
-                //enemyRegion = ATLAS.findRegion("grunt_enemy");
+                enemyRegion = ATLAS.findRegion("crab");
                 health = 150;
                 speed = 40;
                 break;
             case FAST:
-               //enemyRegion = ATLAS.findRegion("fast_enemy");
+               enemyRegion = ATLAS.findRegion("beetle");
                 health = 80;
                 speed = 80;
                 break;
@@ -47,7 +43,8 @@ public class EnemyFactory {
         enemy.add(new PositionComponent(x, y));
         enemy.add(new VelocityComponent(speed));
         enemy.add(new WaypointComponent(waypoints));
-        enemy.add(new SpriteComponent(new Sprite(BASIC_TEXTURE)));
+        enemy.add(new EnemyComponent(health));
+        enemy.add(new SpriteComponent(new Sprite(enemyRegion)));
 
         return enemy;
     }

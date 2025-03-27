@@ -5,21 +5,24 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.EntitySystem;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import game.TD.components.PositionComponent;
-import game.TD.components.SpriteComponent;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+import game.TD.components.*;
 
 
 public class RenderSystem extends EntitySystem {
     private SpriteBatch batch;
     private OrthographicCamera camera;
     private Texture mapTexture;
-    private ImmutableArray<Entity> renderEntities;
+    private ImmutableArray<Entity> renderEntities,towerEntities;
     private ShapeRenderer shapeRenderer;// Store map texture
 
 
@@ -40,6 +43,7 @@ public class RenderSystem extends EntitySystem {
     @Override
     public void addedToEngine(Engine engine) {
         renderEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class).get());
+        towerEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class,SpriteComponent.class).get());
     }
 
     @Override
@@ -48,9 +52,11 @@ public class RenderSystem extends EntitySystem {
         batch.begin();
         batch.draw(mapTexture, 0, 0, 1600, 900); // Draw updated map
 
-        for (Entity entity : renderEntities) {
-            PositionComponent position = entity.getComponent(PositionComponent.class);
-            SpriteComponent spriteComponent = entity.getComponent(SpriteComponent.class);
+
+
+        for (Entity entities : renderEntities) {
+            PositionComponent position = entities.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = entities.getComponent(SpriteComponent.class);
 
             if (spriteComponent != null && spriteComponent.sprite != null) {
                 Sprite sprite = spriteComponent.sprite;
@@ -58,6 +64,8 @@ public class RenderSystem extends EntitySystem {
                 sprite.draw(batch);
             }
         }
+
+
 
         batch.end();
 
@@ -93,20 +101,36 @@ public class RenderSystem extends EntitySystem {
 
         shapeRenderer.end();
     }
-    
+
     private void renderTowerRange(){
         shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(Color.BLUE);
+        shapeRenderer.setColor(0, 0, 1, 0.1f); // Red color with 50% transparency
 
-        float centerX = camera.position.x;
-        float centerY = camera.position.y;
-           
-        
-        // Draw the rectangle
-        shapeRenderer.circle(centerX, centerY, 100);
+
+        for (Entity tower : towerEntities) { // Assuming 'towerEntities' holds all tower entities
+            PositionComponent position = tower.getComponent(PositionComponent.class);
+            TowerComponent towerComponent = tower.getComponent(TowerComponent.class);
+            SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
+
+            float towerWidth = spriteComponent.sprite.getWidth();
+            float towerHeight = spriteComponent.sprite.getHeight();
+
+
+            if (position != null && towerComponent != null) {
+                float centerX = position.position.x+towerWidth/2;
+                float centerY = position.position.y+towerHeight/2;
+                float range = towerComponent.range; // Tower's attack range
+
+                shapeRenderer.circle(centerX, centerY, range);
+            }
+        }
 
         shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND); // Disable blending after drawing
+
     }
 
 

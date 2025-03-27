@@ -62,6 +62,8 @@ public class Main extends ApplicationAdapter {
         engine.addSystem(new BulletSystem());
         engine.addSystem(new EnemySystem());
         engine.addSystem(new WaypointSystem());
+        engine.addSystem(new TowerTrackingSystem());
+
 
         renderSystem = new RenderSystem(camera, batch, initialMap);
         engine.addSystem(renderSystem);
@@ -74,7 +76,6 @@ public class Main extends ApplicationAdapter {
         waveManager = new WaveManager();
         waveManager.startNextWave(); // Start the first wave
 
-        System.out.println("Game started with waves loaded.");
     }
 
     @Override
