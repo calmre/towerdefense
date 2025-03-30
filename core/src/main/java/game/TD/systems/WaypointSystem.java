@@ -1,44 +1,48 @@
 package game.TD.systems;
 
-import com.badlogic.ashley.core.*;
-import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.EntitySystem;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.gdx.math.Vector2;
-import game.TD.components.PositionComponent;
-import game.TD.components.VelocityComponent;
-import game.TD.components.WaypointComponent;
+import com.badlogic.ashley.utils.ImmutableArray;
+import game.TD.components.*;
 
 public class WaypointSystem extends EntitySystem {
-    private ImmutableArray<Entity> entities;
+    private final ComponentMapper<PositionComponent> positionMapper = ComponentMapper.getFor(PositionComponent.class);
+    private final ComponentMapper<VelocityComponent> velocityMapper = ComponentMapper.getFor(VelocityComponent.class);
+    private final ComponentMapper<WaypointComponent> waypointMapper = ComponentMapper.getFor(WaypointComponent.class);
+    private final ComponentMapper<DirectionComponent> directionMapper = ComponentMapper.getFor(DirectionComponent.class);
 
-    @Override
-    public void addedToEngine(Engine engine) {
-        entities = engine.getEntitiesFor(Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class).get());
-    }
+    private static final float REACH_THRESHOLD = 1f; // Distance to consider waypoint reached
 
     @Override
     public void update(float deltaTime) {
+        ImmutableArray<Entity> entities = getEngine().getEntitiesFor(
+            Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class, DirectionComponent.class).get()
+        );
+
         for (Entity entity : entities) {
-            PositionComponent position = entity.getComponent(PositionComponent.class);
-            VelocityComponent velocity = entity.getComponent(VelocityComponent.class);
-            WaypointComponent waypoint = entity.getComponent(WaypointComponent.class);
+            PositionComponent pos = positionMapper.get(entity);
+            VelocityComponent velocity = velocityMapper.get(entity);
+            WaypointComponent waypoint = waypointMapper.get(entity);
+            DirectionComponent direction = directionMapper.get(entity);
 
-            if (waypoint.currentIndex >= waypoint.waypoints.size()) {
-                getEngine().removeEntity(entity); // Remove enemy when it reaches the last waypoint
-                continue;
-            }
+            if (waypoint == null || pos == null || velocity == null || direction == null) continue;
 
-            Vector2 target = waypoint.waypoints.get(waypoint.currentIndex);
-            Vector2 currentPosition = position.position; // No need to create a new Vector2
+            Vector2 target = waypoint.getCurrentTarget();
+            if (target == null) continue; // No more waypoints
 
-            // Compute direction to the next waypoint
-            Vector2 direction = target.cpy().sub(currentPosition).nor();
+            // Update direction based on current position and target
+            direction.direction.set(target).sub(pos.position).nor();
 
-            // Move enemy
-            currentPosition.add(direction.x * velocity.speed * deltaTime, direction.y * velocity.speed * deltaTime);
+            // Apply movement using direction and speed
+            pos.position.x += direction.direction.x * velocity.speed * deltaTime;
+            pos.position.y += direction.direction.y * velocity.speed * deltaTime;
 
-            // Check if enemy reached the waypoint **AFTER MOVING**
-            if (currentPosition.dst2(target) < (5 * 5)) { // Squared distance check (faster)
-                waypoint.currentIndex++; // Move to the next waypoint
+            // Check if enemy reached the current waypoint
+            if (pos.position.epsilonEquals(target, REACH_THRESHOLD)) {
+                waypoint.advanceToNextWaypoint();
             }
         }
     }

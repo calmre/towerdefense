@@ -122,7 +122,7 @@ public class RenderSystem extends EntitySystem {
             if (position != null && towerComponent != null) {
                 float centerX = position.position.x+towerWidth/2;
                 float centerY = position.position.y+towerHeight/2;
-                float range = towerComponent.range; // Tower's attack range
+                float range = towerComponent.getRange(); // Tower's attack range
 
                 shapeRenderer.circle(centerX, centerY, range);
             }

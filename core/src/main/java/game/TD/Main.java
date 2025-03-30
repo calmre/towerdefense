@@ -13,21 +13,21 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.EnemyComponent;
-import game.TD.components.PositionComponent;
 import game.TD.entities.enemies.EnemyFactory;
 import game.TD.entities.enemies.EnemyType;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
-import game.TD.waves.Wave;
+import game.TD.waves.WaveData;
+import game.TD.waves.WaveLoader;
 import game.TD.waves.WaveManager;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class Main extends ApplicationAdapter {
-    private static final int WORLD_WIDTH = 1600;
-    private static final int WORLD_HEIGHT = 900;
+    public static final int WORLD_WIDTH = 1600;
+    public static final int WORLD_HEIGHT = 900;
     private static final float centerX = WORLD_WIDTH / 2f;
     private static final float centerY = WORLD_HEIGHT / 2f;
 
@@ -36,14 +36,11 @@ public class Main extends ApplicationAdapter {
     private Viewport viewport;
     private Engine engine;
     private RenderSystem renderSystem;
-
     private WaveManager waveManager;
-    private float spawnTimer = 0f;
+    TowerTrackingSystem towerTrackingSystem;
 
-    private List<Vector2> path = Arrays.asList(
-        new Vector2(5, centerY - 40),
-        new Vector2(1500, centerY - 40)
-    );
+
+
 
     @Override
     public void create() {
@@ -58,13 +55,12 @@ public class Main extends ApplicationAdapter {
 
         // Initialize engine & systems
         engine = new Engine();
-        engine.addSystem(new ShootingSystem());
-        engine.addSystem(new BulletSystem());
         engine.addSystem(new EnemySystem());
         engine.addSystem(new WaypointSystem());
-        engine.addSystem(new TowerTrackingSystem());
-
-
+        engine.addSystem(new BulletSystem());
+        towerTrackingSystem = new TowerTrackingSystem();
+        engine.addSystem(towerTrackingSystem);
+        engine.addSystem(new ShootingSystem(towerTrackingSystem));
         renderSystem = new RenderSystem(camera, batch, initialMap);
         engine.addSystem(renderSystem);
 
@@ -72,11 +68,13 @@ public class Main extends ApplicationAdapter {
         Entity basicTower = TowerFactory.createTower(TowerType.BASIC, centerX, centerY + 10);
         engine.addEntity(basicTower);
 
-        // Initialize waves
-        waveManager = new WaveManager();
-        waveManager.startNextWave(); // Start the first wave
+        List<WaveData> waves = WaveLoader.loadWaves("waves.json");
+
+        waveManager = new WaveManager(engine,waves);
+        waveManager.startNextWave();
 
     }
+
 
     @Override
     public void render() {
@@ -87,43 +85,14 @@ public class Main extends ApplicationAdapter {
         engine.update(deltaTime);
 
         // Handle enemy spawning
-        spawnWaveEnemies(deltaTime);
+        waveManager.update(deltaTime);
 
-        // Advance waves when all enemies are gone AND space is pressed
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && isWaveComplete()) {
+        // Advance waves when space is pressed
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && waveManager.isWaveComplete()) {
             waveManager.startNextWave();
             System.out.println("Starting next wave...");
         }
     }
-
-    private void spawnWaveEnemies(float deltaTime) {
-        Wave currentWave = waveManager.getCurrentWave();
-        if (currentWave == null) return;
-
-        // Check if it's time to spawn an enemy
-        if (waveManager.shouldSpawnEnemy(deltaTime)) {
-            Entity enemy = EnemyFactory.createEnemy(
-                currentWave.enemyType,
-                path.get(0).x, path.get(0).y,
-                path
-            );
-            engine.addEntity(enemy);
-            System.out.println("Spawned enemy for wave " + currentWave.waveNumber);
-        }
-    }
-
-    private boolean isWaveComplete() {
-        int enemyCount = 0;
-
-        for (Entity entity : engine.getEntities()) {
-            if (entity.getComponent(EnemyComponent.class) != null) { // Ensure it's an enemy
-                enemyCount++;
-            }
-        }
-
-        return enemyCount == 0; // Only true if no enemies remain
-    }
-
 
     @Override
     public void resize(int width, int height) {

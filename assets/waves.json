@@ -1,16 +1,17 @@
-{
-  "waves": [
-    {
-      "waveNumber": 1,
-      "enemyType": "BASIC",
-      "count": 5,
-      "interval": 0.5
-    },
-    {
-      "waveNumber": 2,
-      "enemyType": "BASIC",
-      "count": 50,
-      "interval": 1
-    }
-  ]
-}
+[
+  {
+    "waveNumber": 1,
+    "enemies": [
+      { "type": "BASIC", "count": 5, "spawnInterval": 1.5,"path": "path_one" },
+      { "type": "GRUNT", "count": 3, "spawnInterval": 2.0,"path": "path_one" }
+    ],
+    "betweenTypes": 3
+  },
+  {
+    "waveNumber": 2,
+    "enemies": [
+      { "type": "FAST", "count": 6, "spawnInterval": 1.2, "path": "path_one" }
+    ],
+    "betweenTypes": 0
+  }
+]
