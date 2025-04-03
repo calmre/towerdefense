@@ -23,17 +23,17 @@ public class EnemyFactory {
         switch (enemyType) {
             case "BASIC":
                 texture = ATLAS.findRegion("worm");
-                health = 100;
+                health = 1;
                 speed = 150;
                 break;
             case "GRUNT":
                 texture = ATLAS.findRegion("crab");
-                health = 150;
+                health = 1;
                 speed = 100;
                 break;
             case "FAST":
                 texture = ATLAS.findRegion("beetle");
-                health = 80;
+                health = 1;
                 speed = 200;
                 break;
             default:

@@ -87,11 +87,10 @@ public class ShootingSystem extends EntitySystem {
         Vector2 direction = new Vector2(enemyPos.position).sub(towerPos.position).nor();
 
         Entity bullet = BulletFactory.createBullet(
-            towerPos.position.x, towerPos.position.y, BULLET_SPEED, direction
+            towerPos.position.x, towerPos.position.y, BULLET_SPEED, direction, towerComp.getRange()
         );
 
         getEngine().addEntity(bullet);
         towerComp.resetFireTimer();
-        System.out.println("Bullet fired at enemy!");
     }
 }

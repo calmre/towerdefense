@@ -3,47 +3,74 @@ package game.TD.systems;
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.math.Vector2;
-import game.TD.Main;
 import game.TD.components.*;
 
 public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> bullets;
+    private ImmutableArray<Entity> enemies;
 
     @Override
     public void addedToEngine(Engine engine) {
         bullets = engine.getEntitiesFor(Family.all(BulletComponent.class, PositionComponent.class, VelocityComponent.class).get());
+        enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class, PositionComponent.class).get());
     }
 
     @Override
     public void update(float deltaTime) {
-        for (int i = 0; i < bullets.size(); i++) {
-            Entity bullet = bullets.get(i);
-            PositionComponent pos = bullet.getComponent(PositionComponent.class);
+        Engine engine = getEngine();
+
+        for (Entity bullet : bullets) {
+            PositionComponent bulletPos = bullet.getComponent(PositionComponent.class);
+            BulletComponent bulletComp = bullet.getComponent(BulletComponent.class);
             VelocityComponent vel = bullet.getComponent(VelocityComponent.class);
             DirectionComponent dir = bullet.getComponent(DirectionComponent.class);
 
-            if (dir == null || pos == null || vel == null) continue;
+            if (bulletPos == null || vel == null || dir == null || bulletComp == null) continue;
 
-            // Move bullet in the given direction
-            pos.position.add(dir.direction.x * vel.speed * deltaTime,
+            // Move bullet
+            bulletPos.position.add(dir.direction.x * vel.speed * deltaTime,
                 dir.direction.y * vel.speed * deltaTime);
 
-            // Check if bullet is out of bounds
-            if (isOffScreen(pos.position)) {
-                getEngine().removeEntity(bullet); // Remove bullet when it goes out of bounds
+            // Check for collisions with enemies
+            for (Entity enemy : enemies) {
+                if (checkCollision(bullet, enemy)) {
+                    applyDamage(enemy, bulletComp.damage);
+                    engine.removeEntity(bullet); // Destroy bullet on hit
+                    break; // Exit loop since bullet is destroyed
+                }
             }
 
+            // Remove bullet if out of range
+            if (isOutOfRange(bulletPos.position, bulletComp)) {
+                engine.removeEntity(bullet);
+            }
         }
     }
 
-    // Helper method to check if the bullet is out of bounds
-    private boolean isOffScreen(Vector2 position) {
-        return position.x < 0 || position.x > Main.WORLD_WIDTH ||
-            position.y < 0 || position.y > Main.WORLD_HEIGHT;
+    private boolean checkCollision(Entity bullet, Entity enemy) {
+        PositionComponent bulletPos = bullet.getComponent(PositionComponent.class);
+        PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+
+        if (bulletPos == null || enemyPos == null) return false;
+
+        float collisionRadius = 50f; // Adjust based on enemy/bullet size
+        return bulletPos.position.dst(enemyPos.position) <= collisionRadius;
     }
 
-    /* boolean isDropped(Vector2 position){
-        return
-    }*/
+    private void applyDamage(Entity enemy, float damage) {
+        EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+        float health = enemyComp.health;
+        if (health != 0) {
+            health -= damage;
 
+            if (health <= 0) {
+                getEngine().removeEntity(enemy); // Kill enemy
+            }
+        }
+    }
+
+
+    private boolean isOutOfRange(Vector2 currentPos, BulletComponent bulletComp) {
+        return currentPos.dst(bulletComp.startPosition) > bulletComp.maxRange;
+    }
 }
