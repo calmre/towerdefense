@@ -81,13 +81,25 @@ public class ShootingSystem extends EntitySystem {
     }
 
     private void fireAtEnemy(PositionComponent towerPos, Entity targetEnemy, TowerComponent towerComp) {
+    	VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         PositionComponent enemyPos = targetEnemy.getComponent(PositionComponent.class);
-        if (enemyPos == null) return;
+        DirectionComponent target = targetEnemy.getComponent(DirectionComponent.class);
+        
+        if (enemyPos == null || enemyVel == null|| target == null) return;
+        
+        
+        Vector2 enemyDir = target.direction;
+        float enemySpeed = enemyVel.speed;
+        
+        Vector2 toEnemy = new Vector2(enemyPos.position).sub(towerPos.position);
+        float distance = toEnemy.len();
+        float timeToTarget = distance / BULLET_SPEED;
 
-        Vector2 direction = new Vector2(enemyPos.position).sub(towerPos.position).nor();
+        Vector2 predictedPos = new Vector2(enemyPos.position).add(enemyDir.scl(enemySpeed*timeToTarget));
+        Vector2 bulletDir = new Vector2(predictedPos).sub(towerPos.position).nor();
 
         Entity bullet = BulletFactory.createBullet(
-            towerPos.position.x, towerPos.position.y, BULLET_SPEED, direction, towerComp.getRange()
+            towerPos.position.x, towerPos.position.y, BULLET_SPEED, bulletDir, towerComp.getRange()
         );
 
         getEngine().addEntity(bullet);
