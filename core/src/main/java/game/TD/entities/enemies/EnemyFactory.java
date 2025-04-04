@@ -42,6 +42,8 @@ public class EnemyFactory {
 
         Entity enemy = new Entity();
         enemy.add(new PositionComponent(path.get(0).x, path.get(0).y)); // Start at first waypoint
+        Vector2 direction = new Vector2(path.get(1)).sub(path.get(0)).nor();// Start at first waypoint
+        enemy.add(new DirectionComponent(direction)); // Normalize direction
         enemy.add(new VelocityComponent(speed));
         enemy.add(new WaypointComponent(path));
         enemy.add(new EnemyComponent(health));
