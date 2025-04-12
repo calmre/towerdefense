@@ -2,6 +2,7 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 
 public class TowerTrackingSystem extends EntitySystem {
@@ -38,28 +39,44 @@ public class TowerTrackingSystem extends EntitySystem {
     public void updateTowerTarget(Entity tower, ImmutableArray<Entity> enemies) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        SpriteComponent spriteComp = tower.getComponent(SpriteComponent.class);
 
-        if (towerPos == null || towerComp == null) return;
+        if (towerPos == null || towerComp == null) {
+            return;
+        }
 
-        Entity closestEnemy = findClosestEnemy(towerPos, enemies, towerComp.getRange());
+        float height = spriteComp.sprite.getHeight();
+        float width = spriteComp.sprite.getWidth();
+
+        Vector2 towerCenter = new Vector2(towerPos.position.cpy().add(width/2,height/2));
+
+
+        Entity closestEnemy = findClosestEnemy(towerCenter, enemies, towerComp.range);
         towerComp.setTargetEnemy(closestEnemy);
 
-        if (closestEnemy != null) {
+        /*if (closestEnemy != null) {
             System.out.println("Tower targeting enemy at: " + closestEnemy.getComponent(PositionComponent.class).position);
         } else {
             System.out.println("No enemy in range for this tower.");
-        }
+        }*/
     }
 
-    private Entity findClosestEnemy(PositionComponent towerPos, ImmutableArray<Entity> enemies, float range) {
+    private Entity findClosestEnemy(Vector2 towerPos, ImmutableArray<Entity> enemies, float range) {
         Entity closestEnemy = null;
         float closestDistance = Float.MAX_VALUE;
 
         for (Entity enemy : enemies) {
             PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
+
+            float height = spriteComp.sprite.getHeight();
+            float width = spriteComp.sprite.getWidth();
+
+            Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(width/2,height/2));
+
             if (enemyPos == null) continue;
 
-            float distance = towerPos.position.dst(enemyPos.position);
+            float distance = towerPos.dst(enemyCenter);
             if (distance <= range && distance < closestDistance) {
                 closestEnemy = enemy;
                 closestDistance = distance;

@@ -2,18 +2,28 @@ package game.TD.components;
 
 import com.badlogic.ashley.core.Component;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class HealthComponent implements Component {
     public float health;
     public boolean isDead = false;
+
+    public Set<Integer> hitByBulletIDs = new HashSet<>();
+
 
     public HealthComponent(float health) {
         this.health = health;
     }
 
     public void takeDamage(float damage) {
+
         health -= damage;
         if (health <= 0) {
             isDead = true;
         }
+    }
+    public void resetHitTracker() {
+        hitByBulletIDs.clear();
     }
 }

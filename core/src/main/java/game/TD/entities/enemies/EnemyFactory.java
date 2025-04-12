@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
 import game.TD.components.*;
 import game.TD.waves.WaveData;
 
@@ -16,25 +17,25 @@ public class EnemyFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemy.atlas"));
 
     public static Entity createEnemy(String enemyType, List<Vector2> path) {
-        TextureRegion texture = getEnemyTexture(enemyType);
-        Waypoints assignedPath = getWaypointForType(enemyType);
+        TextureRegion texture;
+
         float health, speed;
 
         switch (enemyType) {
             case "BASIC":
                 texture = ATLAS.findRegion("worm");
                 health = 1;
-                speed = 150;
+                speed = 100;
                 break;
             case "GRUNT":
                 texture = ATLAS.findRegion("crab");
-                health = 1;
-                speed = 100;
+                health = 50;
+                speed = 80;
                 break;
             case "FAST":
                 texture = ATLAS.findRegion("beetle");
                 health = 1;
-                speed = 200;
+                speed = 500;
                 break;
             default:
                 throw new IllegalArgumentException("Unknown Enemy Type: " + enemyType);
@@ -46,27 +47,10 @@ public class EnemyFactory {
         enemy.add(new DirectionComponent(direction)); // Normalize direction
         enemy.add(new VelocityComponent(speed));
         enemy.add(new WaypointComponent(path));
-        enemy.add(new EnemyComponent(health));
+        enemy.add(new HealthComponent(health));
+        enemy.add(new EnemyComponent());
         enemy.add(new SpriteComponent(new Sprite(texture)));
-
         return enemy;
     }
 
-    private static TextureRegion getEnemyTexture(String type) {
-        switch (type) {
-            case "BASIC": return ATLAS.findRegion("worm");
-            case "GRUNT": return ATLAS.findRegion("crab");
-            case "FAST": return ATLAS.findRegion("beetle");
-            default: throw new IllegalArgumentException("Unknown enemy type: " + type);
-        }
-    }
-
-    private static Waypoints getWaypointForType(String type) {
-        switch (type) {
-            case "BASIC": return Waypoints.PATH_ONE;
-            case "GRUNT": return Waypoints.PATH_TWO;
-            case "FAST": return Waypoints.PATH_ONE;
-            default: throw new IllegalArgumentException("Unknown enemy type: " + type);
-        }
-    }
 }

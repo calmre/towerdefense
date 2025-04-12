@@ -5,13 +5,14 @@ import java.util.Arrays;
 import java.util.List;
 import game.TD.Main;
 
+import static game.TD.Main.WORLD_WIDTH;
+import static game.TD.Main.WORLD_HEIGHT;
 
 public enum Waypoints {
 
-
     PATH_ONE(Arrays.asList(
-        new Vector2(10, Main.WORLD_HEIGHT/2-50),
-        new Vector2(Main.WORLD_WIDTH-10,Main.WORLD_HEIGHT/2-50) // Correctly uses the constants
+        new Vector2(10, WORLD_HEIGHT / 2 - 50),
+        new Vector2(WORLD_WIDTH - 10, WORLD_HEIGHT / 2 - 50) // Correctly uses the constants
     )),
 
     PATH_TWO(Arrays.asList(
@@ -19,7 +20,17 @@ public enum Waypoints {
         new Vector2(250, 600),
         new Vector2(250, 400),
         new Vector2(450, 400)
+    )),
+
+    PATH_CIRCLE(Arrays.asList(
+        new Vector2(10, WORLD_HEIGHT / 2 - 50),
+        new Vector2(WORLD_WIDTH /2, WORLD_HEIGHT),
+        new Vector2(WORLD_WIDTH, WORLD_HEIGHT / 2-50),
+        new Vector2(WORLD_WIDTH /2, 10),
+        new Vector2(10,WORLD_HEIGHT / 2 - 50)
+
     ));
+
 
     private final List<Vector2> path;
 

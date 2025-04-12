@@ -1,0 +1,39 @@
+package game.TD.entities.towers;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class TowerUpgradeTable {
+    private static final Map<TowerType, Map<Integer, TowerStats>> upgradeStats = new HashMap<>();
+
+    static {
+        // Example: BASIC Tower levels
+        Map<Integer, TowerStats> basicLevels = new HashMap<>();
+        basicLevels.put(1, new TowerStats(300, 1.5f, 1, 1,1));
+        basicLevels.put(2, new TowerStats(350, 1.0f, 2, 2,2));
+        basicLevels.put(3, new TowerStats(400, 0.9f, 2, 2,3));
+        basicLevels.put(4, new TowerStats(450, 0.7f, 3, 3,4));
+
+        upgradeStats.put(TowerType.BASIC, basicLevels);
+
+        Map<Integer, TowerStats> bomberLevels = new HashMap<>();
+        bomberLevels.put(1, new TowerStats(200, 1.5f, 1, 75f,1,1));
+        upgradeStats.put(TowerType.BOMBER, bomberLevels);
+        // Do the same for BOMBER, SNIPER, etc.
+
+        Map<Integer, TowerStats> thumperLevels = new HashMap<>();
+        thumperLevels.put(1, new TowerStats(1.5f, 1, 100f));
+        upgradeStats.put(TowerType.AOE, thumperLevels);
+
+        Map<Integer, TowerStats> sniperLevels = new HashMap<>();
+        sniperLevels.put(1, new TowerStats(1500, 2f, 2));
+        upgradeStats.put(TowerType.SNIPER, sniperLevels);
+
+    }
+
+    public static TowerStats getStats(TowerType type, int level) {
+        return upgradeStats.get(type).get(level);
+    }
+}
+
+

@@ -1,17 +1,27 @@
 package game.TD.components;
 
 import com.badlogic.ashley.core.Component;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import java.util.HashSet;
+import java.util.Set;
 
 public class EnemyComponent implements Component {
-    public float health;
-    public boolean isDead = false;
-    public TextureRegion sprite; // Optional: for rendering enemy texture
+    private Set<Integer> bulletHits;  // To store unique Bullet IDs
 
-    public EnemyComponent(float health) {
-        this.health = health;
-
+    public EnemyComponent() {
+        bulletHits = new HashSet<>();
     }
 
+    // Check if the enemy has already been hit by a specific bullet
+    public boolean hasBulletHit(int bulletID) {
+        return bulletHits.contains(bulletID);
+    }
 
+    // Add the bullet ID to the list of hits
+    public void addBulletHit(int bulletID) {
+        bulletHits.add(bulletID);
+    }
+
+    public void resetHits() {
+        bulletHits.clear();
+    }
 }

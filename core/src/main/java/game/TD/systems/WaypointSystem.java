@@ -42,7 +42,14 @@ public class WaypointSystem extends EntitySystem {
 
             // Check if enemy reached the current waypoint
             if (pos.position.epsilonEquals(target, REACH_THRESHOLD)) {
-                waypoint.advanceToNextWaypoint();
+                boolean advanced = waypoint.advanceToNextWaypoint();
+                if (!advanced) {
+                    //BaseComponent base = ...; // however you manage base health
+                    //base.health -= 1;
+
+                    // Enemy reached final waypoint
+                    getEngine().removeEntity(entity); // Despawn
+                }
             }
         }
     }

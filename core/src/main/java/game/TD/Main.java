@@ -11,10 +11,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.badlogic.gdx.math.Vector2;
-import game.TD.components.EnemyComponent;
-import game.TD.entities.enemies.EnemyFactory;
-import game.TD.entities.enemies.EnemyType;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
@@ -22,7 +18,6 @@ import game.TD.waves.WaveData;
 import game.TD.waves.WaveLoader;
 import game.TD.waves.WaveManager;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class Main extends ApplicationAdapter {
@@ -51,11 +46,15 @@ public class Main extends ApplicationAdapter {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         camera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
+        camera.zoom += 0.3f;
         camera.update();
 
         // Initialize engine & systems
         engine = new Engine();
+
+
         engine.addSystem(new EnemySystem());
+        engine.addSystem(new EnemyHitResetSystem());
         engine.addSystem(new WaypointSystem());
         engine.addSystem(new BulletSystem());
         towerTrackingSystem = new TowerTrackingSystem();
@@ -65,8 +64,14 @@ public class Main extends ApplicationAdapter {
         engine.addSystem(renderSystem);
 
         // Create a tower
-        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, centerX, centerY + 10);
+        Entity basicTower = TowerFactory.createTower(TowerType.BASIC,3, centerX, centerY + 20);
+        Entity bombTower = TowerFactory.createTower(TowerType.BOMBER,1,centerX-400,centerY-120);
+        Entity aoeTower = TowerFactory.createTower(TowerType.AOE,1,centerX-300,centerY+20);
+        Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER,1,centerX,20);
         engine.addEntity(basicTower);
+        engine.addEntity(aoeTower);
+        engine.addEntity(sniperTower);
+        engine.addEntity(bombTower);
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
 

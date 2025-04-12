@@ -2,17 +2,22 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 
 public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> bullets;
     private ImmutableArray<Entity> enemies;
+    private ImmutableArray<Entity> towers;
 
     @Override
     public void addedToEngine(Engine engine) {
         bullets = engine.getEntitiesFor(Family.all(BulletComponent.class, PositionComponent.class, VelocityComponent.class).get());
         enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class, PositionComponent.class).get());
+        towers = engine.getEntitiesFor(Family.all(BulletComponent.class).get());
     }
 
     @Override
@@ -33,9 +38,9 @@ public class BulletSystem extends EntitySystem {
 
             // Check for collisions with enemies
             for (Entity enemy : enemies) {
+
                 if (checkCollision(bullet, enemy)) {
-                    applyDamage(enemy, bulletComp.damage);
-                    engine.removeEntity(bullet); // Destroy bullet on hit
+                    handleBulletCollision(bullet,enemy);
                     break; // Exit loop since bullet is destroyed
                 }
             }
@@ -47,30 +52,92 @@ public class BulletSystem extends EntitySystem {
         }
     }
 
-    private boolean checkCollision(Entity bullet, Entity enemy) {
-        PositionComponent bulletPos = bullet.getComponent(PositionComponent.class);
-        PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+    private void handleBulletCollision(Entity bullet, Entity target) {
+        BulletComponent bulletComponent = bullet.getComponent(BulletComponent.class);
+        EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
+        HealthComponent enemyHp = target.getComponent(HealthComponent.class);
 
-        if (bulletPos == null || enemyPos == null) return false;
+        if (bulletComponent == null || enemyComponent == null || enemyHp == null) return;
 
-        float collisionRadius = 50f; // Adjust based on enemy/bullet size
-        return bulletPos.position.dst(enemyPos.position) <= collisionRadius;
-    }
+        int bulletID = bulletComponent.bulletID; // Using getter for encapsulation
 
-    private void applyDamage(Entity enemy, float damage) {
-        EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
-        float health = enemyComp.health;
-        if (health != 0) {
-            health -= damage;
+        // Check if the target has already been hit by this bullet
+        if (!enemyComponent.hasBulletHit(bulletID)) {
+            // Apply damage
+            enemyComponent.addBulletHit(bulletID);
+            enemyHp.takeDamage(bulletComponent.damage);
+            if(enemyHp.isDead){
+                getEngine().removeEntity(target); // Kill enemy
+            }
+            if (bulletComponent.isBomber) {
+                triggerExplosion(bullet, bulletComponent.bombRadius,bulletComponent.bombDamage);
 
-            if (health <= 0) {
-                getEngine().removeEntity(enemy); // Kill enemy
+            }
+            bulletComponent.health--;
+            if(bulletComponent.health<=0){
+                getEngine().removeEntity(bullet); // Destroy bullet on hit
             }
         }
     }
+
+    private boolean checkCollision(Entity bullet, Entity enemy) {
+        PositionComponent bulletPos = bullet.getComponent(PositionComponent.class);
+        SpriteComponent BspriteComp = bullet.getComponent(SpriteComponent.class);
+        PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+        SpriteComponent EspriteComp = enemy.getComponent(SpriteComponent.class);
+
+        Vector2 bulletCenter = new Vector2(bulletPos.position.cpy().add(BspriteComp.sprite.getWidth()/2f,BspriteComp.sprite.getHeight()/2f));
+        Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(EspriteComp.sprite.getWidth()/2f,EspriteComp.sprite.getHeight()/2f));
+
+        if (bulletCenter == null || enemyCenter == null) return false;
+
+        float collisionRadius = 50f; // Adjust based on enemy/bullet size
+        return bulletCenter.dst(enemyCenter) <= collisionRadius;
+    }
+
+
 
 
     private boolean isOutOfRange(Vector2 currentPos, BulletComponent bulletComp) {
         return currentPos.dst(bulletComp.startPosition) > bulletComp.maxRange;
     }
+
+    private void triggerExplosion(Entity bomberBullet,float explosionRadius, int explosionDamage) {
+        PositionComponent bulletPos = bomberBullet.getComponent(PositionComponent.class);
+
+        Vector2 explosionCenter = bulletPos.position;
+
+        // Get all enemy entities
+        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class).get());
+        for (Entity enemy : enemies) {
+            PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
+            HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
+
+            Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
+            if (enemyCenter != null && enemyHealth != null) {
+                if (explosionCenter.dst(enemyCenter) <= explosionRadius) {
+                    enemyHealth.takeDamage(explosionDamage);
+                    if (enemyHealth.isDead) {
+                        getEngine().removeEntity(enemy);
+                    }
+                }
+            }
+        }
+        // Remove the bomber bullet after explosion
+        getEngine().removeEntity(bomberBullet);
+
+        Entity explosion = new Entity();
+        explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
+        getEngine().addEntity(explosion);
+    }
+
 }
+
+
+
+
+
+
+
+

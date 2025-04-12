@@ -5,42 +5,46 @@ import com.badlogic.ashley.core.Entity;
 import game.TD.entities.towers.TowerType;
 
 public class TowerComponent implements Component {
-    private TowerType type;
-    private float range;
-    private float fireRate;
-    private int damage;
+    public TowerType type;
+    public float range;
+    public float fireRate;
+    public int damage;
+    public int bulletHp;
+    public int level;
     public float fireTimer;
-    private Entity targetEnemy; // Defaults to null
+    public Entity targetEnemy;
+    public float bombRadius;
+    public int bombDamage;
 
-    public TowerComponent(TowerType type, float range, float fireRate, int damage) {
+    public TowerComponent(TowerType type, float range, float fireRate, int damage, int bulletHp, int level) {
         this.type = type;
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
-        this.fireTimer = 0;
+        this.bulletHp = bulletHp;
+        this.level = level;
+        this.fireTimer = 0f;
         this.targetEnemy = null;
+
+    }
+    //FOR THUMPER
+    public TowerComponent(TowerType type, float bombRadius, int bombDamage,float fireRate,int level) {
+        this.type = type;
+        this.range = bombRadius;
+        this.bombRadius = bombRadius;
+        this.bombDamage = bombDamage;
+        this.fireRate = fireRate;
+        this.fireTimer = 0f;
+        this.level = level;
+        this.targetEnemy = null;
+
     }
 
-    // Getters
-    public TowerType getType() {
-        return type;
-    }
 
-    public void setTargetEnemy(){
-        this.targetEnemy = targetEnemy;
-    }
 
-    public float getRange() {
-        return range;
-    }
 
-    public float getFireRate() {
-        return fireRate;
-    }
 
-    public int getDamage() {
-        return damage;
-    }
+
 
     public Entity getTargetEnemy() {
         return targetEnemy;
