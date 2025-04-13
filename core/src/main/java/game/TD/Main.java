@@ -68,10 +68,12 @@ public class Main extends ApplicationAdapter {
         Entity bombTower = TowerFactory.createTower(TowerType.BOMBER,1,centerX-400,centerY-120);
         Entity aoeTower = TowerFactory.createTower(TowerType.AOE,1,centerX-300,centerY+20);
         Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER,1,centerX,20);
-        engine.addEntity(basicTower);
-        engine.addEntity(aoeTower);
-        engine.addEntity(sniperTower);
-        engine.addEntity(bombTower);
+        Entity laserTower = TowerFactory.createTower(TowerType.LASER,1,centerX+100,centerY-120);
+        //engine.addEntity(basicTower);
+        //engine.addEntity(aoeTower);
+        //engine.addEntity(sniperTower);
+        //engine.addEntity(bombTower);
+
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
 

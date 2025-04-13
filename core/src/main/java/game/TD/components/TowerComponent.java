@@ -46,6 +46,9 @@ public class TowerComponent implements Component {
 
 
 
+
+
+
     public Entity getTargetEnemy() {
         return targetEnemy;
     }

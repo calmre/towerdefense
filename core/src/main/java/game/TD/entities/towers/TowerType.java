@@ -7,8 +7,10 @@ public enum TowerType {
     BASIC("row-1-column-1"),
     BOMBER("row-3-column-1"),
     AOE ("thumper"),
-    SNIPER("sniper");
-  //  SNIPER,
+    SNIPER("sniper"),
+    LASER("row-4-column-1");
+
+    //  SNIPER,
  //   CANNON;
 
     private final String textureName;

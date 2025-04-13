@@ -180,7 +180,6 @@ public class ShootingSystem extends EntitySystem {
         }
 
         towerComp.resetFireTimer();
-
     }
 
     private void thump(Entity tower, float explosionRadius, int explosionDamage) {

@@ -45,6 +45,7 @@ public class TowerStats {
 
 
 
+
         // Optionally, you can add getters if you prefer encapsulation:
     public float getRange() {
         return range;
