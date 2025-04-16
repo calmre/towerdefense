@@ -13,7 +13,6 @@ public class TowerFactory {
 
     public static Entity createTower(TowerType type, int level, float x, float y) {
         Entity tower = new Entity();
-        tower.add(new PositionComponent(x, y));
 
         // Get tower stats from upgrade table
         TowerStats stats = TowerUpgradeTable.getStats(type, level);
@@ -32,7 +31,10 @@ public class TowerFactory {
         towerSprite.setPosition(x, y);
         towerSprite.setOriginCenter();
 
-        tower.add(new SpriteComponent(towerSprite));
+        SpriteComponent spriteComp = new SpriteComponent(towerSprite);
+        tower.add(spriteComp);
+
+        tower.add(new PositionComponent(x, y,spriteComp));
 
         if (!(type == TowerType.AOE)){
             tower.add(new TowerComponent(type, stats.getRange(), stats.getFireRate(), stats.getDamage(), stats.getBulletHp(), level));

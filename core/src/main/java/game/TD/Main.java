@@ -2,14 +2,12 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.ApplicationListener;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
@@ -57,6 +55,9 @@ public class Main extends ApplicationAdapter{
 
         BuildZoneManager zoneManager = new BuildZoneManager(map);
 
+        InputMultiplexer multiplexer = new InputMultiplexer();
+
+
         // Setup camera and viewport
         camera = new OrthographicCamera();
 
@@ -75,7 +76,6 @@ public class Main extends ApplicationAdapter{
 
         // Initialize engine & systems
         engine = new Engine();
-        engine.addSystem(new EnemySystem());
         engine.addSystem(new SlownessSystem());
         engine.addSystem(new EnemyHitResetSystem());
         engine.addSystem(new WaypointSystem());
@@ -83,30 +83,33 @@ public class Main extends ApplicationAdapter{
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
-        renderSystem = new RenderSystem(camera, batch, mapRenderer);
-
-        engine.addSystem(renderSystem);
 
         // Create towers
-        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 2, centerX, centerY + 20);
+        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 2, centerX-275, centerY + 20);
         Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
         Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
         Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);
         Entity laserTower = TowerFactory.createTower(TowerType.LASER, 1, centerX + 100, centerY - 50);
         Entity slowTower = TowerFactory.createTower(TowerType.SLOW, 2, centerX - 100, centerY + 20);
 
+        //engine.addEntity(basicTower);
+
         // List of wave data
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
-
-        waveManager = new WaveManager(engine, waves);
+        waveManager = new WaveManager(engine, waves,map);
 
         // Initialize the font (use an actual font here or load a bitmap font)
         font = new BitmapFont();
 
         // Initialize UIManager
-        uiManager = new UIManager(waveManager, font, viewport); // Pass the font and viewport to UIManager
-        Gdx.input.setInputProcessor(uiManager.getUiStage());
+        uiManager = new UIManager(waveManager, font); // Pass the font and viewport to UIManager
+        multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
+        TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
+        multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
+        Gdx.input.setInputProcessor(multiplexer);
 
+        renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
+        engine.addSystem(renderSystem);
 
 
     }

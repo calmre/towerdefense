@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import game.TD.waves.WaveManager;
 
@@ -22,9 +23,9 @@ public class UIManager{
     private Skin skin; // Add skin for UI
     private AssetManager assetManager; // Manage assets
 
-    public UIManager(WaveManager waveManager, BitmapFont font, Viewport veiwport) {
+    public UIManager(WaveManager waveManager, BitmapFont font) {
         this.waveManager = waveManager;
-        this.uiStage = new Stage(veiwport);
+        this.uiStage = new Stage(new ScreenViewport()); // screen-size viewport for UI only
         this.font = font; // or load a custom font if you want
 
         loadSkin();
@@ -43,25 +44,31 @@ public class UIManager{
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
         style.up = skin.getDrawable("default-round"); // Use skin drawable for button's up state
-        style.down = skin.getDrawable("default-round"); // Use s
+        style.down = skin.getDrawable("default-round");
 
 
-        // Create the Start Wave button
+        // === Bottom Right Button Container === //
+        Table bottomRight = new Table();
+        bottomRight.setFillParent(true);
+        bottomRight.bottom().right().pad(20); // aligns to bottom right with padding
+
         TextButton startWaveButton = new TextButton("Start Wave", style);
-        startWaveButton.setPosition(WORLD_WIDTH-100, 10);
-        startWaveButton.setWidth(500);
-        startWaveButton.setHeight(250);
         startWaveButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (waveManager.isWaveComplete()) {
                     waveManager.startNextWave();
-                    System.out.println("Next wave from UI button!");
                 }
             }
         });
 
-        // === Right Side Rectangle Container === //
+        bottomRight.add(startWaveButton).width(200).height(80); // adjust size as you like
+
+        // Add the bottom right table to the stage
+        uiStage.addActor(bottomRight);
+
+
+        // ========================================================= Right Side Rectangle Container === // START
         Table rightPanel = new Table();
         rightPanel.top().right().padTop(50).padRight(20);
         rightPanel.setFillParent(true);
@@ -80,6 +87,7 @@ public class UIManager{
             towerBox.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
+                    selectedTowerType = towerType;
                     System.out.println(towerType + " selected");
                 }
             });
@@ -102,14 +110,12 @@ public class UIManager{
         scrollPane.layout(); // Force layout update
 
         // Add ScrollPane to the right panel
-        rightPanel.add(scrollPane).width(260).height(600).top().right();
+        rightPanel.add(scrollPane).width(130).height(600).top().right();
 
         // Add to UI
         uiStage.addActor(rightPanel);
 
-
-        // Add button to the UI Stage
-        uiStage.addActor(startWaveButton);
+        // ==================================================== Right Side Rectangle Container === // END
 
 
 
@@ -136,4 +142,15 @@ public class UIManager{
             skin.dispose(); // Dispose skin assets
         }
     }
+
+    private String selectedTowerType;
+
+    public String getSelectedTowerType() {
+        return selectedTowerType;
+    }
+
+    public void clearSelectedTowerType() {
+        selectedTowerType = null;
+    }
+
 }
