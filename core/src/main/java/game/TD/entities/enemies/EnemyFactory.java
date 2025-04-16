@@ -25,7 +25,7 @@ public class EnemyFactory {
                 break;
             case "GRUNT":
                 texture = ATLAS.findRegion("crab");
-                health = 50;
+                health = 3;
                 speed = 80;
                 break;
             case "FAST":

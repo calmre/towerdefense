@@ -68,7 +68,6 @@ public class Main extends ApplicationAdapter{
 
         camera.setToOrtho(false, mapWidthInPixels, mapHeightInPixels);
         camera.position.set(mapWidthInPixels / 2f, mapHeightInPixels / 2f, 0);
-        camera.zoom += 0.3f;
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
 
@@ -102,9 +101,9 @@ public class Main extends ApplicationAdapter{
         font = new BitmapFont();
 
         // Initialize UIManager
-        uiManager = new UIManager(waveManager, font); // Pass the font and viewport to UIManager
-        multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
+        uiManager = new UIManager(waveManager, font, towerPreviewHandler); // Pass the font and viewport to UIManager
+        multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
         Gdx.input.setInputProcessor(multiplexer);
 

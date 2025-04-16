@@ -30,13 +30,16 @@ public class TowerPreviewHandler {
     public void setTowerType(TowerType towerType) {
         this.currentTowerType = towerType;
         TextureRegion region = atlas.findRegion(towerType.getTextureName());
+        System.out.println("check");
 
         if (region != null) {
+
             previewSprite = new Sprite(region);
             previewSprite.setSize(128, 128);
             previewSprite.setOriginCenter();
             visible = true;
         } else {
+
             clearPreview(); // fallback in case texture is missing
         }
     }

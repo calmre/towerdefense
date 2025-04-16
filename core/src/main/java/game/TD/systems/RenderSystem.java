@@ -49,12 +49,13 @@ public class RenderSystem extends EntitySystem {
         batch.setProjectionMatrix(camera.combined);
 
         mapRenderer.setView(camera); // Set camera view for rendering
-        //mapRenderer.render(); // Render the map
+        mapRenderer.render(); // Render the map
+        batch.begin();
 
         if (towerPreviewHandler.hasPreview()) {
-            System.out.println("working");
             towerPreviewHandler.render(batch);
         }
+        batch.end();
         // Now start another batch for rendering entities (sprites)
         batch.begin();
         for (Entity entity : renderEntities) {

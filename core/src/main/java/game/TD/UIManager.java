@@ -8,12 +8,10 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.badlogic.gdx.utils.viewport.Viewport;
+import game.TD.entities.towers.TowerType;
 import game.TD.waves.WaveManager;
 
-import static game.TD.Main.WORLD_WIDTH;
 
 public class UIManager{
 
@@ -22,11 +20,13 @@ public class UIManager{
     private WaveManager waveManager;
     private Skin skin; // Add skin for UI
     private AssetManager assetManager; // Manage assets
+    private TowerPreviewHandler towerPreviewHandler;
 
-    public UIManager(WaveManager waveManager, BitmapFont font) {
+    public UIManager(WaveManager waveManager, BitmapFont font,TowerPreviewHandler towerPreviewHandler) {
         this.waveManager = waveManager;
         this.uiStage = new Stage(new ScreenViewport()); // screen-size viewport for UI only
         this.font = font; // or load a custom font if you want
+        this.towerPreviewHandler = towerPreviewHandler;
 
         loadSkin();
         createUI();
@@ -77,18 +77,18 @@ public class UIManager{
         Table boxContainer = new Table();
         boxContainer.left().top();
 
-        String[] towerTypes = {"Basic", "Bomb", "AOE", "Sniper", "Laser", "Slow"};
+        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow"};
 
-        for (String towerType : towerTypes) {
-            TextButton towerBox = new TextButton(towerType, style);
+        for (String towerTypeString : towerTypes) {
+            TextButton towerBox = new TextButton(towerTypeString, style);
             towerBox.getLabel().setFontScale(1f); // Optional: Ensure consistent text scale
             towerBox.pad(0); // Prevent extra padding affecting box size
 
             towerBox.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    selectedTowerType = towerType;
-                    System.out.println(towerType + " selected");
+                    towerType = TowerType.valueOf(towerTypeString.toUpperCase());
+                    towerPreviewHandler.setTowerType(towerType);
                 }
             });
 
@@ -143,14 +143,14 @@ public class UIManager{
         }
     }
 
-    private String selectedTowerType;
+    private TowerType towerType;
 
-    public String getSelectedTowerType() {
-        return selectedTowerType;
+    public TowerType getSelectedTowerType() {
+        return towerType;
     }
 
     public void clearSelectedTowerType() {
-        selectedTowerType = null;
+        towerType = null;
     }
 
 }

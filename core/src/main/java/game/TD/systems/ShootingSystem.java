@@ -146,9 +146,7 @@ public class ShootingSystem extends EntitySystem {
 
         TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
         int bulletCount = stats.bulletCount;
-
         float spread = 10f; // degrees
-
         for (int i = 0; i < bulletCount; i++) {
             float angleOffset = (i - (bulletCount - 1) / 2f) * spread;
 

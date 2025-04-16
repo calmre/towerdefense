@@ -42,17 +42,11 @@ public class TowerPlacementHandler extends InputAdapter {
         float x = touchPos.x;
         float y = touchPos.y;
 
-        String selectedTower = uiManager.getSelectedTowerType();
+        towerType = uiManager.getSelectedTowerType();
 
-        try {
-            towerType = TowerType.valueOf(selectedTower.toUpperCase()); // assuming your enum matches naming
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
         float radius = 128f;
 
         if (towerType != null && buildZoneManager.isBuildableCircle(x, y, radius)) {
-            towerPreviewHandler.setTowerType(towerType);
             Entity tower = TowerFactory.createTower(towerType, 1, x, y);
             engine.addEntity(tower);
             uiManager.clearSelectedTowerType();
