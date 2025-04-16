@@ -9,7 +9,7 @@ public class TowerUpgradeTable {
     static {
         // Example: BASIC Tower levels
         Map<Integer, TowerStats> basicLevels = new HashMap<>();
-        basicLevels.put(1, new TowerStats(300, 1.5f, 1, 1,1));
+        basicLevels.put(1, new TowerStats(1000, 0.1f, 1, 1,1));
         basicLevels.put(2, new TowerStats(350, 1.0f, 2, 2,2));
         basicLevels.put(3, new TowerStats(400, 0.9f, 2, 2,3));
         basicLevels.put(4, new TowerStats(450, 0.7f, 3, 3,4));
@@ -26,12 +26,20 @@ public class TowerUpgradeTable {
         upgradeStats.put(TowerType.AOE, thumperLevels);
 
         Map<Integer, TowerStats> sniperLevels = new HashMap<>();
-        sniperLevels.put(1, new TowerStats(1500, 2f, 2));
+        sniperLevels.put(1, new TowerStats(1500, 2f, 3,0));
+        sniperLevels.put(2, new TowerStats(1500, 1.75f, 5,2));
+
         upgradeStats.put(TowerType.SNIPER, sniperLevels);
 
         Map<Integer, TowerStats> laserLevels = new HashMap<>();
-        laserLevels.put(1, new TowerStats(500, 3.0f, 1));
+        laserLevels.put(1, new TowerStats(300, 3.0f, 1));
         upgradeStats.put(TowerType.LASER, laserLevels);
+
+        Map<Integer, TowerStats> slowLevels = new HashMap<>();
+        slowLevels.put(1, new TowerStats(300, 2.0f, 1,1,0,0.4f,0,2));
+        slowLevels.put(2, new TowerStats(350, 1.75f, 1,2,20f,0.3f,1,3));
+        slowLevels.put(3, new TowerStats(400, 1.5f, 1,3,50f,0.2f,2,4));
+        upgradeStats.put(TowerType.SLOW, slowLevels);
 
 
     }

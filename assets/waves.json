@@ -2,7 +2,7 @@
   {
     "waveNumber": 1,
     "enemies": [
-      { "type": "BASIC", "count": 100, "spawnInterval": 0.1,"path": "path_one" },
+      { "type": "BASIC", "count": 1, "spawnInterval": 0.1,"path": "path_one" },
       { "type": "BASIC", "count": 20, "spawnInterval": 0.2,"path": "path_one" }
     ],
     "betweenTypes": 3

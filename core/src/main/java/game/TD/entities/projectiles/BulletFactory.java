@@ -29,21 +29,17 @@ public class BulletFactory {
         bullet.add(new PositionComponent(x, y));
         bullet.add(new VelocityComponent(speed));
         bullet.add(new DirectionComponent(normalizedDirection));
-        switch (towerType){
-            case BASIC:
-                bullet.add(new BulletComponent(new Vector2(x, y), maxRange, stats.getDamage(), stats.getBulletHp(),shotID));
-                break;
-            case BOMBER:
-                bullet.add(new BulletComponent(new Vector2(x, y), maxRange, stats.getBombDamage(), stats.getBombRadius(),stats.getBulletHp(),shotID));
+        BulletComponent bulletComp = new BulletComponent(new Vector2(x, y), maxRange, stats.getDamage(), stats.getBulletHp(),shotID);
+        bullet.add(bulletComp);
 
-        }
+
+
 
         Sprite sprite = new Sprite(BULLET_TEXTURE);
         sprite.setSize(50, 50); // Adjust size as needed
         sprite.setOriginCenter();
         sprite.setRotation(normalizedDirection.angleDeg() - 90);
         bullet.add(new SpriteComponent(sprite));
-
 
         return bullet;
     }

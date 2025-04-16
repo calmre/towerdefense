@@ -8,6 +8,13 @@ public class TowerStats {
     public int bulletCount;
     public int bombDamage;
     public float bombRadius;
+    public int ricochet;
+
+    public float spreadRadius;
+    public float slowMult;
+    public int poisonDmg;
+    public float duration;
+
 
     public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount) {
         this.range = range;
@@ -34,12 +41,30 @@ public class TowerStats {
     }
 
     //STATS FOR SNIPER
+    public TowerStats(float range, float fireRate, int damage, int ricochet) {
+        this.range = range;
+        this.fireRate = fireRate;
+        this.damage = damage;
+        this.ricochet = ricochet;
+    }
+
+    //STATS FOR LASER
     public TowerStats(float range, float fireRate, int damage) {
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
+    }
+
+    //STATS FOR SLOW
+    public TowerStats(float range, float fireRate, int bulletHp,int bulletCount,float spreadRadius, float slowMult, int poisonDmg, float duration) {
+        this.range = range;
+        this.fireRate = fireRate;
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
+        this.spreadRadius = spreadRadius;
+        this.slowMult = slowMult;
+        this.poisonDmg = poisonDmg;
+        this.duration = duration;
     }
 
 

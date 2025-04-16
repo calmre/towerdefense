@@ -1,0 +1,67 @@
+package game.TD;
+
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.PolygonMapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.Polygon;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Shape2D;
+import com.badlogic.gdx.utils.Array;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BuildZoneManager {
+    private final Array<Shape2D> buildZones = new Array<>();
+    private final Array<Shape2D> nonBuildZones = new Array<>();
+
+    public BuildZoneManager(TiledMap map) {
+        loadZones(map, "buildZone", buildZones);
+        loadZones(map, "nonbuildZone", nonBuildZones);
+    }
+
+    private void loadZones(TiledMap map, String layerName, Array<Shape2D> container) {
+        MapLayer layer = map.getLayers().get(layerName);
+        if (layer == null) return;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof PolygonMapObject) {
+                Polygon polygon = ((PolygonMapObject) obj).getPolygon();
+                container.add(polygon);
+            } else if (obj instanceof RectangleMapObject) {
+                Rectangle rect = ((RectangleMapObject) obj).getRectangle();
+                container.add(rect);
+            }
+        }
+    }
+
+    public boolean isBuildable(float x, float y) {
+        // 1. Check build zones first (override)
+        for (Shape2D zone : buildZones) {
+            if (contains(zone, x, y)) return true;
+        }
+
+        // 2. Check non-build zones
+        for (Shape2D zone : nonBuildZones) {
+            if (contains(zone, x, y)) return false;
+        }
+
+        // 3. Default to buildable
+        return true;
+    }
+
+    private boolean contains(Shape2D shape, float x, float y) {
+        if (shape instanceof Rectangle) {
+            return ((Rectangle) shape).contains(x, y);
+        } else if (shape instanceof Polygon) {
+            return Intersector.isPointInPolygon(((Polygon) shape).getTransformedVertices(), 0,
+                ((Polygon) shape).getTransformedVertices().length, x, y);
+        }
+        return false;
+    }
+}
+
+

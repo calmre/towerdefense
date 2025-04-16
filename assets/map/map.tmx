@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="13" tilewidth="128" tileheight="128" infinite="0" nextlayerid="4" nextobjectid="47">
+ <tileset firstgid="1" source="../ground_shaker_asset (1)/ground_shaker_asset/Terrains/main.tsx"/>
+ <layer id="1" name="Tile Layer 1" width="20" height="13">
+  <data encoding="base64" compression="zlib">
+   eJzjYGBg4CAR8wAxNwPDAnQMFF+AJJ8AwjAxfOLcOOzhRtAHsKlFY2NVQw/zeCB+AocBH1LYILN5UM2Ds3lwqCHkPg7cbsUwY9Q82piHHO9o+YAs84jBtDYPAEeDKDo=
+  </data>
+ </layer>
+ <objectgroup id="2" name="nonbuildZone">
+  <properties>
+   <property name="buildable" type="bool" value="false"/>
+   <property name="id" value="zone1"/>
+  </properties>
+  <object id="13" x="512" y="1664">
+   <polygon points="0,0 0,-1024 -256,-1024 -384,-1152 -384,-1408 -256,-1536 0,-1536 128,-1408 128,-1152 384,-1152 384,-1408 512,-1536 768,-1536 896,-1408 896,-1152 768,-1024 512,-1024 512,-384 1152,-384 1152,-1664 2048,-1664 2048,-1152 1920,-1024 1664,-1024 1664,0 1536,0 1536,-1024 1664,-1152 1920,-1152 1920,-1536 1280,-1536 1280,-384 1152,-256 512,-256 384,-384 384,-1024 128,-1024 128,0"/>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="buildZone">
+  <properties>
+   <property name="buildable" type="bool" value="true"/>
+   <property name="id" value="innerZone"/>
+  </properties>
+  <object id="21" x="1024" y="256" width="256" height="256"/>
+  <object id="22" x="256" y="256" width="256" height="256"/>
+  <object id="46" x="972.727" y="-27.2727"/>
+ </objectgroup>
+</map>

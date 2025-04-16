@@ -25,7 +25,7 @@ public class EnemyFactory {
             case "BASIC":
                 texture = ATLAS.findRegion("worm");
                 health = 1;
-                speed = 100;
+                speed = 50;
                 break;
             case "GRUNT":
                 texture = ATLAS.findRegion("crab");
@@ -50,6 +50,8 @@ public class EnemyFactory {
         enemy.add(new HealthComponent(health));
         enemy.add(new EnemyComponent());
         enemy.add(new SpriteComponent(new Sprite(texture)));
+        enemy.add(new HitboxComponent(20f)); // 20f radius, adjust per enemy type
+
         return enemy;
     }
 

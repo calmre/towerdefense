@@ -7,6 +7,11 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.towers.TowerStats;
+import game.TD.entities.towers.TowerType;
+import game.TD.entities.towers.TowerUpgradeTable;
+
+import static game.TD.entities.towers.TowerType.BASIC;
 
 public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> bullets;
@@ -17,7 +22,7 @@ public class BulletSystem extends EntitySystem {
     public void addedToEngine(Engine engine) {
         bullets = engine.getEntitiesFor(Family.all(BulletComponent.class, PositionComponent.class, VelocityComponent.class).get());
         enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class, PositionComponent.class).get());
-        towers = engine.getEntitiesFor(Family.all(BulletComponent.class).get());
+        towers = engine.getEntitiesFor(Family.all(TowerComponent.class).get());
     }
 
     @Override
@@ -31,14 +36,12 @@ public class BulletSystem extends EntitySystem {
             DirectionComponent dir = bullet.getComponent(DirectionComponent.class);
 
             if (bulletPos == null || vel == null || dir == null || bulletComp == null) continue;
-
             // Move bullet
             bulletPos.position.add(dir.direction.x * vel.speed * deltaTime,
                 dir.direction.y * vel.speed * deltaTime);
 
             // Check for collisions with enemies
             for (Entity enemy : enemies) {
-
                 if (checkCollision(bullet, enemy)) {
                     handleBulletCollision(bullet,enemy);
                     break; // Exit loop since bullet is destroyed
@@ -57,6 +60,14 @@ public class BulletSystem extends EntitySystem {
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
 
+        Entity tower = bulletComponent.towerEntity;
+        if (tower == null) return; // Fallback
+
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        if (towerComp == null) return;
+
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
+
         if (bulletComponent == null || enemyComponent == null || enemyHp == null) return;
 
         int bulletID = bulletComponent.bulletID; // Using getter for encapsulation
@@ -65,18 +76,31 @@ public class BulletSystem extends EntitySystem {
         if (!enemyComponent.hasBulletHit(bulletID)) {
             // Apply damage
             enemyComponent.addBulletHit(bulletID);
-            enemyHp.takeDamage(bulletComponent.damage);
+            switch (towerComp.type){
+                case BASIC:
+                    enemyHp.takeDamage(bulletComponent.damage);
+                    break;
+                case BOMBER:
+                    triggerExplosion(bullet, stats.bombRadius,stats.bombDamage);
+                    break;
+                case SLOW:
+                    if(stats.spreadRadius > 0){
+                        triggerFrost(bullet,stats.slowMult,stats.spreadRadius,stats.duration);
+                    }else{
+                        applySlowness(target, stats.slowMult, stats.duration);
+                    }
+                    break;
+            }
             if(enemyHp.isDead){
-                getEngine().removeEntity(target); // Kill enemy
+                getEngine().removeEntity(target);
+                System.out.println("enemy killed by "+ bulletComponent.towerEntity.getComponent(TowerComponent.class).type);
             }
-            if (bulletComponent.isBomber) {
-                triggerExplosion(bullet, bulletComponent.bombRadius,bulletComponent.bombDamage);
 
-            }
             bulletComponent.health--;
             if(bulletComponent.health<=0){
                 getEngine().removeEntity(bullet); // Destroy bullet on hit
             }
+
         }
     }
 
@@ -104,8 +128,11 @@ public class BulletSystem extends EntitySystem {
 
     private void triggerExplosion(Entity bomberBullet,float explosionRadius, int explosionDamage) {
         PositionComponent bulletPos = bomberBullet.getComponent(PositionComponent.class);
+        SpriteComponent bulletSprite = bomberBullet.getComponent(SpriteComponent.class);
+        float Hheight = bulletSprite.sprite.getHeight()/2;
+        float Hwidth = bulletSprite.sprite.getWidth()/2;
 
-        Vector2 explosionCenter = bulletPos.position;
+        Vector2 explosionCenter = new Vector2(bulletPos.position.cpy().add(Hheight,Hwidth));
 
         // Get all enemy entities
         ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class).get());
@@ -113,10 +140,10 @@ public class BulletSystem extends EntitySystem {
             PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
             HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
-
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
             Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
             if (enemyCenter != null && enemyHealth != null) {
-                if (explosionCenter.dst(enemyCenter) <= explosionRadius) {
+                if (explosionCenter.dst(enemyCenter) <= explosionRadius+ hitbox.radius) {
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);
@@ -131,6 +158,53 @@ public class BulletSystem extends EntitySystem {
         explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
         getEngine().addEntity(explosion);
     }
+
+
+    private void triggerFrost(Entity frostBullet,float slowMult,float explosionRadius,float duration){
+        PositionComponent bulletPos = frostBullet.getComponent(PositionComponent.class);
+        SpriteComponent bulletSprite = frostBullet.getComponent(SpriteComponent.class);
+        float Hheight = bulletSprite.sprite.getHeight()/2;
+        float Hwidth = bulletSprite.sprite.getWidth()/2;
+
+        Vector2 explosionCenter = new Vector2(bulletPos.position.cpy().add(Hheight,Hwidth));
+
+        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class).get());
+        for (Entity enemy : enemies) {
+            PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
+            HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
+            VelocityComponent enemyVel = enemy.getComponent(VelocityComponent.class);
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+
+            Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
+            if (enemyCenter != null && enemyHealth != null) {
+                if (explosionCenter.dst(enemyCenter) <= explosionRadius+ hitbox.radius) {
+                    applySlowness(enemy,slowMult,duration);
+                }
+            }
+        }
+        getEngine().removeEntity(frostBullet);
+
+        Entity explosion = new Entity();
+        explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
+        getEngine().addEntity(explosion);
+    }
+
+    private void applySlowness(Entity enemy, float slowMul, float duration) {
+        SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
+        if (slow == null) {
+            enemy.add(new SlownessComponent(slowMul, duration));
+            System.out.println("check");
+
+        } else {
+            slow.duration = duration;
+            slow.slowMultiplier = slowMul;
+            slow.timer = 0;
+        }
+    }
+
+
+
 
 }
 

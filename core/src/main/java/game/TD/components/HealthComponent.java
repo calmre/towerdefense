@@ -1,6 +1,8 @@
 package game.TD.components;
 
 import com.badlogic.ashley.core.Component;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Engine;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -23,6 +25,8 @@ public class HealthComponent implements Component {
             isDead = true;
         }
     }
+
+
     public void resetHitTracker() {
         hitByBulletIDs.clear();
     }

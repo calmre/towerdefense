@@ -12,13 +12,16 @@ import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.utils.ShotIDGenerator;
 
-
+import java.util.HashSet;
+import java.util.Set;
 
 
 public class ShootingSystem extends EntitySystem {
     private static final float BULLET_SPEED = 1000f;
     private ImmutableArray<Entity> towers;
     private final TowerTrackingSystem towerTrackingSystem;
+    private final Set<Entity> ricochetKilled = new HashSet<>(); // put this in your system class
+
 
     public ShootingSystem(TowerTrackingSystem towerTrackingSystem) {
         this.towerTrackingSystem = towerTrackingSystem;
@@ -70,12 +73,15 @@ public class ShootingSystem extends EntitySystem {
             case SNIPER:
                 rotateTowerToEnemy(tower, targetEnemy);
                 snipe(targetEnemy,towerComp);
+                break;
+            case LASER:
+                rotateTowerToEnemy(tower,targetEnemy);
+                laser(targetEnemy,tower);
+                break;
             default:
                 rotateTowerToEnemy(tower, targetEnemy);
                 fireAtEnemy(tower, targetEnemy, towerComp);
         }
-
-
     }
 
     private void rotateTowerToEnemy(Entity tower, Entity targetEnemy) {
@@ -119,28 +125,28 @@ public class ShootingSystem extends EntitySystem {
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
 
         if (towerPos == null || TspriteComp == null || EspriteComp == null || towerDir == null || enemyPos == null || enemyVel == null || enemyDir == null) return;
+
         Vector2 towerCenter = calculateCenter(towerPos,TspriteComp);
         Vector2 enemyCenter = calculateCenter(enemyPos,EspriteComp);
 
-/*        Vector2 toEnemy = new Vector2(enemyCenter).sub(towerCenter);
+        Vector2 toEnemy = new Vector2(enemyCenter).sub(towerCenter);
         float distance = toEnemy.len();
         float timeToTarget = distance / BULLET_SPEED;
         Vector2 predictedPos = new Vector2(enemyCenter).add(
             new Vector2(enemyDir.direction).scl(enemyVel.speed * timeToTarget)
-        );*/
+        );
+
+
+        Vector2 barrelOffset = new Vector2(-20, TspriteComp.sprite.getHeight() / 2f + 50); // Or tweak this
+        Vector2 barrelTip = towerCenter.cpy().add(barrelOffset.rotateDeg(TspriteComp.sprite.getRotation()));
 
         // Recalculate bullet direction
-        Vector2 bulletDir = new Vector2(enemyCenter).sub(towerCenter).nor();
+        Vector2 bulletDir = new Vector2(predictedPos).sub(barrelTip).nor();
 
-        float halfHeight = TspriteComp.sprite.getHeight()/2f;
-
-
-        Vector2 barrelTip = new Vector2(towerPos.position).add(
-            new Vector2(25f, halfHeight+15).rotateDeg(TspriteComp.sprite.getRotation())
-        );
 
         TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
         int bulletCount = stats.bulletCount;
+
         float spread = 10f; // degrees
 
         for (int i = 0; i < bulletCount; i++) {
@@ -163,24 +169,166 @@ public class ShootingSystem extends EntitySystem {
             );
 
             getEngine().addEntity(bullet);
-        }
+            bullet.getComponent(BulletComponent.class).towerEntity = tower;
 
+            System.out.println("bulletcreated by:"+ bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type);
+
+        }
 
         towerComp.resetFireTimer();
     }
 
-    private void snipe(Entity targetEnemy,TowerComponent towerComp){
+    private void laser(Entity targetEnemy, Entity tower) {
+        // --- COMPONENT FETCHING ---
+        PositionComponent towerPos = tower.getComponent(PositionComponent.class);
+        SpriteComponent towerSprite = tower.getComponent(SpriteComponent.class);
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        DirectionComponent towerDir = tower.getComponent(DirectionComponent.class);
+
+        PositionComponent enemyPos = targetEnemy.getComponent(PositionComponent.class);
+        SpriteComponent enemySprite = targetEnemy.getComponent(SpriteComponent.class);
+        VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
+        DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
+
+        if (towerPos == null || towerSprite == null || towerComp == null || towerDir == null ||
+            enemyPos == null || enemySprite == null || enemyVel == null || enemyDir == null) return;
+
+        // --- POSITION & AIMING CALCULATIONS ---
+        Vector2 towerCenter = calculateCenter(towerPos, towerSprite);
+        Vector2 enemyCenter = calculateCenter(enemyPos, enemySprite);
+
+        Vector2 toEnemy = new Vector2(enemyCenter).sub(towerCenter);
+        float distance = toEnemy.len();
+        float timeToTarget = distance / BULLET_SPEED;
+
+        Vector2 predictedPos = new Vector2(enemyCenter)
+            .add(new Vector2(enemyDir.direction).scl(enemyVel.speed * timeToTarget));
+
+        Vector2 barrelOffset = new Vector2(0, towerSprite.sprite.getHeight() / 2f + 10);
+        Vector2 barrelTip = towerCenter.cpy().add(barrelOffset.rotateDeg(towerSprite.sprite.getRotation()));
+
+        Vector2 bulletDir = new Vector2(predictedPos).sub(barrelTip).nor();
+
+        // --- LASER VISUAL EFFECT ---
+        Entity laser = new Entity();
+        laser.add(new LaserEffectComponent(barrelTip, bulletDir, towerComp.range, 1));
+        getEngine().addEntity(laser);
+
+        // --- LASER HIT DETECTION ---
+        float beamThickness = 10f;
+        float halfThickness = beamThickness / 2f;
+
+        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(
+            Family.all(PositionComponent.class, SpriteComponent.class, HealthComponent.class, EnemyComponent.class).get()
+        );
+
+        for (Entity enemy : enemies) {
+            PositionComponent ePos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent eSprite = enemy.getComponent(SpriteComponent.class);
+            HealthComponent eHealth = enemy.getComponent(HealthComponent.class);
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+
+            if (ePos == null || eSprite == null || eHealth == null || hitbox == null) continue;
+
+            Vector2 currentEnemyCenter = calculateCenter(ePos, eSprite);
+            Vector2 fromTipToEnemy = new Vector2(currentEnemyCenter).sub(barrelTip);
+
+            float alongBeam = fromTipToEnemy.dot(bulletDir);
+            if (alongBeam < 0 || alongBeam > towerComp.range) continue;
+
+            Vector2 closestPoint = barrelTip.cpy().add(bulletDir.cpy().scl(alongBeam));
+            float perpendicularDistance = currentEnemyCenter.dst(closestPoint);
+
+            if (perpendicularDistance <= halfThickness + hitbox.radius) {
+                eHealth.takeDamage(towerComp.damage);
+                if (eHealth.isDead) getEngine().removeEntity(enemy);
+            }
+        }
+
+        towerComp.resetFireTimer();
+    }
+
+
+
+    private void snipe(Entity targetEnemy, TowerComponent towerComp) {
+        if (targetEnemy == null) return;
         HealthComponent enemyHealth = targetEnemy.getComponent(HealthComponent.class);
+        if (enemyHealth == null) return;
 
-        if(targetEnemy == null) return;
-
+        // Kill the main target
         enemyHealth.takeDamage(towerComp.damage);
         if (enemyHealth.isDead) {
             getEngine().removeEntity(targetEnemy);
         }
+        performRicochet(targetEnemy, towerComp);
 
         towerComp.resetFireTimer();
     }
+
+    private void performRicochet(Entity fromEnemy, TowerComponent towerComp) {
+        ricochetKilled.clear(); // clear previous state
+
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
+        int ricochetLeft = stats.ricochet;
+        if (ricochetLeft <= 0) return;
+
+        // Start the recursive ricochet
+        recursiveRicochet(fromEnemy, towerComp, ricochetLeft);
+    }
+
+    private void recursiveRicochet(Entity fromEnemy, TowerComponent towerComp, int ricochetLeft) {
+        if (ricochetLeft <= 0) return;
+
+        float ricochetRadius = 50f; // or towerComp.ricochetRadius
+        PositionComponent fromPos = fromEnemy.getComponent(PositionComponent.class);
+        SpriteComponent fromSprite = fromEnemy.getComponent(SpriteComponent.class);
+        if (fromPos == null || fromSprite == null) return;
+
+        Vector2 origin = calculateCenter(fromPos, fromSprite);
+
+        Entity closest = null;
+        float closestDist = Float.MAX_VALUE;
+
+        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(Family.all(
+            PositionComponent.class, SpriteComponent.class, HealthComponent.class,
+            EnemyComponent.class, HitboxComponent.class).get());
+
+        for (Entity enemy : enemies) {
+            if (enemy == fromEnemy || ricochetKilled.contains(enemy)) continue;
+
+            PositionComponent pos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent sprite = enemy.getComponent(SpriteComponent.class);
+            HealthComponent health = enemy.getComponent(HealthComponent.class);
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+            if (pos == null || sprite == null || health == null || health.isDead || hitbox == null) continue;
+
+            Vector2 enemyCenter = calculateCenter(pos, sprite);
+            float distance = origin.dst(enemyCenter);
+
+            if (distance <= ricochetRadius + hitbox.radius && distance < closestDist) {
+                closest = enemy;
+                closestDist = distance;
+            }
+        }
+
+        if (closest != null) {
+            // Ricochet hit an enemy, apply damage
+            HealthComponent targetHealth = closest.getComponent(HealthComponent.class);
+            targetHealth.takeDamage(towerComp.damage);
+
+            if (targetHealth.isDead && !ricochetKilled.contains(closest)) {
+                ricochetKilled.add(closest);
+                getEngine().removeEntity(closest);
+                System.out.println("Killed enemy");
+            }
+
+            // Recursively ricochet to the next closest enemy
+            recursiveRicochet(closest, towerComp, ricochetLeft - 1);
+        } else {
+            ricochetLeft = 0;
+        }
+    }
+
 
     private void thump(Entity tower, float explosionRadius, int explosionDamage) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
@@ -201,6 +349,7 @@ public class ShootingSystem extends EntitySystem {
             PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
             SpriteComponent EspriteComp = enemy.getComponent(SpriteComponent.class);
             HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
 
             Vector2 enemyCenter = calculateCenter(enemyPos,EspriteComp);
 
@@ -208,7 +357,7 @@ public class ShootingSystem extends EntitySystem {
                 // Check for explosion impact (collision detection)
                 float distance = explosionCenter.dst(enemyCenter);
 
-                if (distance <= explosionRadius) {
+                if (distance <= explosionRadius + hitbox.radius) {
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);
