@@ -1,11 +1,9 @@
 package game.TD.systems;
 
-import com.badlogic.ashley.core.Entity;
-import com.badlogic.ashley.core.EntitySystem;
-import com.badlogic.ashley.core.Family;
-import com.badlogic.ashley.core.ComponentMapper;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 
 public class WaypointSystem extends EntitySystem {
@@ -13,44 +11,64 @@ public class WaypointSystem extends EntitySystem {
     private final ComponentMapper<VelocityComponent> velocityMapper = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<WaypointComponent> waypointMapper = ComponentMapper.getFor(WaypointComponent.class);
     private final ComponentMapper<DirectionComponent> directionMapper = ComponentMapper.getFor(DirectionComponent.class);
+    private final ComponentMapper<SpriteComponent> spriteMapper = ComponentMapper.getFor(SpriteComponent.class);
 
-    private static final float REACH_THRESHOLD = 1f; // Distance to consider waypoint reached
+    private static final float REACH_THRESHOLD = 1f;
 
     @Override
     public void update(float deltaTime) {
         ImmutableArray<Entity> entities = getEngine().getEntitiesFor(
-            Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class, DirectionComponent.class).get()
+            Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class, DirectionComponent.class, SpriteComponent.class).get()
         );
 
         for (Entity entity : entities) {
-            PositionComponent pos = positionMapper.get(entity);
+            PositionComponent position = positionMapper.get(entity);
             VelocityComponent velocity = velocityMapper.get(entity);
             WaypointComponent waypoint = waypointMapper.get(entity);
             DirectionComponent direction = directionMapper.get(entity);
+            SpriteComponent spriteComp = spriteMapper.get(entity);
 
-            if (waypoint == null || pos == null || velocity == null || direction == null) continue;
+            Sprite sprite = spriteComp.sprite;
+            float halfWidth = sprite.getWidth() / 2f;
+            float halfHeight = sprite.getHeight() / 2f;
 
-            Vector2 target = waypoint.getCurrentTarget();
-            if (target == null) continue; // No more waypoints
+            Vector2 currentTarget = waypoint.getCurrentTarget();
+            if (currentTarget == null) continue;
 
-            // Update direction based on current position and target
-            direction.direction.set(target).sub(pos.position).nor();
+            Vector2 centerPos = position.position.cpy().add(halfWidth, halfHeight);
+            Vector2 toTarget = currentTarget.cpy().sub(centerPos);
+            float distanceToTarget = toTarget.len();
 
-            // Apply movement using direction and speed
-            pos.position.x += direction.direction.x * velocity.speed * deltaTime;
-            pos.position.y += direction.direction.y * velocity.speed * deltaTime;
+            // Only recalculate direction if needed
+            if (distanceToTarget > REACH_THRESHOLD) {
+                Vector2 normalized = toTarget.scl(1f / distanceToTarget); // faster than .nor()
+                direction.direction.set(normalized);
 
-            // Check if enemy reached the current waypoint
-            if (pos.position.epsilonEquals(target, REACH_THRESHOLD)) {
-                boolean advanced = waypoint.advanceToNextWaypoint();
-                if (!advanced) {
-                    //BaseComponent base = ...; // however you manage base health
-                    //base.health -= 1;
+                // Move based on remaining distance or speed
+                float moveDistance = velocity.speed * deltaTime;
 
-                    // Enemy reached final waypoint
-                    getEngine().removeEntity(entity); // Despawn
+                if (moveDistance >= distanceToTarget) {
+                    // Snap to target
+                    Vector2 snapPos = currentTarget.cpy().sub(halfWidth, halfHeight); // account for sprite origin
+                    position.position.set(snapPos);
+                    waypoint.advanceToNextWaypoint();
+                } else {
+                    // Regular movement
+                    position.position.mulAdd(normalized, moveDistance);
+                }
+
+                sprite.setPosition(position.position.x, position.position.y);
+            } else {
+                // Close enough — snap and advance
+                Vector2 snapPos = currentTarget.cpy().sub(halfWidth, halfHeight);
+                position.position.set(snapPos);
+                sprite.setPosition(snapPos.x, snapPos.y);
+
+                if (!waypoint.advanceToNextWaypoint()) {
+                    getEngine().removeEntity(entity);
                 }
             }
         }
     }
+
 }

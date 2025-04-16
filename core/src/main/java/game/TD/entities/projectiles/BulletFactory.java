@@ -26,7 +26,6 @@ public class BulletFactory {
         Vector2 normalizedDirection = new Vector2(direction).nor();
 
         Entity bullet = new Entity();
-        bullet.add(new PositionComponent(x, y));
         bullet.add(new VelocityComponent(speed));
         bullet.add(new DirectionComponent(normalizedDirection));
         BulletComponent bulletComp = new BulletComponent(new Vector2(x, y), maxRange, stats.getDamage(), stats.getBulletHp(),shotID);
@@ -39,7 +38,11 @@ public class BulletFactory {
         sprite.setSize(50, 50); // Adjust size as needed
         sprite.setOriginCenter();
         sprite.setRotation(normalizedDirection.angleDeg() - 90);
-        bullet.add(new SpriteComponent(sprite));
+        SpriteComponent spriteComp = new SpriteComponent(sprite);
+        bullet.add(spriteComp);
+
+        bullet.add(new PositionComponent(x, y,spriteComp));
+
 
         return bullet;
     }

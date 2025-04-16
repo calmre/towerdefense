@@ -62,6 +62,21 @@ public class BuildZoneManager {
         }
         return false;
     }
+
+    public boolean isBuildableCircle(float centerX, float centerY, float radius) {
+        // Check if any point along the circle edge touches a non-build zone
+        final int NUM_SEGMENTS = 16; // increase for more precision
+        for (int i = 0; i < NUM_SEGMENTS; i++) {
+            float angle = (float)(2 * Math.PI * i / NUM_SEGMENTS);
+            float x = centerX + radius * (float)Math.cos(angle);
+            float y = centerY + radius * (float)Math.sin(angle);
+
+            if (!isBuildable(x, y)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
 
 

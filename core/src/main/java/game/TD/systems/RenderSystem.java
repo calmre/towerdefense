@@ -10,6 +10,7 @@ import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.TowerPreviewHandler;
 import game.TD.components.*;
 
 public class RenderSystem extends EntitySystem {
@@ -17,15 +18,18 @@ public class RenderSystem extends EntitySystem {
     private final OrthographicCamera camera;
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
-    OrthogonalTiledMapRenderer mapRenderer;
+    private OrthogonalTiledMapRenderer mapRenderer;
     private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets;
+    private TowerPreviewHandler towerPreviewHandler;
 
-    public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer){
+    public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
+                        TowerPreviewHandler towerPreviewHandler){
         this.camera = camera;
         this.batch = batch;
         this.mapRenderer = mapRenderer;
         this.shapeRenderer = new ShapeRenderer();
         this.beamTexture = new Texture("towers/beam.png");
+        this.towerPreviewHandler = towerPreviewHandler;
     }
 
 
@@ -45,8 +49,12 @@ public class RenderSystem extends EntitySystem {
         batch.setProjectionMatrix(camera.combined);
 
         mapRenderer.setView(camera); // Set camera view for rendering
-        mapRenderer.render(); // Render the map
+        //mapRenderer.render(); // Render the map
 
+        if (towerPreviewHandler.hasPreview()) {
+            System.out.println("working");
+            towerPreviewHandler.render(batch);
+        }
         // Now start another batch for rendering entities (sprites)
         batch.begin();
         for (Entity entity : renderEntities) {

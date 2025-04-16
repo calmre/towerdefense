@@ -1,12 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="13" tilewidth="128" tileheight="128" infinite="0" nextlayerid="4" nextobjectid="47">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="13" tilewidth="128" tileheight="128" infinite="0" nextlayerid="5" nextobjectid="62">
  <tileset firstgid="1" source="../ground_shaker_asset (1)/ground_shaker_asset/Terrains/main.tsx"/>
  <layer id="1" name="Tile Layer 1" width="20" height="13">
   <data encoding="base64" compression="zlib">
    eJzjYGBg4CAR8wAxNwPDAnQMFF+AJJ8AwjAxfOLcOOzhRtAHsKlFY2NVQw/zeCB+AocBH1LYILN5UM2Ds3lwqCHkPg7cbsUwY9Q82piHHO9o+YAs84jBtDYPAEeDKDo=
   </data>
  </layer>
- <objectgroup id="2" name="nonbuildZone">
+ <objectgroup id="4" name="path">
+  <object id="48" x="581.818" y="1730.3">
+   <properties>
+    <property name="index" type="int" value="0"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="49" x="563.636" y="209.091">
+   <properties>
+    <property name="index" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="50" x="202" y="210">
+   <properties>
+    <property name="index" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="51" x="208" y="568">
+   <properties>
+    <property name="index" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="52" x="1328" y="574">
+   <properties>
+    <property name="index" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="53" x="1336" y="208">
+   <properties>
+    <property name="index" type="int" value="5"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="54" x="968" y="210">
+   <properties>
+    <property name="index" type="int" value="6"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="55" x="978" y="1336">
+   <properties>
+    <property name="index" type="int" value="7"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="56" x="1710" y="1338">
+   <properties>
+    <property name="index" type="int" value="8"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="57" x="1736" y="76">
+   <properties>
+    <property name="index" type="int" value="9"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="58" x="2486" y="76">
+   <properties>
+    <property name="index" type="int" value="10"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="59" x="2488" y="582">
+   <properties>
+    <property name="index" type="int" value="11"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="60" x="2122" y="596">
+   <properties>
+    <property name="index" type="int" value="12"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="61" x="2114" y="1700">
+   <properties>
+    <property name="index" type="int" value="13"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="2" name="nonbuildZone" visible="0">
   <properties>
    <property name="buildable" type="bool" value="false"/>
    <property name="id" value="zone1"/>
@@ -15,13 +101,12 @@
    <polygon points="0,0 0,-1024 -256,-1024 -384,-1152 -384,-1408 -256,-1536 0,-1536 128,-1408 128,-1152 384,-1152 384,-1408 512,-1536 768,-1536 896,-1408 896,-1152 768,-1024 512,-1024 512,-384 1152,-384 1152,-1664 2048,-1664 2048,-1152 1920,-1024 1664,-1024 1664,0 1536,0 1536,-1024 1664,-1152 1920,-1152 1920,-1536 1280,-1536 1280,-384 1152,-256 512,-256 384,-384 384,-1024 128,-1024 128,0"/>
   </object>
  </objectgroup>
- <objectgroup id="3" name="buildZone">
+ <objectgroup id="3" name="buildZone" visible="0">
   <properties>
    <property name="buildable" type="bool" value="true"/>
    <property name="id" value="innerZone"/>
   </properties>
   <object id="21" x="1024" y="256" width="256" height="256"/>
   <object id="22" x="256" y="256" width="256" height="256"/>
-  <object id="46" x="972.727" y="-27.2727"/>
  </objectgroup>
 </map>
