@@ -53,7 +53,6 @@ public class Main extends ApplicationAdapter{
 
         map = new TmxMapLoader().load("map/map.tmx");
 
-        BuildZoneManager zoneManager = new BuildZoneManager(map);
 
         InputMultiplexer multiplexer = new InputMultiplexer();
 
@@ -84,12 +83,12 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
         // Create towers
-        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 2, centerX-275, centerY + 20);
-        Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
-        Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
-        Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);
-        Entity laserTower = TowerFactory.createTower(TowerType.LASER, 1, centerX + 100, centerY - 50);
-        Entity slowTower = TowerFactory.createTower(TowerType.SLOW, 2, centerX - 100, centerY + 20);
+        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 1 , 0,0);
+        //Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
+        //Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
+        //Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);
+        //Entity laserTower = TowerFactory.createTower(TowerType.LASER, 1, centerX + 100, centerY - 50);
+        //Entity slowTower = TowerFactory.createTower(TowerType.SLOW, 2, centerX - 100, centerY + 20);
 
         //engine.addEntity(basicTower);
 
@@ -100,8 +99,12 @@ public class Main extends ApplicationAdapter{
         // Initialize the font (use an actual font here or load a bitmap font)
         font = new BitmapFont();
 
+
         // Initialize UIManager
+        BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
+
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
+        towerPreviewHandler.init(engine); // pass in your Ashley engine
         uiManager = new UIManager(waveManager, font, towerPreviewHandler); // Pass the font and viewport to UIManager
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));

@@ -1,112 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="13" tilewidth="128" tileheight="128" infinite="0" nextlayerid="5" nextobjectid="62">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="9" tilewidth="128" tileheight="128" infinite="0" nextlayerid="5" nextobjectid="71">
  <tileset firstgid="1" source="../ground_shaker_asset (1)/ground_shaker_asset/Terrains/main.tsx"/>
- <layer id="1" name="Tile Layer 1" width="20" height="13">
+ <layer id="1" name="Tile Layer 1" width="16" height="9">
   <data encoding="base64" compression="zlib">
-   eJzjYGBg4CAR8wAxNwPDAnQMFF+AJJ8AwjAxfOLcOOzhRtAHsKlFY2NVQw/zeCB+AocBH1LYILN5UM2Ds3lwqCHkPg7cbsUwY9Q82piHHO9o+YAs84jBtDYPAEeDKDo=
+   eJzjYGBg4CAC8wAxNwPDAmQMFFuALIeLzwHhY5jJTSSNzEZ2B5B9ACqWAOLzQeX4EPYfwGUXNoxPDT31w/yDFtYHiNWPD1NbPwC3ihNv
   </data>
  </layer>
- <objectgroup id="4" name="path">
-  <object id="48" x="581.818" y="1730.3">
-   <properties>
-    <property name="index" type="int" value="0"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="49" x="563.636" y="209.091">
-   <properties>
-    <property name="index" type="int" value="1"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="50" x="202" y="210">
-   <properties>
-    <property name="index" type="int" value="2"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="51" x="208" y="568">
+ <objectgroup id="4" name="path" visible="0">
+  <object id="49" x="207.636" y="213.091">
    <properties>
     <property name="index" type="int" value="3"/>
    </properties>
    <point/>
   </object>
-  <object id="52" x="1328" y="574">
+  <object id="50" x="444" y="214">
    <properties>
-    <property name="index" type="int" value="4"/>
+    <property name="index" type="int" value="2"/>
    </properties>
    <point/>
   </object>
-  <object id="53" x="1336" y="208">
+  <object id="51" x="446" y="1200">
+   <properties>
+    <property name="index" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="52" x="942.667" y="454">
    <properties>
     <property name="index" type="int" value="5"/>
    </properties>
    <point/>
   </object>
-  <object id="54" x="968" y="210">
+  <object id="53" x="941.333" y="214.667">
    <properties>
     <property name="index" type="int" value="6"/>
    </properties>
    <point/>
   </object>
-  <object id="55" x="978" y="1336">
+  <object id="54" x="208" y="443.333">
    <properties>
-    <property name="index" type="int" value="7"/>
+    <property name="index" type="int" value="4"/>
    </properties>
    <point/>
   </object>
-  <object id="56" x="1710" y="1338">
-   <properties>
-    <property name="index" type="int" value="8"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="57" x="1736" y="76">
-   <properties>
-    <property name="index" type="int" value="9"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="58" x="2486" y="76">
-   <properties>
-    <property name="index" type="int" value="10"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="59" x="2488" y="582">
+  <object id="57" x="1972" y="84">
    <properties>
     <property name="index" type="int" value="11"/>
    </properties>
    <point/>
   </object>
-  <object id="60" x="2122" y="596">
+  <object id="64" x="713.333" y="213.333">
+   <properties>
+    <property name="index" type="int" value="7"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="65" x="709.333" y="832">
+   <properties>
+    <property name="index" type="int" value="8"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="66" x="1333.33" y="829.333">
+   <properties>
+    <property name="index" type="int" value="9"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="67" x="1360" y="77.3333">
+   <properties>
+    <property name="index" type="int" value="10"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="68" x="1970.67" y="318.667">
    <properties>
     <property name="index" type="int" value="12"/>
    </properties>
    <point/>
   </object>
-  <object id="61" x="2114" y="1700">
+  <object id="69" x="1612" y="332">
    <properties>
     <property name="index" type="int" value="13"/>
    </properties>
    <point/>
   </object>
+  <object id="70" x="1600" y="1189.33">
+   <properties>
+    <property name="index" type="int" value="14"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
- <objectgroup id="2" name="nonbuildZone" visible="0">
+ <objectgroup id="2" name="nonbuildZone">
   <properties>
    <property name="buildable" type="bool" value="false"/>
    <property name="id" value="zone1"/>
   </properties>
-  <object id="13" x="512" y="1664">
-   <polygon points="0,0 0,-1024 -256,-1024 -384,-1152 -384,-1408 -256,-1536 0,-1536 128,-1408 128,-1152 384,-1152 384,-1408 512,-1536 768,-1536 896,-1408 896,-1152 768,-1024 512,-1024 512,-384 1152,-384 1152,-1664 2048,-1664 2048,-1152 1920,-1024 1664,-1024 1664,0 1536,0 1536,-1024 1664,-1152 1920,-1152 1920,-1536 1280,-1536 1280,-384 1152,-256 512,-256 384,-384 384,-1024 128,-1024 128,0"/>
+  <object id="63" x="400" y="1154.67">
+   <polygon points="0,0 96,0 96,-660 252,-658.667 252,-388 296,-297.667 368,-273.667 881,-275.667 957,-305.667 992,-386.667 994,-1040.67 1530,-1041.67 1535,-887.667 1266,-886.667 1182.67,-850.667 1151.33,-772 1151.5,-2.16667 1248.5,-2.66667 1249,-785.667 1519,-785.667 1598,-817.333 1633.33,-898.667 1633.33,-1026 1599.33,-1106.67 1520,-1139.33 1008.67,-1139.33 925.333,-1103.33 893.333,-1029.33 894.667,-375.333 354,-372.667 352,-659.333 494.667,-658.667 570,-687.333 610,-770 609.333,-898 578,-977.333 496.667,-1011.33 367.333,-1011.33 283.333,-976.667 256,-898.667 256,-757.333 97.3333,-755.333 97.3333,-900 64,-980 -16,-1011.33 -145.333,-1011.33 -227.333,-976.667 -257.333,-899.333 -256.667,-772 -222,-688.667 -145.333,-658 -1.33333,-658.667"/>
   </object>
  </objectgroup>
- <objectgroup id="3" name="buildZone" visible="0">
+ <objectgroup id="3" name="buildZone">
   <properties>
    <property name="buildable" type="bool" value="true"/>
    <property name="id" value="innerZone"/>
   </properties>
-  <object id="21" x="1024" y="256" width="256" height="256"/>
-  <object id="22" x="256" y="256" width="256" height="256"/>
+  <object id="21" x="756" y="240" width="153.333" height="153.333"/>
+  <object id="22" x="238.667" y="241.333" width="158.667" height="156"/>
  </objectgroup>
 </map>

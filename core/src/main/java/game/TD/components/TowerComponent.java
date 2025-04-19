@@ -25,28 +25,7 @@ public class TowerComponent implements Component {
         this.level = level;
         this.fireTimer = 0f;
         this.targetEnemy = null;
-
     }
-    //FOR THUMPER
-    public TowerComponent(TowerType type, float bombRadius, int bombDamage,float fireRate,int level) {
-        this.type = type;
-        this.range = bombRadius;
-        this.bombRadius = bombRadius;
-        this.bombDamage = bombDamage;
-        this.fireRate = fireRate;
-        this.fireTimer = 0f;
-        this.level = level;
-        this.targetEnemy = null;
-
-    }
-
-
-
-
-
-
-
-
 
 
     public Entity getTargetEnemy() {

@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
+import game.TD.components.LaserEffectComponent;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.TowerPreviewHandler;
@@ -44,9 +45,11 @@ public class TowerPlacementHandler extends InputAdapter {
 
         towerType = uiManager.getSelectedTowerType();
 
-        float radius = 128f;
+        float radius = 34f;
 
-        if (towerType != null && buildZoneManager.isBuildableCircle(x, y, radius)) {
+        if (towerType != null
+            && buildZoneManager.isBuildableCircle(x, y, radius)
+            && !buildZoneManager.isCollidingWithTower(x, y, radius)) {
             Entity tower = TowerFactory.createTower(towerType, 1, x, y);
             engine.addEntity(tower);
             uiManager.clearSelectedTowerType();
@@ -56,6 +59,8 @@ public class TowerPlacementHandler extends InputAdapter {
 
         return false;
     }
+
+
     @Override
     public boolean mouseMoved(int screenX, int screenY) {
         towerPreviewHandler.updatePosition(screenX, screenY);

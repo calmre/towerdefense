@@ -21,7 +21,7 @@ public class EnemyFactory {
             case "BASIC":
                 texture = ATLAS.findRegion("worm");
                 health = 1;
-                speed = 200;
+                speed = 500;
                 break;
             case "GRUNT":
                 texture = ATLAS.findRegion("crab");
@@ -41,7 +41,7 @@ public class EnemyFactory {
 
         // Set up sprite and center origin
         Sprite sprite = new Sprite(texture);
-        sprite.setSize(texture.getRegionWidth(), texture.getRegionHeight());
+        sprite.setSize(128,128);
         sprite.setOriginCenter();
 
         // Offset position so that sprite center aligns with spawn point
@@ -64,7 +64,7 @@ public class EnemyFactory {
         enemy.add(new WaypointComponent(path));
         enemy.add(new HealthComponent(health));
         enemy.add(new EnemyComponent());
-        enemy.add(new HitboxComponent(20f)); // Adjust radius as needed
+        enemy.add(new HitboxComponent(50f)); // Adjust radius as needed
 
         return enemy;
     }

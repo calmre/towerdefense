@@ -29,11 +29,11 @@ public class TowerTrackingSystem extends EntitySystem {
     }
 
     private ImmutableArray<Entity> getEnemies() {
-        return engine.getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class).get());
+        return engine.getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class, SpriteComponent.class).get());
     }
 
     private ImmutableArray<Entity> getTowers() {
-        return engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class).get());
+        return engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class, SpriteComponent.class).get());
     }
 
     public void updateTowerTarget(Entity tower, ImmutableArray<Entity> enemies) {
@@ -48,17 +48,15 @@ public class TowerTrackingSystem extends EntitySystem {
         float height = spriteComp.sprite.getHeight();
         float width = spriteComp.sprite.getWidth();
 
-        Vector2 towerCenter = new Vector2(towerPos.position.cpy().add(width/2,height/2));
 
-
-        Entity closestEnemy = findClosestEnemy(towerCenter, enemies, towerComp.range);
+        Entity closestEnemy = findClosestEnemy(towerPos.position.cpy().add(height/2,width/2), enemies, towerComp.range);
         towerComp.setTargetEnemy(closestEnemy);
 
-        /*if (closestEnemy != null) {
+        if (closestEnemy != null) {
             System.out.println("Tower targeting enemy at: " + closestEnemy.getComponent(PositionComponent.class).position);
         } else {
             System.out.println("No enemy in range for this tower.");
-        }*/
+        }
     }
 
     private Entity findClosestEnemy(Vector2 towerPos, ImmutableArray<Entity> enemies, float range) {
@@ -68,6 +66,7 @@ public class TowerTrackingSystem extends EntitySystem {
         for (Entity enemy : enemies) {
             PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
+            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
 
             float height = spriteComp.sprite.getHeight();
             float width = spriteComp.sprite.getWidth();
@@ -75,8 +74,10 @@ public class TowerTrackingSystem extends EntitySystem {
             Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(width/2,height/2));
 
             if (enemyPos == null) continue;
-
-            float distance = towerPos.dst(enemyCenter);
+            Vector2 dirToTower = towerPos.cpy().sub(enemyCenter).nor();
+            Vector2 hitboxOffset = dirToTower.scl(hitbox.radius);
+            Vector2 adjustedEnemyPos = enemyCenter.cpy().add(hitboxOffset);
+            float distance = towerPos.dst(adjustedEnemyPos);
             if (distance <= range && distance < closestDistance) {
                 closestEnemy = enemy;
                 closestDistance = distance;

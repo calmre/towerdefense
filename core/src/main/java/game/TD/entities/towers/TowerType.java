@@ -4,7 +4,7 @@ package game.TD.entities.towers;
 import game.TD.components.TowerComponent;
 
 public enum TowerType {
-    BASIC("row-1-column-1"),
+    BASIC("basic"),
     BOMBER("row-3-column-1"),
     AOE ("thumper"),
     SNIPER("sniper"),

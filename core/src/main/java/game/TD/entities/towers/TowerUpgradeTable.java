@@ -9,7 +9,7 @@ public class TowerUpgradeTable {
     static {
         // Example: BASIC Tower levels
         Map<Integer, TowerStats> basicLevels = new HashMap<>();
-        basicLevels.put(1, new TowerStats(1000, 0.1f, 1, 1,1));
+        basicLevels.put(1, new TowerStats(300, 1.25f, 1, 1,1));
         basicLevels.put(2, new TowerStats(350, 1.0f, 2, 2,2));
         basicLevels.put(3, new TowerStats(400, 0.9f, 2, 2,3));
         basicLevels.put(4, new TowerStats(450, 0.7f, 3, 3,4));

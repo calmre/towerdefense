@@ -28,20 +28,27 @@ public class TowerFactory {
 
         // Create and assign sprite
         Sprite towerSprite = new Sprite(towerRegion);
+        towerSprite.setSize(216,216);
         towerSprite.setPosition(x, y);
         towerSprite.setOriginCenter();
 
         SpriteComponent spriteComp = new SpriteComponent(towerSprite);
         tower.add(spriteComp);
+        float halfW = towerSprite.getWidth()/2f;
+        float halfH = towerSprite.getHeight()/2f;
 
-        tower.add(new PositionComponent(x, y,spriteComp));
+        tower.add(new PositionComponent(x-halfW, y-halfH,spriteComp));
 
-        if (!(type == TowerType.AOE)){
-            tower.add(new TowerComponent(type, stats.getRange(), stats.getFireRate(), stats.getDamage(), stats.getBulletHp(), level));
-        }else{
-            tower.add(new TowerComponent(type, stats.getBombRadius(),stats.getBombDamage(), stats.getFireRate(),level));
-        }
+        TowerComponent towerComp = new TowerComponent(type, stats.getRange(), stats.getFireRate(), stats.getDamage(), stats.getBulletHp(), level);
+        towerComp.fireTimer = stats.getFireRate();
+        tower.add(towerComp);
+
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
+
+        System.out.println("Tower created at "+ tower.getComponent(PositionComponent.class).position );
+        System.out.println("Tower size at "+ tower.getComponent(SpriteComponent.class).sprite.getHeight()+"x"+tower.getComponent(SpriteComponent.class).sprite.getWidth() );
+        System.out.println("Tower sprite at "+ tower.getComponent(SpriteComponent.class).sprite.getOriginX()+", "+tower.getComponent(SpriteComponent.class).sprite.getOriginY() );
+
 
         return tower;
     }

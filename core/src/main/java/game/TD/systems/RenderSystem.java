@@ -19,7 +19,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles;
     private TowerPreviewHandler towerPreviewHandler;
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
@@ -41,6 +41,7 @@ public class RenderSystem extends EntitySystem {
         explosions = engine.getEntitiesFor(Family.all(ExplosionEffectComponent.class).get());
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
+        circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
     }
 
     @Override
@@ -56,6 +57,8 @@ public class RenderSystem extends EntitySystem {
             towerPreviewHandler.render(batch);
         }
         batch.end();
+
+
         // Now start another batch for rendering entities (sprites)
         batch.begin();
         for (Entity entity : renderEntities) {
@@ -79,7 +82,8 @@ public class RenderSystem extends EntitySystem {
         renderZoomedRectangle();
         renderTowerRange();
         renderHitbox();
-        renderBulletHitbox();
+      //  renderBulletHitbox();
+        renderCircle();
         batch.end();
     }
 
@@ -160,6 +164,29 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
     }
 
+
+    private void renderCircle(){
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0, 0, 1, 0.1f);
+
+
+        for (Entity circle : circles) {
+            CircleComponent cir = circle.getComponent(CircleComponent.class);
+            shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
+        }
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+
+
+
+
     private void renderTowerRange() {
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -179,7 +206,7 @@ public class RenderSystem extends EntitySystem {
 
             shapeRenderer.circle(cx, cy, towerComponent.range);
             shapeRenderer.rect(pos.position.x, pos.position.y, w, h);
-            shapeRenderer.rect(pos.position.x, pos.position.y, 5, 5);
+
         }
 
         shapeRenderer.end();
@@ -230,6 +257,7 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
+
 
     @Override
     public void removedFromEngine(Engine engine) {

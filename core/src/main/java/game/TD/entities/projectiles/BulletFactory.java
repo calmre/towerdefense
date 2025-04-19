@@ -33,9 +33,8 @@ public class BulletFactory {
 
 
 
-
         Sprite sprite = new Sprite(BULLET_TEXTURE);
-        sprite.setSize(50, 50); // Adjust size as needed
+        sprite.setSize(24, 24); // Adjust size as needed
         sprite.setOriginCenter();
         sprite.setRotation(normalizedDirection.angleDeg() - 90);
         SpriteComponent spriteComp = new SpriteComponent(sprite);

@@ -109,14 +109,14 @@ public class BulletSystem extends EntitySystem {
         SpriteComponent BspriteComp = bullet.getComponent(SpriteComponent.class);
         PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
         SpriteComponent EspriteComp = enemy.getComponent(SpriteComponent.class);
-
+        HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
         Vector2 bulletCenter = new Vector2(bulletPos.position.cpy().add(BspriteComp.sprite.getWidth()/2f,BspriteComp.sprite.getHeight()/2f));
         Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(EspriteComp.sprite.getWidth()/2f,EspriteComp.sprite.getHeight()/2f));
-
         if (bulletCenter == null || enemyCenter == null) return false;
 
-        float collisionRadius = 50f; // Adjust based on enemy/bullet size
-        return bulletCenter.dst(enemyCenter) <= collisionRadius;
+        float collisionRadius = 16f; // Adjust based on enemy/bullet size
+        return bulletCenter.dst(enemyCenter) <= collisionRadius + hitbox.radius;
+
     }
 
 
