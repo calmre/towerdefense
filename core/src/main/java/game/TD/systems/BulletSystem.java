@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -74,6 +75,9 @@ public class BulletSystem extends EntitySystem {
 
         // Check if the target has already been hit by this bullet
         if (!enemyComponent.hasBulletHit(bulletID)) {
+            if(enemyComponent.type.tags.contains(EnemyTag.ARMORED)){
+                bulletComponent.damage = 0;
+            }
             // Apply damage
             enemyComponent.addBulletHit(bulletID);
             switch (towerComp.type){

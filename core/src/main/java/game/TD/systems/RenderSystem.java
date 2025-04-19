@@ -177,8 +177,8 @@ public class RenderSystem extends EntitySystem {
         for (Entity circle : circles) {
             CircleComponent cir = circle.getComponent(CircleComponent.class);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
+            shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
         }
-
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }

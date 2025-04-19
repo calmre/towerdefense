@@ -50,7 +50,7 @@ public class TowerPlacementHandler extends InputAdapter {
         if (towerType != null
             && buildZoneManager.isBuildableCircle(x, y, radius)
             && !buildZoneManager.isCollidingWithTower(x, y, radius)) {
-            Entity tower = TowerFactory.createTower(towerType, 1, x, y);
+            Entity tower = TowerFactory.createTower(towerType, 4, x, y);
             engine.addEntity(tower);
             uiManager.clearSelectedTowerType();
             towerPreviewHandler.clearPreview(); // 👈 Hide the preview

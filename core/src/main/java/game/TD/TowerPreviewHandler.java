@@ -2,6 +2,8 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -9,10 +11,10 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
-import game.TD.components.CircleComponent;
-import game.TD.components.LaserEffectComponent;
-import game.TD.components.TowerComponent;
+import game.TD.components.*;
+import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
+import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.systems.RenderSystem;
 
 public class TowerPreviewHandler {
@@ -49,7 +51,6 @@ public class TowerPreviewHandler {
         TextureRegion region = atlas.findRegion(towerType.getTextureName());
 
         if (region != null) {
-
             previewSprite = new Sprite(region);
             previewSprite.setSize(216, 216);
             previewSprite.setOriginCenter();
@@ -73,6 +74,7 @@ public class TowerPreviewHandler {
         position.set(worldPos.x, worldPos.y);
         previewSprite.setCenter(position.x, position.y);
 
+        TowerStats stats = TowerUpgradeTable.getStats(currentTowerType, 1);
 
         boolean buildable = buildZoneManager.isBuildableCircle(position.x, position.y, radius) &&
             !buildZoneManager.isCollidingWithTower(position.x, position.y, radius);
@@ -84,6 +86,7 @@ public class TowerPreviewHandler {
             if (circle != null) {
                 circle.center.set(position);
                 circle.radius = radius;
+                circle.range = stats.range;
             }
 
         }

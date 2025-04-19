@@ -45,11 +45,6 @@ public class TowerFactory {
 
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
 
-        System.out.println("Tower created at "+ tower.getComponent(PositionComponent.class).position );
-        System.out.println("Tower size at "+ tower.getComponent(SpriteComponent.class).sprite.getHeight()+"x"+tower.getComponent(SpriteComponent.class).sprite.getWidth() );
-        System.out.println("Tower sprite at "+ tower.getComponent(SpriteComponent.class).sprite.getOriginX()+", "+tower.getComponent(SpriteComponent.class).sprite.getOriginY() );
-
-
         return tower;
     }
 }

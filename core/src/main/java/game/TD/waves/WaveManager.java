@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Vector2;
 import game.TD.WaypointLoader;
 import game.TD.components.EnemyComponent;
 import game.TD.entities.enemies.EnemyFactory;
+import game.TD.entities.enemies.EnemyType;
 
 import java.util.HashMap;
 import java.util.List;
@@ -83,8 +84,8 @@ public class WaveManager {
             }
             cachedPaths.put(pathName, path); // Cache it
         }
-
-        Entity enemy = EnemyFactory.createEnemy(enemySpawn.type, path);
+        EnemyType type = EnemyType.valueOf(enemySpawn.type.toUpperCase());
+        Entity enemy = EnemyFactory.createEnemy(type, path);
         engine.addEntity(enemy);
     }
 

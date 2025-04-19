@@ -4,6 +4,7 @@ import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 import game.TD.entities.projectiles.BulletFactory;
@@ -56,7 +57,7 @@ public class ShootingSystem extends EntitySystem {
     private void processTower(Entity tower, float deltaTime, ImmutableArray<Entity> enemies) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
         if (towerPos == null || towerComp == null) return;
 
         towerComp.updateFireTimer(deltaTime);
@@ -69,7 +70,7 @@ public class ShootingSystem extends EntitySystem {
         if (targetEnemy == null) return;
         switch(towerComp.type) {
             case AOE:
-                thump(tower, towerComp.bombRadius, towerComp.bombDamage);
+                thump(tower, stats.range, stats.bombDamage);
                 break;
             case SNIPER:
                 rotateTowerToEnemy(tower, targetEnemy);
@@ -194,10 +195,10 @@ public class ShootingSystem extends EntitySystem {
         Vector2 enemyCenter = calculateCenter(enemyPos, enemySprite);
 
         Vector2 bulletDir = new Vector2(enemyCenter).sub(towerCenter).nor();
-        float elongation = 2f;
+        float laserRange  = towerComp.range *2f;
 
         Entity laser = new Entity();
-        laser.add(new LaserEffectComponent(towerCenter, bulletDir, towerComp.range*2f, 1));
+        laser.add(new LaserEffectComponent(towerCenter, bulletDir, laserRange, 1));
         getEngine().addEntity(laser);
 
         float beamThickness = 10f;
@@ -220,12 +221,11 @@ public class ShootingSystem extends EntitySystem {
             Vector2 fromTipToEnemy = new Vector2(currentEnemyCenter).sub(towerCenter);
 
             float alongBeam = fromTipToEnemy.dot(bulletDir);
+            float clampedDistance = MathUtils.clamp(alongBeam, 0f, laserRange);
+            Vector2 closestPoint = towerCenter.cpy().add(bulletDir.cpy().scl(clampedDistance));
+
 
             if (alongBeam < 0) continue;
-
-            float laserEndDistance = alongBeam * elongation;
-
-            Vector2 closestPoint = towerCenter.cpy().add(bulletDir.cpy().scl(laserEndDistance));
 
             float perpendicularDistance = currentEnemyCenter.dst(closestPoint);
 
@@ -326,7 +326,7 @@ public class ShootingSystem extends EntitySystem {
     }
 
 
-    private void thump(Entity tower, float explosionRadius, int explosionDamage) {
+    private void thump(Entity tower, float range, int explosionDamage) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         SpriteComponent TspriteComp = tower.getComponent(SpriteComponent.class);
@@ -336,7 +336,7 @@ public class ShootingSystem extends EntitySystem {
 
         // Create explosion effect (visual representation)
         Entity explosion = new Entity();
-        explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
+        explosion.add(new ExplosionEffectComponent(explosionCenter, range));
         getEngine().addEntity(explosion);
 
         // Process enemies
@@ -353,7 +353,7 @@ public class ShootingSystem extends EntitySystem {
                 // Check for explosion impact (collision detection)
                 float distance = explosionCenter.dst(enemyCenter);
 
-                if (distance <= explosionRadius + hitbox.radius) {
+                if (distance <= range + hitbox.radius) {
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);

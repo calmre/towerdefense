@@ -34,10 +34,10 @@ public class TowerStats {
     }
 
     //STATS FOR THUMPER
-    public TowerStats(float fireRate, int bombDamage, float bombRadius){
+    public TowerStats(float fireRate, int bombDamage, float range){
         this.fireRate = fireRate;
         this.bombDamage = bombDamage;
-        this.bombRadius = bombRadius;
+        this.range = range;
     }
 
     //STATS FOR SNIPER
