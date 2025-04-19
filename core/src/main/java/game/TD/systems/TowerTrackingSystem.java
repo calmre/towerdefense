@@ -4,6 +4,7 @@ import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyTag;
 
 public class TowerTrackingSystem extends EntitySystem {
 
@@ -65,6 +66,7 @@ public class TowerTrackingSystem extends EntitySystem {
 
         for (Entity enemy : enemies) {
             PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+
             SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
 
@@ -78,11 +80,16 @@ public class TowerTrackingSystem extends EntitySystem {
             Vector2 hitboxOffset = dirToTower.scl(hitbox.radius);
             Vector2 adjustedEnemyPos = enemyCenter.cpy().add(hitboxOffset);
             float distance = towerPos.dst(adjustedEnemyPos);
-            if (distance <= range && distance < closestDistance) {
+            if (distance <= range && distance < closestDistance && !isFlying(enemy)) {
                 closestEnemy = enemy;
                 closestDistance = distance;
             }
         }
         return closestEnemy;
+    }
+
+    private boolean isFlying(Entity enemy){
+        EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+        return enemyComp.type.tags.contains(EnemyTag.FLYING);
     }
 }

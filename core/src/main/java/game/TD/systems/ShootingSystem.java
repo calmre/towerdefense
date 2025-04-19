@@ -57,7 +57,9 @@ public class ShootingSystem extends EntitySystem {
     private void processTower(Entity tower, float deltaTime, ImmutableArray<Entity> enemies) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+
         TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+
         if (towerPos == null || towerComp == null) return;
 
         towerComp.updateFireTimer(deltaTime);
@@ -66,7 +68,9 @@ public class ShootingSystem extends EntitySystem {
 
         // Ensure tower has an up-to-date target
         towerTrackingSystem.updateTowerTarget(tower, enemies);
+
         Entity targetEnemy = towerComp.getTargetEnemy();
+
         if (targetEnemy == null) return;
         switch(towerComp.type) {
             case AOE:

@@ -5,7 +5,8 @@ import java.util.EnumSet;
 public enum EnemyType {
     BASIC("worm", 1, 200),
     GRUNT("crab", 5, 150,EnumSet.of(EnemyTag.ARMORED)),
-    FAST("beetle", 1, 500);
+    FAST("beetle", 1, 500),
+    AIR("locust",1,250,EnumSet.of(EnemyTag.FLYING));
 
     public final String spriteName;
     public final float health;

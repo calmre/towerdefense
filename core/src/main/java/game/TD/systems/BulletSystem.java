@@ -43,7 +43,9 @@ public class BulletSystem extends EntitySystem {
 
             // Check for collisions with enemies
             for (Entity enemy : enemies) {
-                if (checkCollision(bullet, enemy)) {
+                EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+
+                if (checkCollision(bullet, enemy) && !enemyComp.type.tags.contains(EnemyTag.FLYING)) {
                     handleBulletCollision(bullet,enemy);
                     break; // Exit loop since bullet is destroyed
                 }
