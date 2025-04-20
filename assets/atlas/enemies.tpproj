@@ -34,7 +34,7 @@ prettyPrint=false
 legacyOutput=false
 
 scaleFactors=[{suffix:"",factor:1,resampling:bicubic}]
-inputFiles=[{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/beetle.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/crab.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/scorp.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/worm.png,type:Input,regionName:null}]
+inputFiles=[{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/beetle.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/crab.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/scorp.png,type:Input,regionName:null},{path:../../../../Downloads/enemies-20250327T002815Z-001/enemies/worm.png,type:Input,regionName:null},{path:../entity/beetle.png,type:Input,regionName:null},{path:../entity/crab.png,type:Input,regionName:null},{path:../entity/locust.png,type:Input,regionName:null},{path:../entity/worm.png,type:Input,regionName:null}]
 keepInputFileExtensions=false
 
 

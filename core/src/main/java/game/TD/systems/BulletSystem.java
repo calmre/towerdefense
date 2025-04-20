@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -42,7 +43,9 @@ public class BulletSystem extends EntitySystem {
 
             // Check for collisions with enemies
             for (Entity enemy : enemies) {
-                if (checkCollision(bullet, enemy)) {
+                EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+
+                if (checkCollision(bullet, enemy) && !enemyComp.type.tags.contains(EnemyTag.FLYING)) {
                     handleBulletCollision(bullet,enemy);
                     break; // Exit loop since bullet is destroyed
                 }
@@ -74,6 +77,9 @@ public class BulletSystem extends EntitySystem {
 
         // Check if the target has already been hit by this bullet
         if (!enemyComponent.hasBulletHit(bulletID)) {
+            if(enemyComponent.type.tags.contains(EnemyTag.ARMORED)){
+                bulletComponent.damage = 0;
+            }
             // Apply damage
             enemyComponent.addBulletHit(bulletID);
             switch (towerComp.type){
@@ -109,14 +115,14 @@ public class BulletSystem extends EntitySystem {
         SpriteComponent BspriteComp = bullet.getComponent(SpriteComponent.class);
         PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
         SpriteComponent EspriteComp = enemy.getComponent(SpriteComponent.class);
-
+        HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
         Vector2 bulletCenter = new Vector2(bulletPos.position.cpy().add(BspriteComp.sprite.getWidth()/2f,BspriteComp.sprite.getHeight()/2f));
         Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(EspriteComp.sprite.getWidth()/2f,EspriteComp.sprite.getHeight()/2f));
-
         if (bulletCenter == null || enemyCenter == null) return false;
 
-        float collisionRadius = 50f; // Adjust based on enemy/bullet size
-        return bulletCenter.dst(enemyCenter) <= collisionRadius;
+        float collisionRadius = 16f; // Adjust based on enemy/bullet size
+        return bulletCenter.dst(enemyCenter) <= collisionRadius + hitbox.radius;
+
     }
 
 

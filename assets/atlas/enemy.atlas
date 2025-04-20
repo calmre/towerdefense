@@ -2,10 +2,12 @@ enemy.png
 size:512,128
 repeat:none
 beetle
-bounds:2,2,128,64
+bounds:266,2,64,64
 crab
-bounds:264,2,64,64
+bounds:200,2,64,64
+locust
+bounds:134,2,64,64
 scorp
-bounds:198,2,64,64
+bounds:68,2,64,64
 worm
-bounds:132,2,64,64
+bounds:2,2,64,64

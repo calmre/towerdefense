@@ -13,7 +13,7 @@ public class BulletComponent implements Component {
     // NEW flag
 
     public int shotID;
-    public final float radius = 10f;
+    public final float radius = 16f;
     public Entity towerEntity; // <-- Add this line
 
 

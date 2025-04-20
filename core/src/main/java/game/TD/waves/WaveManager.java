@@ -3,29 +3,38 @@ package game.TD.waves;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
+import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.WaypointLoader;
 import game.TD.components.EnemyComponent;
 import game.TD.entities.enemies.EnemyFactory;
-import game.TD.entities.enemies.Waypoints;
+import game.TD.entities.enemies.EnemyType;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class WaveManager {
     private final Engine engine;
     private final List<WaveData> waves;
+    private final TiledMap map;
+
+    private final Map<String, List<Vector2>> cachedPaths = new HashMap<>();
+
     private int currentWaveIndex = 0;
     private float timeSinceLastSpawn = 0;
     private int enemyIndex = 0;
     private int typeIndex = 0;
     private boolean isSpawning = false;
 
-    public WaveManager(Engine engine, List<WaveData> waves) {
+    public WaveManager(Engine engine, List<WaveData> waves, TiledMap map) {
         this.engine = engine;
         this.waves = waves;
+        this.map = map;
     }
 
     public void startNextWave() {
-        if (currentWaveIndex >= waves.size()) return; // No more waves
+        if (currentWaveIndex >= waves.size()) return;
 
         isSpawning = true;
         enemyIndex = 0;
@@ -36,14 +45,13 @@ public class WaveManager {
     }
 
     public void update(float delta) {
-        if (!isSpawning) return;
+        if (!isSpawning || currentWaveIndex >= waves.size()) return;
 
         WaveData wave = waves.get(currentWaveIndex);
 
-        // If all enemy types in the wave are spawned, finish the wave
         if (typeIndex >= wave.enemies.size()) {
             isSpawning = false;
-            currentWaveIndex++; // Move to the next wave
+            currentWaveIndex++;
             return;
         }
 
@@ -56,26 +64,33 @@ public class WaveManager {
             timeSinceLastSpawn = 0;
         }
 
-        // Move to the next enemy type after finishing spawning all of them
         if (enemyIndex >= spawnData.count) {
             typeIndex++;
             enemyIndex = 0;
-            timeSinceLastSpawn = -wave.betweenTypes; // Add delay before next enemy type
+            timeSinceLastSpawn = -wave.betweenTypes;
         }
     }
 
     private void spawnEnemy(WaveData.EnemySpawn enemySpawn) {
-        try {
-            List<Vector2> path = Waypoints.valueOf(enemySpawn.path.toUpperCase()).getPath();
-            Entity enemy = EnemyFactory.createEnemy(enemySpawn.type, path);
-            engine.addEntity(enemy);
+        String pathName = enemySpawn.path;
 
-        } catch (IllegalArgumentException e) {
-            System.err.println("Invalid path: " + enemySpawn.path);
+        // Use cached path if available
+        List<Vector2> path = cachedPaths.get(pathName);
+        if (path == null) {
+            path = WaypointLoader.loadWaypoints(map, pathName);
+            if (path.isEmpty()) {
+                System.err.println("[WaveManager] Failed to load waypoints for path: " + pathName);
+                return;
+            }
+            cachedPaths.put(pathName, path); // Cache it
         }
+        EnemyType type = EnemyType.valueOf(enemySpawn.type.toUpperCase());
+        Entity enemy = EnemyFactory.createEnemy(type, path);
+        engine.addEntity(enemy);
     }
 
     public boolean isWaveComplete() {
-        return engine.getEntitiesFor(Family.all(EnemyComponent.class).get()).size() == 0 && !isSpawning;
+        return !isSpawning &&
+            engine.getEntitiesFor(Family.all(EnemyComponent.class).get()).size() == 0;
     }
 }

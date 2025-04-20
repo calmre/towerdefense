@@ -1,0 +1,67 @@
+package game.TD;
+
+import com.badlogic.ashley.core.Engine;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
+import game.TD.components.HitboxComponent;
+import game.TD.components.PositionComponent;
+import game.TD.components.TowerComponent;
+import game.TD.UIManager;
+
+public class TowerSelectionHandler extends InputAdapter {
+
+    private final Camera camera;
+    private final Engine engine;
+    private final UIManager uiManager;
+
+    public TowerSelectionHandler(Camera camera, Engine engine, UIManager uiManager) {
+        this.camera = camera;
+        this.engine = engine;
+        this.uiManager = uiManager;
+    }
+
+    @Override
+    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        if (button == com.badlogic.gdx.Input.Buttons.LEFT) {
+
+            Vector3 worldCoords3 = camera.unproject(new Vector3(screenX, screenY, 0));
+            Vector2 worldCoords = new Vector2(worldCoords3.x, worldCoords3.y);
+            Entity clickedTower = getTowerUnderCursor(worldCoords.x, worldCoords.y);
+
+            if (clickedTower != null) {
+                System.out.println("Tower selected"+ clickedTower);
+                uiManager.showUpgradeButton(clickedTower);
+            } else {
+                System.out.println("Clicked at"+ worldCoords);
+                uiManager.hideUpgradeButton();
+            }
+        }
+
+        return false;
+    }
+
+    private Entity getTowerUnderCursor(float x, float y) {
+        ImmutableArray<Entity> towers = engine.getEntitiesFor(
+            Family.all(TowerComponent.class, PositionComponent.class).get()
+        );
+
+        for (Entity tower : towers) {
+            PositionComponent pos = tower.getComponent(PositionComponent.class);
+
+            float dx = x - pos.center.x;
+            float dy = y - pos.center.y;
+
+            if (dx * dx + dy * dy <= 32f * 2f) {
+                return tower;
+            }
+        }
+
+        return null;
+    }
+
+}

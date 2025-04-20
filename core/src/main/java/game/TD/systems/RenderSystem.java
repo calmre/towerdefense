@@ -10,22 +10,28 @@ import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.TowerPreviewHandler;
 import game.TD.components.*;
+import game.TD.entities.towers.TowerStats;
+import game.TD.entities.towers.TowerUpgradeTable;
 
 public class RenderSystem extends EntitySystem {
     private final SpriteBatch batch;
     private final OrthographicCamera camera;
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
-    OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets;
+    private OrthogonalTiledMapRenderer mapRenderer;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles;
+    private TowerPreviewHandler towerPreviewHandler;
 
-    public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer){
+    public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
+                        TowerPreviewHandler towerPreviewHandler){
         this.camera = camera;
         this.batch = batch;
         this.mapRenderer = mapRenderer;
         this.shapeRenderer = new ShapeRenderer();
         this.beamTexture = new Texture("towers/beam.png");
+        this.towerPreviewHandler = towerPreviewHandler;
     }
 
 
@@ -37,6 +43,7 @@ public class RenderSystem extends EntitySystem {
         explosions = engine.getEntitiesFor(Family.all(ExplosionEffectComponent.class).get());
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
+        circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
     }
 
     @Override
@@ -46,6 +53,13 @@ public class RenderSystem extends EntitySystem {
 
         mapRenderer.setView(camera); // Set camera view for rendering
         mapRenderer.render(); // Render the map
+        batch.begin();
+
+        if (towerPreviewHandler.hasPreview()) {
+            towerPreviewHandler.render(batch);
+        }
+        batch.end();
+
 
         // Now start another batch for rendering entities (sprites)
         batch.begin();
@@ -70,7 +84,8 @@ public class RenderSystem extends EntitySystem {
         renderZoomedRectangle();
         renderTowerRange();
         renderHitbox();
-        renderBulletHitbox();
+      //  renderBulletHitbox();
+        renderCircle();
         batch.end();
     }
 
@@ -151,6 +166,29 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
     }
 
+
+    private void renderCircle(){
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0, 0, 1, 0.1f);
+
+
+        for (Entity circle : circles) {
+            CircleComponent cir = circle.getComponent(CircleComponent.class);
+            shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
+            shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
+        }
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+
+
+
+
     private void renderTowerRange() {
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -163,14 +201,15 @@ public class RenderSystem extends EntitySystem {
             PositionComponent pos = tower.getComponent(PositionComponent.class);
             TowerComponent towerComponent = tower.getComponent(TowerComponent.class);
             SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
+            TowerStats stats = TowerUpgradeTable.getStats(towerComponent.type, towerComponent.level);
             float w = spriteComponent.sprite.getWidth();
             float h = spriteComponent.sprite.getHeight();
             float cx = pos.position.x + w / 2;
             float cy = pos.position.y + h / 2;
 
-            shapeRenderer.circle(cx, cy, towerComponent.range);
+            shapeRenderer.circle(cx, cy, stats.range);
             shapeRenderer.rect(pos.position.x, pos.position.y, w, h);
-            shapeRenderer.rect(pos.position.x, pos.position.y, 5, 5);
+
         }
 
         shapeRenderer.end();
@@ -221,6 +260,7 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
+
 
     @Override
     public void removedFromEngine(Engine engine) {

@@ -9,19 +9,21 @@ public class TowerStats {
     public int bombDamage;
     public float bombRadius;
     public int ricochet;
+    public boolean canShootAir;
 
     public float spreadRadius;
     public float slowMult;
     public int poisonDmg;
     public float duration;
 
-
-    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount) {
+    //FOR BASIC BASIC
+    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount, boolean canShootAir) {
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
+        this.canShootAir = canShootAir;
     }
     //STATS FOR BOMBER
     public TowerStats(float range, float fireRate, int bombDamage, float bombRadius,int bulletHp, int bulletCount){
@@ -31,13 +33,17 @@ public class TowerStats {
         this.bombRadius = bombRadius;
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
+        this.canShootAir = false;
+
     }
 
     //STATS FOR THUMPER
-    public TowerStats(float fireRate, int bombDamage, float bombRadius){
+    public TowerStats(float fireRate, int bombDamage, float range){
         this.fireRate = fireRate;
         this.bombDamage = bombDamage;
-        this.bombRadius = bombRadius;
+        this.range = range;
+        this.canShootAir = false;
+
     }
 
     //STATS FOR SNIPER
@@ -46,6 +52,8 @@ public class TowerStats {
         this.fireRate = fireRate;
         this.damage = damage;
         this.ricochet = ricochet;
+        this.canShootAir = true;
+
     }
 
     //STATS FOR LASER
@@ -53,6 +61,8 @@ public class TowerStats {
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
+        this.canShootAir = false;
+
     }
 
     //STATS FOR SLOW
@@ -65,6 +75,8 @@ public class TowerStats {
         this.slowMult = slowMult;
         this.poisonDmg = poisonDmg;
         this.duration = duration;
+        this.canShootAir = false;
+
     }
 
 

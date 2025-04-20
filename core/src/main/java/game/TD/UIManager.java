@@ -1,18 +1,29 @@
 package game.TD;
 
+import com.badlogic.ashley.core.Engine;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.viewport.Viewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import game.TD.components.PositionComponent;
+import game.TD.components.SpriteComponent;
+import game.TD.components.TowerComponent;
+import game.TD.entities.towers.TowerStats;
+import game.TD.entities.towers.TowerType;
+import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.waves.WaveManager;
 
-import static game.TD.Main.WORLD_WIDTH;
+
 
 public class UIManager{
 
@@ -21,11 +32,15 @@ public class UIManager{
     private WaveManager waveManager;
     private Skin skin; // Add skin for UI
     private AssetManager assetManager; // Manage assets
+    private TowerPreviewHandler towerPreviewHandler;
+    private ImmutableArray<Entity> towers;
 
-    public UIManager(WaveManager waveManager, BitmapFont font, Viewport veiwport) {
+    private TextButton upgradeButton;
+    public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler) {
         this.waveManager = waveManager;
-        this.uiStage = new Stage(veiwport);
+        this.uiStage = new Stage(new ScreenViewport()); // screen-size viewport for UI only
         this.font = font; // or load a custom font if you want
+        this.towerPreviewHandler = towerPreviewHandler;
 
         loadSkin();
         createUI();
@@ -43,25 +58,36 @@ public class UIManager{
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
         style.up = skin.getDrawable("default-round"); // Use skin drawable for button's up state
-        style.down = skin.getDrawable("default-round"); // Use s
+        style.down = skin.getDrawable("default-round");
 
 
-        // Create the Start Wave button
+        // === Bottom Right Button Container === //
+        Table bottomRight = new Table();
+        bottomRight.setFillParent(true);
+        bottomRight.bottom().right().pad(20); // aligns to bottom right with padding
+
         TextButton startWaveButton = new TextButton("Start Wave", style);
-        startWaveButton.setPosition(WORLD_WIDTH-100, 10);
-        startWaveButton.setWidth(500);
-        startWaveButton.setHeight(250);
         startWaveButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (waveManager.isWaveComplete()) {
                     waveManager.startNextWave();
-                    System.out.println("Next wave from UI button!");
                 }
             }
         });
 
-        // === Right Side Rectangle Container === //
+        bottomRight.add(startWaveButton).width(200).height(80); // adjust size as you like
+
+        // Add the bottom right table to the stage
+        uiStage.addActor(bottomRight);
+
+        upgradeButton= new TextButton("Upgrade", skin);
+        upgradeButton.setVisible(false); // Hide until needed
+
+        upgradeButton.setPosition(20, 20); // Adjust as needed
+        uiStage.addActor(upgradeButton);
+
+        // ========================================================= Right Side Rectangle Container === // START
         Table rightPanel = new Table();
         rightPanel.top().right().padTop(50).padRight(20);
         rightPanel.setFillParent(true);
@@ -70,17 +96,18 @@ public class UIManager{
         Table boxContainer = new Table();
         boxContainer.left().top();
 
-        String[] towerTypes = {"Basic", "Bomb", "AOE", "Sniper", "Laser", "Slow"};
+        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow"};
 
-        for (String towerType : towerTypes) {
-            TextButton towerBox = new TextButton(towerType, style);
+        for (String towerTypeString : towerTypes) {
+            TextButton towerBox = new TextButton(towerTypeString, style);
             towerBox.getLabel().setFontScale(1f); // Optional: Ensure consistent text scale
             towerBox.pad(0); // Prevent extra padding affecting box size
 
             towerBox.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    System.out.println(towerType + " selected");
+                    towerType = TowerType.valueOf(towerTypeString.toUpperCase());
+                    towerPreviewHandler.setTowerType(towerType);
                 }
             });
 
@@ -102,18 +129,12 @@ public class UIManager{
         scrollPane.layout(); // Force layout update
 
         // Add ScrollPane to the right panel
-        rightPanel.add(scrollPane).width(260).height(600).top().right();
+        rightPanel.add(scrollPane).width(130).height(600).top().right();
 
         // Add to UI
         uiStage.addActor(rightPanel);
 
-
-        // Add button to the UI Stage
-        uiStage.addActor(startWaveButton);
-
-
-
-
+        // ==================================================== Right Side Rectangle Container === // END
 
     }
 
@@ -136,4 +157,54 @@ public class UIManager{
             skin.dispose(); // Dispose skin assets
         }
     }
+
+    public void showUpgradeButton(Entity tower) {
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        int currentLevel = towerComp.level;
+        TowerType type = towerComp.type;
+
+        boolean hasNextLevel = TowerUpgradeTable.getStats(type, currentLevel + 1) != null;
+
+        upgradeButton.setDisabled(!hasNextLevel);
+        upgradeButton.setVisible(true);
+        upgradeButton.clearListeners();
+        if (hasNextLevel) {
+            upgradeButton.addListener(new ClickListener() {
+                public void clicked(InputEvent event, float x, float y) {
+                    upgradeTower(tower);
+                }
+            });
+        }else{
+            upgradeButton.setDisabled(!hasNextLevel);
+            upgradeButton.getStyle().fontColor = Color.GRAY;
+        }
+    }
+    public void hideUpgradeButton() {
+        upgradeButton.setVisible(false);
+    }
+
+
+        private void upgradeTower(Entity tower) {
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        int nextLevel = towerComp.level + 1;
+
+        TowerStats newStats = TowerUpgradeTable.getStats(towerComp.type, nextLevel);
+        if (newStats == null) return;
+
+        towerComp.level = nextLevel;
+
+    }
+
+
+
+    private TowerType towerType;
+
+    public TowerType getSelectedTowerType() {
+        return towerType;
+    }
+
+    public void clearSelectedTowerType() {
+        towerType = null;
+    }
+
 }
