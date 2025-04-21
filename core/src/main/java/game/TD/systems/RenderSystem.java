@@ -21,7 +21,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles,highlights;
     private TowerPreviewHandler towerPreviewHandler;
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
@@ -44,6 +44,7 @@ public class RenderSystem extends EntitySystem {
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
         circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
+        highlights = engine.getEntitiesFor(Family.all(HighlightComponent.class).get());
     }
 
     @Override
@@ -86,6 +87,7 @@ public class RenderSystem extends EntitySystem {
         renderHitbox();
       //  renderBulletHitbox();
         renderCircle();
+        renderHighlight();
         batch.end();
     }
 
@@ -175,11 +177,32 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0, 0, 1, 0.1f);
 
-
         for (Entity circle : circles) {
             CircleComponent cir = circle.getComponent(CircleComponent.class);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
+        }
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    private void renderHighlight(){
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(1, 1, 0, 0.1f);
+        for (Entity highlight : highlights) {
+            HighlightComponent highlightComp = highlight.getComponent(HighlightComponent.class);
+            Vector2 center = highlightComp.position.cpy().add(highlightComp.sprite.getWidth()/2,highlightComp.sprite.getHeight()/2);
+            shapeRenderer.circle(center.x, center.y, 108);
+
+            /* highlightSprite = new Sprite(highlightComp.sprite);
+            highlightSprite.setColor(Color.YELLOW); // Highlight color
+            highlightSprite.setScale(2f); // Slightly larger
+            highlightSprite.setPosition(highlightComp.position.x, highlightComp.position.y);
+            System.out.println("gusion");*/
         }
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);

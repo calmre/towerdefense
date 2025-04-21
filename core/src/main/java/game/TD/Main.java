@@ -83,7 +83,7 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
         // Create towers
-        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 1 , 0,0);
+        //Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 1 , 0,0);
         //Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
         //Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
         //Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);

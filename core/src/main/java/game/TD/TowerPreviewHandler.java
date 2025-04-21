@@ -40,7 +40,6 @@ public class TowerPreviewHandler {
 
     public void init(Engine engine) {
         this.engine = engine;
-
         circleEntity = new Entity();
         circleEntity.add(new CircleComponent(position.cpy(), radius));
         engine.addEntity(circleEntity);

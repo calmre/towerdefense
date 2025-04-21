@@ -2,11 +2,16 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.targeting.TargetingStrategy;
+import game.TD.targeting.TargetingMode;
+import game.TD.targeting.TargetingStrategyFactory;
+
 
 public class TowerTrackingSystem extends EntitySystem {
 
@@ -51,52 +56,47 @@ public class TowerTrackingSystem extends EntitySystem {
         float height = spriteComp.sprite.getHeight();
         float width = spriteComp.sprite.getWidth();
 
+        TargetingMode mode = towerComp.targetingMode; // from your component
+        TargetingStrategy strategy = TargetingStrategyFactory.getStrategy(mode);
 
-        Entity closestEnemy = findClosestEnemy(towerComp, towerPos.position.cpy().add(height/2,width/2), enemies, stats.range);
-        towerComp.setTargetEnemy(closestEnemy);
+        assert strategy != null;
+        Entity target = strategy.selectTarget(towerPos.position.cpy().add(width / 2, height / 2), stats.range, stats, enemies);
+        towerComp.setTargetEnemy(target);
 
-        if (closestEnemy != null) {
-            System.out.println("Tower targeting enemy at: " + closestEnemy.getComponent(PositionComponent.class).position);
+        if (towerComp.previousHighlight != null && towerComp.previousHighlight != target) {
+            engine.removeEntity(towerComp.previousHighlight);
+            towerComp.previousHighlight = null;
+        }
+
+        towerComp.setTargetEnemy(target);
+
+        if (target != null) {
+            PositionComponent enemyPos = target.getComponent(PositionComponent.class);
+            SpriteComponent enemySprite = target.getComponent(SpriteComponent.class);
+            WaypointComponent waypointComp = target.getComponent(WaypointComponent.class);
+
+
+            // Create new highlight only if one doesn't already exist
+            if (towerComp.previousHighlight == null) {
+                Entity highlight = new Entity();
+                highlight.add(new HighlightComponent(enemyPos.position, enemySprite.sprite));
+                engine.addEntity(highlight);
+                towerComp.previousHighlight = highlight;
+            } else {
+                // Update existing highlight’s position (optional, if needed)
+                HighlightComponent hc = towerComp.previousHighlight.getComponent(HighlightComponent.class);
+                if (hc != null) {
+                    hc.position = enemyPos.position;
+                    hc.sprite = enemySprite.sprite;
+                }
+            }
+
+            System.out.println("Tower targeting enemy at: " + enemyPos.position);
         } else {
             System.out.println("No enemy in range for this tower.");
         }
     }
 
-    private Entity findClosestEnemy(TowerComponent towerComp, Vector2 towerPos, ImmutableArray<Entity> enemies, float range) {
-        Entity closestEnemy = null;
-        float closestDistance = Float.MAX_VALUE;
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
-
-        for (Entity enemy : enemies) {
-            PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
-            SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
-            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
-
-            float height = spriteComp.sprite.getHeight();
-            float width = spriteComp.sprite.getWidth();
-
-            Vector2 enemyCenter = new Vector2(enemyPos.position.cpy().add(width/2,height/2));
-
-            if (enemyPos == null) continue;
-            Vector2 dirToTower = towerPos.cpy().sub(enemyCenter).nor();
-            Vector2 hitboxOffset = dirToTower.scl(hitbox.radius);
-            Vector2 adjustedEnemyPos = enemyCenter.cpy().add(hitboxOffset);
-            float distance = towerPos.dst(adjustedEnemyPos);
-            if (distance <= range && distance < closestDistance) {
-                if (isFlying(enemy)) {
-                    if (stats.canShootAir) {
-                        closestEnemy = enemy;
-                        closestDistance = distance;
-                    }
-                } else {
-                    closestEnemy = enemy;
-                    closestDistance = distance;
-                }
-            }
-
-        }
-        return closestEnemy;
-    }
 
     private boolean isFlying(Entity enemy){
         EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);

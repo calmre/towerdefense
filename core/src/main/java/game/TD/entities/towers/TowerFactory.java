@@ -7,11 +7,12 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.targeting.TargetingMode;
 
 public class TowerFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/towers.atlas"));
 
-    public static Entity createTower(TowerType type, int level, float x, float y) {
+    public static Entity createTower(TowerType type, int level, TargetingMode targetingMode, float x, float y) {
         Entity tower = new Entity();
 
         // Get tower stats from upgrade table
@@ -39,7 +40,7 @@ public class TowerFactory {
 
         tower.add(new PositionComponent(x-halfW, y-halfH,spriteComp));
 
-        TowerComponent towerComp = new TowerComponent(type, level);
+        TowerComponent towerComp = new TowerComponent(type, level,targetingMode);
         towerComp.fireTimer = stats.getFireRate();
         tower.add(towerComp);
 
