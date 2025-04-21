@@ -12,59 +12,63 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import game.TD.components.PositionComponent;
-import game.TD.components.SpriteComponent;
 import game.TD.components.TowerComponent;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveManager;
 
-
-
-public class UIManager{
+public class UIManager {
 
     private Stage uiStage;
     private BitmapFont font;
     private WaveManager waveManager;
-    private Skin skin; // Add skin for UI
-    private AssetManager assetManager; // Manage assets
+    private Skin skin;
+    private AssetManager assetManager;
     private TowerPreviewHandler towerPreviewHandler;
     private ImmutableArray<Entity> towers;
-
+    private Label towerNameLabel;
+    private Label levelLabel;
+    private TextButton targetingButton;
+    private Table leftPanel;
+    private Entity selectedTower;
+    private TextButton targetingModeButton;
     private TextButton upgradeButton;
+    private TowerType towerType;
+
+
     public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler) {
         this.waveManager = waveManager;
-        this.uiStage = new Stage(new ScreenViewport()); // screen-size viewport for UI only
-        this.font = font; // or load a custom font if you want
+        this.uiStage = new Stage(new ScreenViewport());
+        this.font = font;
         this.towerPreviewHandler = towerPreviewHandler;
 
         loadSkin();
         createUI();
-
     }
 
-    // Load the skin from an atlas and json
     private void loadSkin() {
         skin = new Skin(Gdx.files.internal("uiskin.json"), new TextureAtlas(Gdx.files.internal("uiskin.atlas")));
     }
 
-    // Set up all UI elements
     private void createUI() {
-        // Create TextButton Style
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
-        style.up = skin.getDrawable("default-round"); // Use skin drawable for button's up state
+        style.up = skin.getDrawable("default-round");
         style.down = skin.getDrawable("default-round");
 
+        leftPanel = new Table();
+        leftPanel.top().left().pad(10);
+        leftPanel.setFillParent(true);
+        leftPanel.setVisible(false); // Hide initially
 
-        // === Bottom Right Button Container === //
+        // Bottom Right Button Container
         Table bottomRight = new Table();
         bottomRight.setFillParent(true);
-        bottomRight.bottom().right().pad(20); // aligns to bottom right with padding
+        bottomRight.bottom().right().pad(20);
 
         TextButton startWaveButton = new TextButton("Start Wave", style);
         startWaveButton.addListener(new ClickListener() {
@@ -76,75 +80,99 @@ public class UIManager{
             }
         });
 
-        bottomRight.add(startWaveButton).width(200).height(80); // adjust size as you like
-
-        // Add the bottom right table to the stage
+        bottomRight.add(startWaveButton).width(200).height(80);
         uiStage.addActor(bottomRight);
 
-        upgradeButton= new TextButton("Upgrade", skin);
-        upgradeButton.setVisible(false); // Hide until needed
+        towerNameLabel = new Label("Tower: ", skin);
+        levelLabel = new Label("Level: ", skin);
+        targetingButton = new TextButton("Targeting: FIRST", skin);
+        targetingModeButton = new TextButton("Mode: ", skin);
+        upgradeButton = new TextButton("Upgrade", skin);
+        upgradeButton.setVisible(false); // Hidden until necessary
 
-        upgradeButton.setPosition(20, 20); // Adjust as needed
-        uiStage.addActor(upgradeButton);
 
-        // ========================================================= Right Side Rectangle Container === // START
+        // Right Panel
         Table rightPanel = new Table();
         rightPanel.top().right().padTop(50).padRight(20);
         rightPanel.setFillParent(true);
 
-        // Inner table to hold the "box buttons"
         Table boxContainer = new Table();
         boxContainer.left().top();
 
         String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow"};
-
         for (String towerTypeString : towerTypes) {
             TextButton towerBox = new TextButton(towerTypeString, style);
-            towerBox.getLabel().setFontScale(1f); // Optional: Ensure consistent text scale
-            towerBox.pad(0); // Prevent extra padding affecting box size
+            towerBox.getLabel().setFontScale(1f);
+            towerBox.pad(0);
 
             towerBox.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    towerType = TowerType.valueOf(towerTypeString.toUpperCase());
+                    // Convert the string to TowerType enum
+                    TowerType towerType = TowerType.valueOf(towerTypeString.toUpperCase());
+
+                    // Set the selected tower type to the preview handler
                     towerPreviewHandler.setTowerType(towerType);
+
+                    // Also update the internal towerType field in UIManager
+                    UIManager.this.towerType = towerType;  // Save the tower type in UIManager
                 }
             });
 
-            // Set fixed layout size too (forces the table cell to respect fixed size)
-            boxContainer.add(towerBox)
-                .left() // Align the button to the left
-                .width(100).height(100) // Adjust based on your scrollPane width
-                .pad(5)
-                .row();
+            boxContainer.add(towerBox).left().width(100).height(100).pad(5).row();
         }
 
-        // ScrollPane to scroll through the 6 boxes
-        ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
+
         ScrollPane scrollPane = new ScrollPane(boxContainer, skin);
-        scrollPane.setScrollingDisabled(true, false); // only vertical scrolling
-        scrollPane.setFadeScrollBars(false); // always visible
+        scrollPane.setScrollingDisabled(true, false);
+        scrollPane.setFadeScrollBars(false);
         scrollPane.setScrollbarsOnTop(true);
-        scrollPane.setForceScroll(false, true); // only scroll if needed
-        scrollPane.layout(); // Force layout update
+        scrollPane.setForceScroll(false, true);
+        scrollPane.layout();
 
-        // Add ScrollPane to the right panel
         rightPanel.add(scrollPane).width(130).height(600).top().right();
-
-        // Add to UI
         uiStage.addActor(rightPanel);
 
-        // ==================================================== Right Side Rectangle Container === // END
+        // Left Panel
+        targetingModeButton = new TextButton("Mode: ", skin);
+        targetingModeButton.setVisible(false);
+        targetingModeButton.setPosition(20, 120);
+        uiStage.addActor(targetingModeButton);
 
+        leftPanel = new Table();
+        leftPanel.left().top().pad(10);
+        leftPanel.setFillParent(true);
+        leftPanel.setVisible(false);
+
+        towerNameLabel = new Label("Tower: ", skin);
+        levelLabel = new Label("Level: ", skin);
+        targetingButton = new TextButton("Targeting: FIRST", skin);
+
+        targetingButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (selectedTower != null) {
+                    TowerComponent towerComp = selectedTower.getComponent(TowerComponent.class);
+                    towerComp.targetingMode = getNextTargetingStrategy(towerComp.targetingMode);
+                    targetingButton.setText("Targeting: " + towerComp.targetingMode.name());
+                }
+            }
+        });
+
+        leftPanel.add(towerNameLabel).left().row();
+        leftPanel.add(levelLabel).left().row();
+        leftPanel.add(upgradeButton).width(180).row();
+        leftPanel.add(targetingButton).width(180).row();
+
+        // Add the left panel to the stage
+        uiStage.addActor(leftPanel);
     }
 
-    // Update the UI stage
     public void update(float deltaTime) {
         uiStage.act(deltaTime);
         uiStage.draw();
     }
 
-    // Getter for the UI Stage, in case you need to add more elements
     public Stage getUiStage() {
         return uiStage;
     }
@@ -154,37 +182,48 @@ public class UIManager{
             uiStage.dispose();
         }
         if (skin != null) {
-            skin.dispose(); // Dispose skin assets
+            skin.dispose();
         }
     }
 
     public void showUpgradeButton(Entity tower) {
+        // Get the TowerComponent and current level
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         int currentLevel = towerComp.level;
         TowerType type = towerComp.type;
 
+        // Check if the tower can be upgraded (i.e., next level exists)
         boolean hasNextLevel = TowerUpgradeTable.getStats(type, currentLevel + 1) != null;
-
         upgradeButton.setDisabled(!hasNextLevel);
         upgradeButton.setVisible(true);
         upgradeButton.clearListeners();
+
+        // Upgrade button listener
         if (hasNextLevel) {
             upgradeButton.addListener(new ClickListener() {
                 public void clicked(InputEvent event, float x, float y) {
                     upgradeTower(tower);
                 }
             });
-        }else{
-            upgradeButton.setDisabled(!hasNextLevel);
+        } else {
+            // If no upgrade is available, show the button as disabled
             upgradeButton.getStyle().fontColor = Color.GRAY;
         }
-    }
-    public void hideUpgradeButton() {
-        upgradeButton.setVisible(false);
+
+        // Targeting Mode Button visibility and update
+        targetingModeButton.setVisible(true);
+        targetingModeButton.setText("Mode: " + towerComp.targetingMode.name());
+        targetingModeButton.clearListeners();
+        targetingModeButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                towerComp.targetingMode = towerComp.targetingMode.next();
+                targetingModeButton.setText("Mode: " + towerComp.targetingMode.name());
+            }
+        });
     }
 
-
-        private void upgradeTower(Entity tower) {
+    private void upgradeTower(Entity tower) {
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         int nextLevel = towerComp.level + 1;
 
@@ -192,19 +231,26 @@ public class UIManager{
         if (newStats == null) return;
 
         towerComp.level = nextLevel;
-
     }
 
-
-
-    private TowerType towerType;
-
-    public TowerType getSelectedTowerType() {
-        return towerType;
+    private TargetingMode getNextTargetingStrategy(TargetingMode current) {
+        TargetingMode[] all = TargetingMode.values();
+        int index = (current.ordinal() + 1) % all.length;
+        return all[index];
     }
 
     public void clearSelectedTowerType() {
-        towerType = null;
+        towerType = null;  // Clear the selected tower type
+    }
+
+    public TowerType getSelectedTowerType() {
+        return towerType;  // Return the current tower type
+    }
+    public void hideUpgradeButton() {
+        upgradeButton.setVisible(false); // Hide upgrade button when no tower is selected
+        targetingModeButton.setVisible(false); // Hide targeting mode button as well
+        towerNameLabel.setText("Tower: ");
+        levelLabel.setText("Level: ");
     }
 
 }

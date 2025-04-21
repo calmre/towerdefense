@@ -50,7 +50,6 @@ public class FirstInLineTargetingStrategy implements TargetingStrategy {
         return selected;
     }
 
-
     private boolean isFlying(Entity enemy) {
         EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
         return enemyComp != null && enemyComp.type.tags.contains(EnemyTag.FLYING);

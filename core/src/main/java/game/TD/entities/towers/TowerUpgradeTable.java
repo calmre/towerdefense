@@ -33,7 +33,7 @@ public class TowerUpgradeTable {
         upgradeStats.put(TowerType.SNIPER, sniperLevels);
 
         Map<Integer, TowerStats> laserLevels = new HashMap<>();
-        laserLevels.put(1, new TowerStats(300, 1.75f, 1));
+        laserLevels.put(1, new TowerStats(300, 1.75f, 5));
         upgradeStats.put(TowerType.LASER, laserLevels);
 
         Map<Integer, TowerStats> slowLevels = new HashMap<>();

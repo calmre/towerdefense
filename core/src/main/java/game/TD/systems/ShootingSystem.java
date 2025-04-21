@@ -215,6 +215,7 @@ public class ShootingSystem extends EntitySystem {
             SpriteComponent eSprite = enemy.getComponent(SpriteComponent.class);
             HealthComponent eHealth = enemy.getComponent(HealthComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+            EnemyComponent eComp = enemy.getComponent(EnemyComponent.class);
 
             if (ePos == null || eSprite == null || eHealth == null || hitbox == null) continue;
 
@@ -236,8 +237,13 @@ public class ShootingSystem extends EntitySystem {
             System.out.println("laser starts at"+towerCenter);
 
 
+            boolean isFlying = eComp.type.tags.contains(EnemyTag.FLYING);
+            boolean isArmored = eComp.type.tags.contains(EnemyTag.ARMORED);
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
+                if(isFlying || isArmored){
+                    stats.damage = 0;
+                }
                 eHealth.takeDamage(stats.damage);
                 if (eHealth.isDead) getEngine().removeEntity(enemy);
             }

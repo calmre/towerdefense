@@ -56,7 +56,7 @@ public class TowerSelectionHandler extends InputAdapter {
             float dx = x - pos.center.x;
             float dy = y - pos.center.y;
 
-            if (dx * dx + dy * dy <= 32f * 2f) {
+            if (dx * dx + dy * dy <= 34f * 34f) {
                 return tower;
             }
         }
