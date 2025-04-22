@@ -71,8 +71,6 @@ public class Main extends ApplicationAdapter{
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
         
-
-
         // Initialize engine & systems
         engine = new Engine();
         engine.addSystem(new SlownessSystem());
@@ -94,14 +92,12 @@ public class Main extends ApplicationAdapter{
         // Initialize the font (use an actual font here or load a bitmap font)
         font = new BitmapFont();
 
-
         // Initialize UIManager
         BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
-        uiManager = new UIManager(waveManager, font, towerPreviewHandler); // Pass the font and viewport to UIManager
-        uiManager.setPlayerEntity(player);
+        uiManager = new UIManager(waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
@@ -109,9 +105,6 @@ public class Main extends ApplicationAdapter{
 
         renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
         engine.addSystem(renderSystem);
-
-
-
 
     }
 
