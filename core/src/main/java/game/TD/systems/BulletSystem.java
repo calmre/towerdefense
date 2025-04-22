@@ -69,7 +69,7 @@ public class BulletSystem extends EntitySystem {
         BulletComponent bulletComponent = bullet.getComponent(BulletComponent.class);
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
-
+         
         Entity tower = bulletComponent.towerEntity;
         if (tower == null) return; // Fallback
 
@@ -100,6 +100,10 @@ public class BulletSystem extends EntitySystem {
                     if(stats.spreadRadius > 0){
                         triggerFrost(bullet,stats.slowMult,stats.spreadRadius,stats.duration);
                     }else{
+                        boolean isFlying = enemyComponent.type.tags.contains(EnemyTag.FLYING);
+                        if (isFlying) {
+                            return;
+                        }
                         applySlowness(target, stats.slowMult, stats.duration);
                     }
                     break;
@@ -195,10 +199,17 @@ public class BulletSystem extends EntitySystem {
             HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
             VelocityComponent enemyVel = enemy.getComponent(VelocityComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
-
+            EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+            
+            
             Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
+            boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
+
             if (enemyCenter != null && enemyHealth != null) {
                 if (explosionCenter.dst(enemyCenter) <= explosionRadius+ hitbox.radius) {
+                    if (isFlying) {
+                        continue; // Skip if tower can't shoot air units
+                    }
                     applySlowness(enemy,slowMult,duration);
                 }
             }
@@ -215,7 +226,6 @@ public class BulletSystem extends EntitySystem {
         if (slow == null) {
             enemy.add(new SlownessComponent(slowMul, duration));
             System.out.println("check");
-
         } else {
             slow.duration = duration;
             slow.slowMultiplier = slowMul;
