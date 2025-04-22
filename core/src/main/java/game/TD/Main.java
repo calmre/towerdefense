@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import game.TD.components.PlayerComponent;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
@@ -69,7 +70,9 @@ public class Main extends ApplicationAdapter{
         camera.position.set(mapWidthInPixels / 2f, mapHeightInPixels / 2f, 0);
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
-
+        Entity player = new Entity();
+        player.add(new PlayerComponent());
+        engine.addEntity(player);
 
 
         // Initialize engine & systems
@@ -82,17 +85,8 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
-        // Create towers
-        //Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 1 , 0,0);
-        //Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
-        //Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
-        //Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);
-        //Entity laserTower = TowerFactory.createTower(TowerType.LASER, 1, centerX + 100, centerY - 50);
-        //Entity slowTower = TowerFactory.createTower(TowerType.SLOW, 2, centerX - 100, centerY + 20);
 
-        //engine.addEntity(basicTower);
 
-        // List of wave data
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);
 
@@ -113,6 +107,8 @@ public class Main extends ApplicationAdapter{
 
         renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
         engine.addSystem(renderSystem);
+
+
 
 
     }

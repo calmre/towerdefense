@@ -1,14 +1,13 @@
 package game.TD;
 
-import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
-import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -38,6 +37,8 @@ public class UIManager {
     private TextButton targetingModeButton;
     private TextButton upgradeButton;
     private TowerType towerType;
+    public Table left;
+    public Table leftContainer;
 
 
     public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler) {
@@ -55,22 +56,60 @@ public class UIManager {
     }
 
     private void createUI() {
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = font;
-        style.up = skin.getDrawable("default-round");
-        style.down = skin.getDrawable("default-round");
+        TextButton.TextButtonStyle defaultStyle = new TextButton.TextButtonStyle();
+        defaultStyle.font = font;
+        defaultStyle.up = skin.getDrawable("default-round");
+        defaultStyle.down = skin.getDrawable("default-round");
 
-        leftPanel = new Table();
-        leftPanel.top().left().pad(10);
-        leftPanel.setFillParent(true);
-        leftPanel.setVisible(false); // Hide initially
+        TextButton.TextButtonStyle upgradeStyle = new TextButton.TextButtonStyle();
+        upgradeStyle.font = font;
+        upgradeStyle.up = skin.getDrawable("default-round");
+        upgradeStyle.down = skin.getDrawable("default-round");
+        upgradeStyle.fontColor = Color.WHITE; // default color
+
+        // LEFT CONTAINER START
+        left = new Table();
+        left.setFillParent(true); // Add this line
+        left.top().left().pad(10);
+        left.setTransform(false);
+
+
+        leftContainer= new Table();
+        leftContainer.pad(10);
+
+
+        upgradeButton = new TextButton("Upgrade",upgradeStyle);
+        towerNameLabel = new Label(null, skin);
+        levelLabel = new Label(null, skin);
+        targetingModeButton = new TextButton(null, defaultStyle);
+
+        leftContainer.add(towerNameLabel).width(180).height(60).padTop(2);
+        leftContainer.row();
+        leftContainer.add(levelLabel).width(180).height(60).padTop(2);
+        leftContainer.row();
+        leftContainer.add(upgradeButton).width(180).height(60).padTop(2);
+        leftContainer.row();
+        leftContainer.add(targetingModeButton).width(180).height(60).padTop(2);
+
+
+
+        leftContainer.setBackground(skin.getDrawable("default-rect"));
+        left.add(leftContainer).width(200).height(350);
+        left.debug();
+        leftContainer.debug();
+        left.setVisible(false);
+
+
+        uiStage.addActor(left);
+        // LEFT CONTAINER END
+
 
         // Bottom Right Button Container
         Table bottomRight = new Table();
         bottomRight.setFillParent(true);
         bottomRight.bottom().right().pad(20);
 
-        TextButton startWaveButton = new TextButton("Start Wave", style);
+        TextButton startWaveButton = new TextButton("Start Wave", defaultStyle);
         startWaveButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -83,13 +122,6 @@ public class UIManager {
         bottomRight.add(startWaveButton).width(200).height(80);
         uiStage.addActor(bottomRight);
 
-        towerNameLabel = new Label("Tower: ", skin);
-        levelLabel = new Label("Level: ", skin);
-        targetingButton = new TextButton("Targeting: FIRST", skin);
-        targetingModeButton = new TextButton("Mode: ", skin);
-        upgradeButton = new TextButton("Upgrade", skin);
-        upgradeButton.setVisible(false); // Hidden until necessary
-
 
         // Right Panel
         Table rightPanel = new Table();
@@ -101,7 +133,7 @@ public class UIManager {
 
         String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow"};
         for (String towerTypeString : towerTypes) {
-            TextButton towerBox = new TextButton(towerTypeString, style);
+            TextButton towerBox = new TextButton(towerTypeString, defaultStyle);
             towerBox.getLabel().setFontScale(1f);
             towerBox.pad(0);
 
@@ -133,39 +165,6 @@ public class UIManager {
         rightPanel.add(scrollPane).width(130).height(600).top().right();
         uiStage.addActor(rightPanel);
 
-        // Left Panel
-        targetingModeButton = new TextButton("Mode: ", skin);
-        targetingModeButton.setVisible(false);
-        targetingModeButton.setPosition(20, 120);
-        uiStage.addActor(targetingModeButton);
-
-        leftPanel = new Table();
-        leftPanel.left().top().pad(10);
-        leftPanel.setFillParent(true);
-        leftPanel.setVisible(false);
-
-        towerNameLabel = new Label("Tower: ", skin);
-        levelLabel = new Label("Level: ", skin);
-        targetingButton = new TextButton("Targeting: FIRST", skin);
-
-        targetingButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedTower != null) {
-                    TowerComponent towerComp = selectedTower.getComponent(TowerComponent.class);
-                    towerComp.targetingMode = getNextTargetingStrategy(towerComp.targetingMode);
-                    targetingButton.setText("Targeting: " + towerComp.targetingMode.name());
-                }
-            }
-        });
-
-        leftPanel.add(towerNameLabel).left().row();
-        leftPanel.add(levelLabel).left().row();
-        leftPanel.add(upgradeButton).width(180).row();
-        leftPanel.add(targetingButton).width(180).row();
-
-        // Add the left panel to the stage
-        uiStage.addActor(leftPanel);
     }
 
     public void update(float deltaTime) {
@@ -186,32 +185,35 @@ public class UIManager {
         }
     }
 
-    public void showUpgradeButton(Entity tower) {
-        // Get the TowerComponent and current level
+    public void showTowerStats(Entity tower) {
+        left.setVisible(true);
+
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         int currentLevel = towerComp.level;
         TowerType type = towerComp.type;
+        TextButton.TextButtonStyle upgradeStyle = upgradeButton.getStyle();
 
         // Check if the tower can be upgraded (i.e., next level exists)
         boolean hasNextLevel = TowerUpgradeTable.getStats(type, currentLevel + 1) != null;
-        upgradeButton.setDisabled(!hasNextLevel);
-        upgradeButton.setVisible(true);
+        upgradeStyle.fontColor = Color.WHITE;
+        upgradeButton.setDisabled(false);
         upgradeButton.clearListeners();
 
+        levelLabel.setText("Level: "+towerComp.level);
+        towerNameLabel.setText("Tower: "+ towerComp.type.toString());
         // Upgrade button listener
         if (hasNextLevel) {
             upgradeButton.addListener(new ClickListener() {
                 public void clicked(InputEvent event, float x, float y) {
                     upgradeTower(tower);
+                    showTowerStats(tower);
+                    levelLabel.setText("Level: "+towerComp.level);
                 }
             });
         } else {
-            // If no upgrade is available, show the button as disabled
             upgradeButton.getStyle().fontColor = Color.GRAY;
+            upgradeButton.setDisabled(true);
         }
-
-        // Targeting Mode Button visibility and update
-        targetingModeButton.setVisible(true);
         targetingModeButton.setText("Mode: " + towerComp.targetingMode.name());
         targetingModeButton.clearListeners();
         targetingModeButton.addListener(new ClickListener() {
@@ -221,6 +223,8 @@ public class UIManager {
                 targetingModeButton.setText("Mode: " + towerComp.targetingMode.name());
             }
         });
+
+
     }
 
     private void upgradeTower(Entity tower) {
@@ -246,11 +250,12 @@ public class UIManager {
     public TowerType getSelectedTowerType() {
         return towerType;  // Return the current tower type
     }
-    public void hideUpgradeButton() {
-        upgradeButton.setVisible(false); // Hide upgrade button when no tower is selected
-        targetingModeButton.setVisible(false); // Hide targeting mode button as well
-        towerNameLabel.setText("Tower: ");
-        levelLabel.setText("Level: ");
+    public void hideTowerStats() {
+        left.setVisible(false); // Hide upgrade button when no tower is selected
     }
+    public Table getLeftContainer(){
+        return leftContainer;
+    }
+
 
 }

@@ -8,6 +8,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import game.TD.components.HitboxComponent;
 import game.TD.components.PositionComponent;
 import game.TD.components.TowerComponent;
@@ -32,13 +33,23 @@ public class TowerSelectionHandler extends InputAdapter {
             Vector3 worldCoords3 = camera.unproject(new Vector3(screenX, screenY, 0));
             Vector2 worldCoords = new Vector2(worldCoords3.x, worldCoords3.y);
             Entity clickedTower = getTowerUnderCursor(worldCoords.x, worldCoords.y);
+            Vector2 stageCoords = uiManager.getUiStage().screenToStageCoordinates(new Vector2(screenX, screenY));
 
             if (clickedTower != null) {
                 System.out.println("Tower selected"+ clickedTower);
-                uiManager.showUpgradeButton(clickedTower);
-            } else {
-                System.out.println("Clicked at"+ worldCoords);
-                uiManager.hideUpgradeButton();
+                uiManager.showTowerStats(clickedTower);
+            } else{
+                Table leftContainer = uiManager.getLeftContainer();
+                float lx = leftContainer.localToStageCoordinates(new Vector2(0, 0)).x;
+                float ly = leftContainer.localToStageCoordinates(new Vector2(0, 0)).y;
+
+                float width = leftContainer.getWidth();
+                float height = leftContainer.getHeight();
+
+                if (!(stageCoords.x >= lx && stageCoords.x <= lx + width &&
+                    stageCoords.y >= ly && stageCoords.y <= ly + height)) {
+                    uiManager.hideTowerStats();
+                }
             }
         }
 
@@ -60,7 +71,6 @@ public class TowerSelectionHandler extends InputAdapter {
                 return tower;
             }
         }
-
         return null;
     }
 
