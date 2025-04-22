@@ -70,9 +70,7 @@ public class Main extends ApplicationAdapter{
         camera.position.set(mapWidthInPixels / 2f, mapHeightInPixels / 2f, 0);
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
-        Entity player = new Entity();
-        player.add(new PlayerComponent());
-        engine.addEntity(player);
+        
 
 
         // Initialize engine & systems
@@ -85,7 +83,10 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
-
+        Entity player = new Entity();
+        player.add(new PlayerComponent());
+        engine.addEntity(player);
+        
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);
@@ -100,6 +101,7 @@ public class Main extends ApplicationAdapter{
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
         uiManager = new UIManager(waveManager, font, towerPreviewHandler); // Pass the font and viewport to UIManager
+        uiManager.setPlayerEntity(player);
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
