@@ -230,21 +230,18 @@ public class ShootingSystem extends EntitySystem {
             if (alongBeam < 0) continue;
 
             float perpendicularDistance = currentEnemyCenter.dst(closestPoint);
-
-            System.out.println("perpendicularDistance: " + perpendicularDistance);
-            System.out.println("halfThickness + hitbox.radius: " + (halfThickness + hitbox.radius));
-            System.out.println("closest point at" + closestPoint);
-            System.out.println("laser starts at"+towerCenter);
-
-
+            
             boolean isFlying = eComp.type.tags.contains(EnemyTag.FLYING);
             boolean isArmored = eComp.type.tags.contains(EnemyTag.ARMORED);
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
+                int damage = stats.damage;
                 if(isFlying || isArmored){
-                    stats.damage = 0;
+                    damage = 0;
+                }else{
+                    damage = stats.damage;
                 }
-                eHealth.takeDamage(stats.damage);
+                eHealth.takeDamage(damage);
                 if (eHealth.isDead) getEngine().removeEntity(enemy);
             }
         }
