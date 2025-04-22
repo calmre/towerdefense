@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import game.TD.components.TowerComponent;
+import game.TD.components.PlayerComponent;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -39,6 +40,11 @@ public class UIManager {
     private TowerType towerType;
     public Table left;
     public Table leftContainer;
+    private Label goldLabel;
+    private Label healthLabel;
+    private Entity playerEntity;
+    private Table playerStats;
+    private PlayerComponent pc;
 
 
     public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler) {
@@ -55,7 +61,7 @@ public class UIManager {
         skin = new Skin(Gdx.files.internal("uiskin.json"), new TextureAtlas(Gdx.files.internal("uiskin.atlas")));
     }
 
-    private void createUI() {
+    private void createUI() {     
         TextButton.TextButtonStyle defaultStyle = new TextButton.TextButtonStyle();
         defaultStyle.font = font;
         defaultStyle.up = skin.getDrawable("default-round");
@@ -72,17 +78,30 @@ public class UIManager {
         left.setFillParent(true); // Add this line
         left.top().left().pad(10);
         left.setTransform(false);
-
+        PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
+                
+        playerStats = new Table();
+        playerStats.pad(10);
 
         leftContainer= new Table();
         leftContainer.pad(10);
+        goldLabel = new Label("GOld",skin);
+        healthLabel = new Label("health",skin);
 
+        goldLabel.setText("Gold: "+ pc.gold);
+        healthLabel.setText("HP: "+ pc.health);
+       
 
         upgradeButton = new TextButton("Upgrade",upgradeStyle);
         towerNameLabel = new Label(null, skin);
         levelLabel = new Label(null, skin);
         targetingModeButton = new TextButton(null, defaultStyle);
-
+        
+        playerStats.add(goldLabel).width(180).height(60).padRight(2);
+        playerStats.add(healthLabel).width(180).height(60).padRight(2);
+        playerStats.setVisible(true);
+        left.row();
+        
         leftContainer.add(towerNameLabel).width(180).height(60).padTop(2);
         leftContainer.row();
         leftContainer.add(levelLabel).width(180).height(60).padTop(2);
@@ -91,16 +110,20 @@ public class UIManager {
         leftContainer.row();
         leftContainer.add(targetingModeButton).width(180).height(60).padTop(2);
 
-
-
+        leftContainer.setVisible(false);
+          
         leftContainer.setBackground(skin.getDrawable("default-rect"));
         left.add(leftContainer).width(200).height(350);
+        left.add(playerStats).width(400).height(80);
+        
         left.debug();
         leftContainer.debug();
-        left.setVisible(false);
+        playerStats.debug();
+        
 
 
         uiStage.addActor(left);
+        
         // LEFT CONTAINER END
 
 
@@ -186,7 +209,7 @@ public class UIManager {
     }
 
     public void showTowerStats(Entity tower) {
-        left.setVisible(true);
+        leftContainer.setVisible(true);
 
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         int currentLevel = towerComp.level;
@@ -201,6 +224,7 @@ public class UIManager {
 
         levelLabel.setText("Level: "+towerComp.level);
         towerNameLabel.setText("Tower: "+ towerComp.type.toString());
+        
         // Upgrade button listener
         if (hasNextLevel) {
             upgradeButton.addListener(new ClickListener() {
@@ -251,10 +275,13 @@ public class UIManager {
         return towerType;  // Return the current tower type
     }
     public void hideTowerStats() {
-        left.setVisible(false); // Hide upgrade button when no tower is selected
+        leftContainer.setVisible(false); // Hide upgrade button when no tower is selected
     }
     public Table getLeftContainer(){
         return leftContainer;
+    }
+    public void setPlayerEntity(Entity player){
+        this.playerEntity = player;
     }
 
 
