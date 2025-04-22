@@ -44,14 +44,14 @@ public class UIManager {
     private Label healthLabel;
     private Entity playerEntity;
     private Table playerStats;
-    private PlayerComponent pc;
+    
 
-
-    public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler) {
+    public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
         this.waveManager = waveManager;
         this.uiStage = new Stage(new ScreenViewport());
         this.font = font;
         this.towerPreviewHandler = towerPreviewHandler;
+        this.playerEntity = playerEntity;
 
         loadSkin();
         createUI();
@@ -77,17 +77,18 @@ public class UIManager {
         left = new Table();
         left.setFillParent(true); // Add this line
         left.top().left().pad(10);
-        left.setTransform(false);
-        PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
+        left.setTransform(false);        
                 
         playerStats = new Table();
         playerStats.pad(10);
 
         leftContainer= new Table();
         leftContainer.pad(10);
-        goldLabel = new Label("GOld",skin);
-        healthLabel = new Label("health",skin);
-
+        goldLabel = new Label(null,skin);
+        healthLabel = new Label(null,skin);
+        
+        PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
+        
         goldLabel.setText("Gold: "+ pc.gold);
         healthLabel.setText("HP: "+ pc.health);
        
@@ -100,7 +101,7 @@ public class UIManager {
         playerStats.add(goldLabel).width(180).height(60).padRight(2);
         playerStats.add(healthLabel).width(180).height(60).padRight(2);
         playerStats.setVisible(true);
-        left.row();
+        
         
         leftContainer.add(towerNameLabel).width(180).height(60).padTop(2);
         leftContainer.row();
@@ -113,8 +114,10 @@ public class UIManager {
         leftContainer.setVisible(false);
           
         leftContainer.setBackground(skin.getDrawable("default-rect"));
-        left.add(leftContainer).width(200).height(350);
         left.add(playerStats).width(400).height(80);
+        left.row();
+        left.add(leftContainer).left().width(200).height(350);
+
         
         left.debug();
         leftContainer.debug();
@@ -280,9 +283,10 @@ public class UIManager {
     public Table getLeftContainer(){
         return leftContainer;
     }
-    public void setPlayerEntity(Entity player){
+   /* public void setPlayerEntity(Entity player){
         this.playerEntity = player;
     }
-
-
+    public Entity getPlayerEntity(){
+        return playerEntity;
+    }*/
 }
