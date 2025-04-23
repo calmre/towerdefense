@@ -20,7 +20,6 @@ public class TowerFactory {
         if (stats == null) {
             throw new IllegalArgumentException("No stats defined for " + type + " at level " + level);
         }
-
         // Get texture region from atlas
         TextureRegion towerRegion = ATLAS.findRegion(type.getTextureName());
         if (towerRegion == null) {
@@ -45,6 +44,10 @@ public class TowerFactory {
         tower.add(towerComp);
 
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
+
+        if(towerComp.type == TowerType.DEPLOYER){
+            tower.add(new DroneMakerComponent());
+        }
 
         return tower;
     }

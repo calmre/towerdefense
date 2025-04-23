@@ -9,7 +9,8 @@ public enum TowerType {
     AOE ("thumper"),
     SNIPER("sniper"),
     LASER("row-4-column-1"),
-    SLOW("turret_02_mk1");
+    SLOW("turret_02_mk1"),
+    DEPLOYER("deployer");
 
     //  SNIPER,
  //   CANNON;

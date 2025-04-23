@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import game.TD.components.PlayerComponent;
+import game.TD.entities.towers.DroneFactory;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
@@ -70,7 +71,7 @@ public class Main extends ApplicationAdapter{
         camera.position.set(mapWidthInPixels / 2f, mapHeightInPixels / 2f, 0);
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
-        
+
         // Initialize engine & systems
         engine = new Engine();
         engine.addSystem(new SlownessSystem());
@@ -80,11 +81,13 @@ public class Main extends ApplicationAdapter{
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
+        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine)));
+
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
         engine.addEntity(player);
-        
+
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);

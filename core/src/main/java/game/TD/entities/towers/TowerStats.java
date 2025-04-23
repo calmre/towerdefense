@@ -79,6 +79,15 @@ public class TowerStats {
 
     }
 
+    //FOR BASIC DEPLOYER
+    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount) {
+        this.range = range;
+        this.fireRate = fireRate;
+        this.damage = damage;
+        this.bulletHp = bulletHp;
+        this.bulletCount = bulletCount;
+    }
+
 
 
 
