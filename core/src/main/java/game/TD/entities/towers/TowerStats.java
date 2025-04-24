@@ -16,6 +16,9 @@ public class TowerStats {
     public int poisonDmg;
     public float duration;
 
+    public int maxDrones;
+    public float timeInterval;
+
     //FOR BASIC BASIC
     public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount, boolean canShootAir) {
         this.range = range;
@@ -80,12 +83,14 @@ public class TowerStats {
     }
 
     //FOR BASIC DEPLOYER
-    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount) {
+    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount,int maxDrones, float timeInterval) {
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
+        this.maxDrones = maxDrones;
+        this.timeInterval = timeInterval;
     }
 
 

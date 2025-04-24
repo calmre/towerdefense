@@ -5,8 +5,14 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.utils.Array;
 
 public class DroneMakerComponent implements Component {
-    public float spawnInterval = 5f;
-    public float timeSinceLastSpawn = 0f;
-    public int maxDrones = 2;
+    public float spawnInterval;
+    public float timeSinceLastSpawn = 29f;
+    public int maxDrones;
     public Array<Entity> activeDrones = new Array<>();
+
+    public DroneMakerComponent (float spawnInterval,int maxDrones){
+        this.spawnInterval = spawnInterval;
+        this.maxDrones = maxDrones;
+
+    }
 }

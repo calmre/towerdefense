@@ -44,7 +44,7 @@ public class UIManager {
     private Label healthLabel;
     private Entity playerEntity;
     private Table playerStats;
-    
+
 
     public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
         this.waveManager = waveManager;
@@ -61,7 +61,7 @@ public class UIManager {
         skin = new Skin(Gdx.files.internal("uiskin.json"), new TextureAtlas(Gdx.files.internal("uiskin.atlas")));
     }
 
-    private void createUI() {     
+    private void createUI() {
         TextButton.TextButtonStyle defaultStyle = new TextButton.TextButtonStyle();
         defaultStyle.font = font;
         defaultStyle.up = skin.getDrawable("default-round");
@@ -77,8 +77,8 @@ public class UIManager {
         left = new Table();
         left.setFillParent(true); // Add this line
         left.top().left().pad(10);
-        left.setTransform(false);        
-                
+        left.setTransform(false);
+
         playerStats = new Table();
         playerStats.pad(10);
 
@@ -86,23 +86,23 @@ public class UIManager {
         leftContainer.pad(10);
         goldLabel = new Label(null,skin);
         healthLabel = new Label(null,skin);
-        
+
         PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
-        
+
         goldLabel.setText("Gold: "+ pc.gold);
         healthLabel.setText("HP: "+ pc.health);
-       
+
 
         upgradeButton = new TextButton("Upgrade",upgradeStyle);
         towerNameLabel = new Label(null, skin);
         levelLabel = new Label(null, skin);
         targetingModeButton = new TextButton(null, defaultStyle);
-        
+
         playerStats.add(goldLabel).width(180).height(60).padRight(2);
         playerStats.add(healthLabel).width(180).height(60).padRight(2);
         playerStats.setVisible(true);
-        
-        
+
+
         leftContainer.add(towerNameLabel).width(180).height(60).padTop(2);
         leftContainer.row();
         leftContainer.add(levelLabel).width(180).height(60).padTop(2);
@@ -112,21 +112,21 @@ public class UIManager {
         leftContainer.add(targetingModeButton).width(180).height(60).padTop(2);
 
         leftContainer.setVisible(false);
-          
+
         leftContainer.setBackground(skin.getDrawable("default-rect"));
         left.add(playerStats).width(400).height(80);
         left.row();
         left.add(leftContainer).left().width(200).height(350);
 
-        
+
         left.debug();
         leftContainer.debug();
         playerStats.debug();
-        
+
 
 
         uiStage.addActor(left);
-        
+
         // LEFT CONTAINER END
 
 
@@ -157,7 +157,7 @@ public class UIManager {
         Table boxContainer = new Table();
         boxContainer.left().top();
 
-        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow"};
+        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow","Deployer"};
         for (String towerTypeString : towerTypes) {
             TextButton towerBox = new TextButton(towerTypeString, defaultStyle);
             towerBox.getLabel().setFontScale(1f);
@@ -179,7 +179,6 @@ public class UIManager {
 
             boxContainer.add(towerBox).left().width(100).height(100).pad(5).row();
         }
-
 
         ScrollPane scrollPane = new ScrollPane(boxContainer, skin);
         scrollPane.setScrollingDisabled(true, false);
@@ -227,7 +226,7 @@ public class UIManager {
 
         levelLabel.setText("Level: "+towerComp.level);
         towerNameLabel.setText("Tower: "+ towerComp.type.toString());
-        
+
         // Upgrade button listener
         if (hasNextLevel) {
             upgradeButton.addListener(new ClickListener() {

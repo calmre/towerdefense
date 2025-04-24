@@ -24,6 +24,7 @@ import game.TD.entities.towers.DroneFactory;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
+import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveData;
 import game.TD.waves.WaveLoader;
 import game.TD.waves.WaveManager;
@@ -82,12 +83,15 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
         engine.addSystem(new DroneMakerSystem(new DroneFactory(engine)));
+        engine.addSystem(new TimerSystem());
 
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
         engine.addEntity(player);
 
+        /*Entity tower = (TowerFactory.createTower(TowerType.DEPLOYER,1, TargetingMode.FIRST,0,0));
+        engine.addEntity(tower);*/
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);
