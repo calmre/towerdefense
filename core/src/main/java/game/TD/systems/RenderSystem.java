@@ -21,7 +21,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles,highlights;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles,highlights,drones;
     private TowerPreviewHandler towerPreviewHandler;
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
@@ -45,6 +45,7 @@ public class RenderSystem extends EntitySystem {
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
         circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
         highlights = engine.getEntitiesFor(Family.all(HighlightComponent.class).get());
+        drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
 
     @Override
@@ -86,6 +87,7 @@ public class RenderSystem extends EntitySystem {
         renderTowerRange();
         renderHitbox();
       //  renderBulletHitbox();
+        renderTestBox(); // CHECK PLACEMENT FOR DRONES
         renderCircle();
         renderHighlight();
         batch.end();
@@ -169,6 +171,8 @@ public class RenderSystem extends EntitySystem {
     }
 
 
+
+
     private void renderCircle(){
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -240,6 +244,7 @@ public class RenderSystem extends EntitySystem {
     }
 
     private void renderHitbox() {
+
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -259,7 +264,23 @@ public class RenderSystem extends EntitySystem {
 
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
+
     }
+
+
+    private void renderTestBox() {
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(Color.RED);
+
+        for (Entity drone : drones) {
+            PositionComponent pos = drone.getComponent(PositionComponent.class);
+            shapeRenderer.rect(pos.position.x,pos.position.y, 5,5);
+        }
+        shapeRenderer.end();
+
+    }
+
 
     private void renderBulletHitbox() {
         shapeRenderer.setProjectionMatrix(camera.combined);

@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import game.TD.components.DronePlacementComponent;
 import game.TD.components.PlayerComponent;
 import game.TD.entities.towers.DroneFactory;
 import game.TD.entities.towers.TowerFactory;
@@ -82,16 +83,19 @@ public class Main extends ApplicationAdapter{
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
-        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine)));
-        engine.addSystem(new TimerSystem());
+
+            engine.addSystem(new TimerSystem());
 
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
         engine.addEntity(player);
 
-        /*Entity tower = (TowerFactory.createTower(TowerType.DEPLOYER,1, TargetingMode.FIRST,0,0));
-        engine.addEntity(tower);*/
+        BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
+        DronePlacementSystem dps = new DronePlacementSystem(zoneManager);
+        engine.addSystem(dps);
+        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine),dps));
+
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);
@@ -100,7 +104,7 @@ public class Main extends ApplicationAdapter{
         font = new BitmapFont();
 
         // Initialize UIManager
-        BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
+
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine

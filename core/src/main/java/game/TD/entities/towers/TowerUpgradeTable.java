@@ -43,7 +43,7 @@ public class TowerUpgradeTable {
         upgradeStats.put(TowerType.SLOW, slowLevels);
 
         Map<Integer, TowerStats> deployerLevels = new HashMap<>();
-        deployerLevels.put(1, new TowerStats(300,1.25f,1,1,1,2,30f));
+        deployerLevels.put(1, new TowerStats(120,1.25f,1,1,1,2,30f));
 
         upgradeStats.put(TowerType.DEPLOYER, deployerLevels);
 

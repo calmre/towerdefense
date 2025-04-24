@@ -46,7 +46,11 @@ public class TowerFactory {
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
 
         if(towerComp.type == TowerType.DEPLOYER){
-            tower.add(new DroneMakerComponent(stats.timeInterval,stats.maxDrones));
+            tower.add(new DroneMakerComponent(5f,stats.maxDrones));
+            DronePlacementComponent dpc = new DronePlacementComponent(stats.range); // example range
+            dpc.requestPlacement = true;
+            tower.add(dpc);
+
         }
 
         return tower;
