@@ -2,21 +2,11 @@ package game.TD;
 
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.TextureMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
-
 import java.util.ArrayList;
 import java.util.List;
-
-import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.MapLayer;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.math.Vector2;
-
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 
 public class WaypointLoader {
     public static List<Vector2> loadWaypoints(TiledMap map, String layerName) {

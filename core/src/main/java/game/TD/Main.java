@@ -19,9 +19,13 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import game.TD.components.DronePlacementComponent;
+import game.TD.components.PlayerComponent;
+import game.TD.entities.towers.DroneFactory;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
+import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveData;
 import game.TD.waves.WaveLoader;
 import game.TD.waves.WaveManager;
@@ -70,8 +74,6 @@ public class Main extends ApplicationAdapter{
         viewport = new FitViewport(mapWidthInPixels, mapHeightInPixels, camera);
 
 
-
-
         // Initialize engine & systems
         engine = new Engine();
         engine.addSystem(new SlownessSystem());
@@ -82,37 +84,38 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
-        // Create towers
-        Entity basicTower = TowerFactory.createTower(TowerType.BASIC, 1 , 0,0);
-        //Entity bombTower = TowerFactory.createTower(TowerType.BOMBER, 1, centerX - 400, centerY - 200);
-        //Entity aoeTower = TowerFactory.createTower(TowerType.AOE, 1, centerX - 300, centerY + 20);
-        //Entity sniperTower = TowerFactory.createTower(TowerType.SNIPER, 2, centerX, 20);
-        //Entity laserTower = TowerFactory.createTower(TowerType.LASER, 1, centerX + 100, centerY - 50);
-        //Entity slowTower = TowerFactory.createTower(TowerType.SLOW, 2, centerX - 100, centerY + 20);
+            engine.addSystem(new TimerSystem());
 
-        //engine.addEntity(basicTower);
 
-        // List of wave data
+        Entity player = new Entity();
+        player.add(new PlayerComponent());
+        engine.addEntity(player);
+
+        BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
+        DronePlacementSystem dps = new DronePlacementSystem(zoneManager);
+        engine.addSystem(dps);
+        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine),dps));
+
+
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
         waveManager = new WaveManager(engine, waves,map);
 
         // Initialize the font (use an actual font here or load a bitmap font)
         font = new BitmapFont();
 
-
         // Initialize UIManager
-        BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
+
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
-        uiManager = new UIManager(waveManager, font, towerPreviewHandler); // Pass the font and viewport to UIManager
+        uiManager = new UIManager(waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
+        multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
         Gdx.input.setInputProcessor(multiplexer);
 
         renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
         engine.addSystem(renderSystem);
-
 
     }
 
@@ -127,7 +130,7 @@ public class Main extends ApplicationAdapter{
         float deltaTime = Gdx.graphics.getDeltaTime();
         engine.update(deltaTime);
 
-        // Update and draw UI elements
+        // Update and draw UI element
         uiManager.update(deltaTime);
 
         // Handle enemy spawning and wave updates

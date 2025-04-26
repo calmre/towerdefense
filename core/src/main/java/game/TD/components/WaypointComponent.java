@@ -30,20 +30,11 @@ public class WaypointComponent implements Component {
         }
         return false;
     }
-
-    public boolean isAtEnd() {
-        return currentIndex >= waypoints.size() - 1;
+    public float getDistanceToNext(Vector2 currentPosition) {
+        if (currentIndex >= waypoints.size() - 1) return 0f; // Already at last waypoint
+        Vector2 nextWaypoint = waypoints.get(currentIndex);
+        return currentPosition.dst(nextWaypoint);
     }
 
-    public void reset() {
-        currentIndex = 0;
-    }
 
-    public int getCurrentIndex() {
-        return currentIndex;
-    }
-
-    public List<Vector2> getWaypoints() {
-        return waypoints;
-    }
 }

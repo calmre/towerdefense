@@ -10,6 +10,7 @@ import game.TD.components.LaserEffectComponent;
 import game.TD.entities.towers.TowerFactory;
 import game.TD.entities.towers.TowerType;
 import game.TD.TowerPreviewHandler;
+import game.TD.targeting.TargetingMode;
 
 
 public class TowerPlacementHandler extends InputAdapter {
@@ -50,13 +51,12 @@ public class TowerPlacementHandler extends InputAdapter {
         if (towerType != null
             && buildZoneManager.isBuildableCircle(x, y, radius)
             && !buildZoneManager.isCollidingWithTower(x, y, radius)) {
-            Entity tower = TowerFactory.createTower(towerType, 4, x, y);
+            Entity tower = TowerFactory.createTower(towerType, 1, TargetingMode.FIRST, x, y);
             engine.addEntity(tower);
             uiManager.clearSelectedTowerType();
             towerPreviewHandler.clearPreview(); // 👈 Hide the preview
             return true;
         }
-
         return false;
     }
 

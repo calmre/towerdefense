@@ -3,25 +3,22 @@ package game.TD.components;
 import com.badlogic.ashley.core.Component;
 import com.badlogic.ashley.core.Entity;
 import game.TD.entities.towers.TowerType;
+import game.TD.targeting.TargetingMode;
 
 public class TowerComponent implements Component {
     public TowerType type;
     public float range;
-    public float fireRate;
-    public int damage;
-    public int bulletHp;
+    public TargetingMode targetingMode;
     public int level;
     public float fireTimer;
     public Entity targetEnemy;
-    public float bombRadius;
-    public int bombDamage;
+    public Entity previousHighlight;
 
-    public TowerComponent(TowerType type, float range, float fireRate, int damage, int bulletHp, int level) {
+
+
+    public TowerComponent(TowerType type,int level,TargetingMode targetingMode) {
         this.type = type;
-        this.range = range;
-        this.fireRate = fireRate;
-        this.damage = damage;
-        this.bulletHp = bulletHp;
+        this.targetingMode = targetingMode;
         this.level = level;
         this.fireTimer = 0f;
         this.targetEnemy = null;
@@ -41,7 +38,7 @@ public class TowerComponent implements Component {
         fireTimer += deltaTime;
     }
 
-    public boolean canFire() {
+    public boolean canFire(float fireRate) {
         return fireTimer >= fireRate;
     }
 

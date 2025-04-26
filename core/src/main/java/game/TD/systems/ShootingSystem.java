@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.projectiles.BulletFactory;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
@@ -64,7 +65,7 @@ public class ShootingSystem extends EntitySystem {
 
         towerComp.updateFireTimer(deltaTime);
 
-        if (!towerComp.canFire()) return;
+        if (!towerComp.canFire(stats.fireRate)) return;
 
         // Ensure tower has an up-to-date target
         towerTrackingSystem.updateTowerTarget(tower, enemies);
@@ -137,11 +138,6 @@ public class ShootingSystem extends EntitySystem {
             new Vector2(enemyDir.direction).scl(enemyVel.speed * timeToTarget)
         );
 
-
-       // Vector2 barrelOffset = new Vector2(-20, TspriteComp.sprite.getHeight() / 2f + 50); // Or tweak this
-      //  Vector2 barrelTip = towerCenter.cpy().add(barrelOffset.rotateDeg(TspriteComp.sprite.getRotation()));
-
-        // Recalculate bullet direction
         Vector2 bulletDir = new Vector2(predictedPos).sub(towerPos.center).nor();
 
 
@@ -190,6 +186,7 @@ public class ShootingSystem extends EntitySystem {
         SpriteComponent enemySprite = targetEnemy.getComponent(SpriteComponent.class);
         VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
 
         if (towerPos == null || towerSprite == null || towerComp == null || towerDir == null ||
             enemyPos == null || enemySprite == null || enemyVel == null || enemyDir == null) return;
@@ -199,7 +196,7 @@ public class ShootingSystem extends EntitySystem {
         Vector2 enemyCenter = calculateCenter(enemyPos, enemySprite);
 
         Vector2 bulletDir = new Vector2(enemyCenter).sub(towerCenter).nor();
-        float laserRange  = towerComp.range *2f;
+        float laserRange  = stats.range *2f;
 
         Entity laser = new Entity();
         laser.add(new LaserEffectComponent(towerCenter, bulletDir, laserRange, 1));
@@ -218,6 +215,7 @@ public class ShootingSystem extends EntitySystem {
             SpriteComponent eSprite = enemy.getComponent(SpriteComponent.class);
             HealthComponent eHealth = enemy.getComponent(HealthComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+            EnemyComponent eComp = enemy.getComponent(EnemyComponent.class);
 
             if (ePos == null || eSprite == null || eHealth == null || hitbox == null) continue;
 
@@ -232,16 +230,18 @@ public class ShootingSystem extends EntitySystem {
             if (alongBeam < 0) continue;
 
             float perpendicularDistance = currentEnemyCenter.dst(closestPoint);
-
-            System.out.println("perpendicularDistance: " + perpendicularDistance);
-            System.out.println("halfThickness + hitbox.radius: " + (halfThickness + hitbox.radius));
-            System.out.println("closest point at" + closestPoint);
-            System.out.println("laser starts at"+towerCenter);
-
-
+            
+            boolean isFlying = eComp.type.tags.contains(EnemyTag.FLYING);
+            boolean isArmored = eComp.type.tags.contains(EnemyTag.ARMORED);
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
-                eHealth.takeDamage(towerComp.damage);
+                int damage = stats.damage;
+                if(isFlying || isArmored){
+                    damage = 0;
+                }else{
+                    damage = stats.damage;
+                }
+                eHealth.takeDamage(damage);
                 if (eHealth.isDead) getEngine().removeEntity(enemy);
             }
         }
@@ -254,9 +254,9 @@ public class ShootingSystem extends EntitySystem {
         if (targetEnemy == null) return;
         HealthComponent enemyHealth = targetEnemy.getComponent(HealthComponent.class);
         if (enemyHealth == null) return;
-
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
         // Kill the main target
-        enemyHealth.takeDamage(towerComp.damage);
+        enemyHealth.takeDamage(stats.damage);
         if (enemyHealth.isDead) {
             getEngine().removeEntity(targetEnemy);
         }
@@ -280,6 +280,7 @@ public class ShootingSystem extends EntitySystem {
         if (ricochetLeft <= 0) return;
 
         float ricochetRadius = 50f; // or towerComp.ricochetRadius
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
         PositionComponent fromPos = fromEnemy.getComponent(PositionComponent.class);
         SpriteComponent fromSprite = fromEnemy.getComponent(SpriteComponent.class);
         if (fromPos == null || fromSprite == null) return;
@@ -314,7 +315,7 @@ public class ShootingSystem extends EntitySystem {
         if (closest != null) {
             // Ricochet hit an enemy, apply damage
             HealthComponent targetHealth = closest.getComponent(HealthComponent.class);
-            targetHealth.takeDamage(towerComp.damage);
+            targetHealth.takeDamage(stats.damage);
 
             if (targetHealth.isDead && !ricochetKilled.contains(closest)) {
                 ricochetKilled.add(closest);
@@ -350,14 +351,16 @@ public class ShootingSystem extends EntitySystem {
             SpriteComponent EspriteComp = enemy.getComponent(SpriteComponent.class);
             HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+            EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
 
             Vector2 enemyCenter = calculateCenter(enemyPos,EspriteComp);
 
             if (enemyCenter != null && enemyHealth != null) {
                 // Check for explosion impact (collision detection)
                 float distance = explosionCenter.dst(enemyCenter);
-
-                if (distance <= range + hitbox.radius) {
+                boolean isArmored = enemyComp.type.tags.contains(EnemyTag.ARMORED);
+                boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
+                if (distance <= range + hitbox.radius && (!isArmored && !isFlying)){
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);

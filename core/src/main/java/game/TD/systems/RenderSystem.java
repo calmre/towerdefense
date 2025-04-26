@@ -12,6 +12,8 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.TowerPreviewHandler;
 import game.TD.components.*;
+import game.TD.entities.towers.TowerStats;
+import game.TD.entities.towers.TowerUpgradeTable;
 
 public class RenderSystem extends EntitySystem {
     private final SpriteBatch batch;
@@ -19,7 +21,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles,highlights,drones;
     private TowerPreviewHandler towerPreviewHandler;
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
@@ -42,6 +44,8 @@ public class RenderSystem extends EntitySystem {
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
         circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
+        highlights = engine.getEntitiesFor(Family.all(HighlightComponent.class).get());
+        drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
 
     @Override
@@ -83,7 +87,9 @@ public class RenderSystem extends EntitySystem {
         renderTowerRange();
         renderHitbox();
       //  renderBulletHitbox();
+        renderTestBox(); // CHECK PLACEMENT FOR DRONES
         renderCircle();
+        renderHighlight();
         batch.end();
     }
 
@@ -165,6 +171,8 @@ public class RenderSystem extends EntitySystem {
     }
 
 
+
+
     private void renderCircle(){
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -173,11 +181,32 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0, 0, 1, 0.1f);
 
-
         for (Entity circle : circles) {
             CircleComponent cir = circle.getComponent(CircleComponent.class);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
+        }
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    private void renderHighlight(){
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(1, 1, 0, 0.1f);
+        for (Entity highlight : highlights) {
+            HighlightComponent highlightComp = highlight.getComponent(HighlightComponent.class);
+            Vector2 center = highlightComp.position.cpy().add(highlightComp.sprite.getWidth()/2,highlightComp.sprite.getHeight()/2);
+            shapeRenderer.circle(center.x, center.y, 108);
+
+            /* highlightSprite = new Sprite(highlightComp.sprite);
+            highlightSprite.setColor(Color.YELLOW); // Highlight color
+            highlightSprite.setScale(2f); // Slightly larger
+            highlightSprite.setPosition(highlightComp.position.x, highlightComp.position.y);
+            System.out.println("gusion");*/
         }
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
@@ -199,12 +228,13 @@ public class RenderSystem extends EntitySystem {
             PositionComponent pos = tower.getComponent(PositionComponent.class);
             TowerComponent towerComponent = tower.getComponent(TowerComponent.class);
             SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
+            TowerStats stats = TowerUpgradeTable.getStats(towerComponent.type, towerComponent.level);
             float w = spriteComponent.sprite.getWidth();
             float h = spriteComponent.sprite.getHeight();
             float cx = pos.position.x + w / 2;
             float cy = pos.position.y + h / 2;
 
-            shapeRenderer.circle(cx, cy, towerComponent.range);
+            shapeRenderer.circle(cx, cy, stats.range);
             shapeRenderer.rect(pos.position.x, pos.position.y, w, h);
 
         }
@@ -214,6 +244,7 @@ public class RenderSystem extends EntitySystem {
     }
 
     private void renderHitbox() {
+
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -233,7 +264,23 @@ public class RenderSystem extends EntitySystem {
 
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
+
     }
+
+
+    private void renderTestBox() {
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(Color.RED);
+
+        for (Entity drone : drones) {
+            PositionComponent pos = drone.getComponent(PositionComponent.class);
+            shapeRenderer.rect(pos.position.x,pos.position.y, 5,5);
+        }
+        shapeRenderer.end();
+
+    }
+
 
     private void renderBulletHitbox() {
         shapeRenderer.setProjectionMatrix(camera.combined);

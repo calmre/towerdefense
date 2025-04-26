@@ -7,11 +7,12 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.targeting.TargetingMode;
 
 public class TowerFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/towers.atlas"));
 
-    public static Entity createTower(TowerType type, int level, float x, float y) {
+    public static Entity createTower(TowerType type, int level, TargetingMode targetingMode, float x, float y) {
         Entity tower = new Entity();
 
         // Get tower stats from upgrade table
@@ -19,7 +20,6 @@ public class TowerFactory {
         if (stats == null) {
             throw new IllegalArgumentException("No stats defined for " + type + " at level " + level);
         }
-
         // Get texture region from atlas
         TextureRegion towerRegion = ATLAS.findRegion(type.getTextureName());
         if (towerRegion == null) {
@@ -39,11 +39,19 @@ public class TowerFactory {
 
         tower.add(new PositionComponent(x-halfW, y-halfH,spriteComp));
 
-        TowerComponent towerComp = new TowerComponent(type, stats.getRange(), stats.getFireRate(), stats.getDamage(), stats.getBulletHp(), level);
+        TowerComponent towerComp = new TowerComponent(type, level,targetingMode);
         towerComp.fireTimer = stats.getFireRate();
         tower.add(towerComp);
 
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
+
+        if(towerComp.type == TowerType.DEPLOYER){
+            tower.add(new DroneMakerComponent(5f,stats.maxDrones));
+            DronePlacementComponent dpc = new DronePlacementComponent(stats.range); // example range
+            dpc.requestPlacement = true;
+            tower.add(dpc);
+
+        }
 
         return tower;
     }

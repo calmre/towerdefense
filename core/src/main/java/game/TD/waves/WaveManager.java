@@ -73,7 +73,6 @@ public class WaveManager {
 
     private void spawnEnemy(WaveData.EnemySpawn enemySpawn) {
         String pathName = enemySpawn.path;
-
         // Use cached path if available
         List<Vector2> path = cachedPaths.get(pathName);
         if (path == null) {
