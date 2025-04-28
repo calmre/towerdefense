@@ -28,11 +28,15 @@ public class TowerTrackingSystem extends EntitySystem {
 
         ImmutableArray<Entity> enemies = getEnemies();
         ImmutableArray<Entity> towers = getTowers();
+        ImmutableArray<Entity> drones = getTowers();
 
         if (enemies.size() == 0 || towers.size() == 0) return;
 
         for (Entity tower : towers) {
             updateTowerTarget(tower, enemies);
+        }
+        for(Entity drone : drones){
+            updateTowerTarget(drone, enemies);
         }
     }
 
@@ -44,10 +48,24 @@ public class TowerTrackingSystem extends EntitySystem {
         return engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class, SpriteComponent.class).get());
     }
 
-    public void updateTowerTarget(Entity tower, ImmutableArray<Entity> enemies) {
-        PositionComponent towerPos = tower.getComponent(PositionComponent.class);
-        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-        SpriteComponent spriteComp = tower.getComponent(SpriteComponent.class);
+    private ImmutableArray<Entity> getDrones() {
+        return engine.getEntitiesFor(Family.all(DroneComponent.class).get());
+    }
+
+
+    public void updateTowerTarget(Entity entity, ImmutableArray<Entity> enemies) {
+        PositionComponent towerPos = entity.getComponent(PositionComponent.class);
+        TowerComponent towerComp = entity.getComponent(TowerComponent.class);
+        ParentTowerComponent parentComp = entity.getComponent(ParentTowerComponent.class);
+
+        if (parentComp != null) {
+            Entity parentTower = parentComp.parentTower;
+            if (parentTower != null) {
+                towerComp = parentTower.getComponent(TowerComponent.class);
+            }
+        }
+
+        SpriteComponent spriteComp = entity.getComponent(SpriteComponent.class);
         TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
         if (towerPos == null || towerComp == null) {
             return;
@@ -90,9 +108,9 @@ public class TowerTrackingSystem extends EntitySystem {
                 }
             }
 
-            System.out.println("Tower targeting enemy at: " + enemyPos.position);
+            //System.out.println("Tower targeting enemy at: " + enemyPos.position);
         } else {
-            System.out.println("No enemy in range for this tower.");
+            //System.out.println("No enemy in range for this tower.");
         }
     }
 

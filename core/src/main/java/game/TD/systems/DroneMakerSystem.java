@@ -1,21 +1,30 @@
 package game.TD.systems;
 
-import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.*;
+import game.TD.BuildZoneManager;
 import game.TD.components.*;
 import game.TD.entities.towers.DroneFactory;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerUpgradeTable;
 
 public class DroneMakerSystem extends IteratingSystem {
-    private DroneFactory droneFactory;
-    private DronePlacementSystem dronePlacementSystem;
+    private static final float DRONE_RADIUS = 24f;
+    private static final float TOWER_SPACE_RADIUS = 34f;
+    private final DroneFactory droneFactory;
+    private final DronePlacementSystem dronePlacementSystem;
 
     public DroneMakerSystem(DroneFactory droneFactory, DronePlacementSystem dronePlacementSystem) {
-        super(Family.all(DroneMakerComponent.class, PositionComponent.class,DronePlacementComponent.class,TowerComponent.class).get());
+        super(Family.all(
+            DroneMakerComponent.class,
+            PositionComponent.class,
+            DronePlacementComponent.class,
+            TowerComponent.class
+        ).get());
+
         this.droneFactory = droneFactory;
         this.dronePlacementSystem = dronePlacementSystem;
     }
@@ -26,82 +35,90 @@ public class DroneMakerSystem extends IteratingSystem {
         PositionComponent pc = tower.getComponent(PositionComponent.class);
         DronePlacementComponent dpc = tower.getComponent(DronePlacementComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-        // Wait for the DronePlacementSystem to finish processing placement before proceeding
-         System.out.println(dpc.requestPlacement);
-         //System.out.println(dpc.suggestedPosition != null);
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
 
-        if (dpc.requestPlacement && dpc.suggestedPosition != null) {
 
+        // Process each drone slot
+        for (int i = 0; i < stats.maxDrones; i++) {
+            processDroneSlot(tower, dmc, pc, dpc, stats, i);
+        }
+
+    }
+
+    private void processDroneSlot(Entity tower, DroneMakerComponent dmc, PositionComponent pc,
+                                  DronePlacementComponent dpc, TowerStats stats, int slotIndex) {
+        // Skip if this slot already has an active drone
+        if (slotIndex < dmc.activeDrones.size && dmc.activeDrones.get(slotIndex) != null) {
+            return;
+        }
+
+        attemptDroneSpawn(tower, dmc, pc, dpc, stats, slotIndex);
+    }
+
+    private void attemptDroneSpawn(Entity tower, DroneMakerComponent dmc, PositionComponent pc,
+                                   DronePlacementComponent dpc, TowerStats stats, int slotIndex) {
+        // Request new placement if needed
+        if (!dpc.placementReady) {
+            dpc.requestPlacement = true;
+            return;
+        }
+
+        // Verify the suggested position
+        if (dpc.placementReady && dpc.suggestedPosition != null) {
             Vector2 spawnPos = dpc.suggestedPosition;
-            TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
 
-            // Ensure we have enough spawnTimers for maxDrones
-            while (dmc.spawnTimers.size < dmc.maxDrones) {
-                dmc.spawnTimers.add(0f); // Initialize timers for all drones
+            // Validate position
+            if (!isValidSpawnPosition(spawnPos, pc.center, stats.range, dmc)) {
+                dpc.placementReady = false; // Force new placement attempt
+                return;
             }
 
-            // Check each drone and spawn if its time has come
-            for (int i = 0; i < dmc.maxDrones; i++) {
-                if (i >= dmc.activeDrones.size || dmc.activeDrones.get(i) == null) {
-                    // Update timer for each drone
-                    float timer = dmc.spawnTimers.get(i);
-                    timer += deltaTime;
+            Entity drone = droneFactory.createDrone(tower, spawnPos.x, spawnPos.y);
+            Gdx.app.log("DroneFactory","Made drone no. "+(slotIndex+1));
+            getEngine().addEntity(drone);
 
-                    if (timer >= dmc.spawnInterval) {
-                        // Ensure the spawn position is within the tower's range
-                        if (pc.center.dst(spawnPos) > stats.range) {
-                            continue; // Skip if the spawn position is out of range
-                        }
+            // Update tracking
+            if (slotIndex < dmc.activeDrones.size) {
+                dmc.activeDrones.set(slotIndex, drone);
+            } else {
+                dmc.activeDrones.add(drone);
 
-                        // Check for overlap with tower's radius (34f)
-                        if (isWithinTowerRadius(spawnPos, pc.center, 34f)) {
-                            continue; // Skip this spawn attempt and retry
-                        }
+            }
+            dpc.placementReady = false;
+        }
+    }
 
-                        // Check for overlap with existing drones
-                        if (!isOverlap(spawnPos, dmc)) {
-                            // Spawn the drone at the best position
-                            Entity drone = droneFactory.createDrone(tower, spawnPos.x, spawnPos.y);
-                            // Add a circle for visualization (optional)
-                            Entity circleEntity = new Entity();
-                            circleEntity.add(new CircleComponent(spawnPos, 24f));
-                            getEngine().addEntity(circleEntity);
+    private boolean isValidSpawnPosition(Vector2 spawnPos, Vector2 towerPos, float towerRange,
+                                         DroneMakerComponent dmc) {
+        // Check range
+        if (towerPos.dst(spawnPos) > towerRange) {
+            System.out.println("out of range");
+            return false;
+        }
 
-                            if (i < dmc.activeDrones.size) {
-                                dmc.activeDrones.set(i, drone); // Update existing drone slot
-                            } else {
-                                dmc.activeDrones.add(drone); // Add new drone to the list
-                            }
+        // Check tower collision
+        if (towerPos.dst(spawnPos) < TOWER_SPACE_RADIUS) {
+            System.out.println("within the tower");
+            return false;
+        }
 
-                            dmc.spawnTimers.set(i, 0f); // Reset timer for the drone
-                            getEngine().addEntity(drone); // Add the drone to the engine
-                            dpc.placementReady = false; // ✅ Done with this placement
+        // Check drone collisions
+        for (Entity existingDrone : dmc.activeDrones) {
+            if (existingDrone != null) {
+                PositionComponent existingPos = existingDrone.getComponent(PositionComponent.class);
+                if (existingPos != null && existingPos.position.dst(spawnPos) < DRONE_RADIUS * 2) {
+                    System.out.println("colliding with drones");
 
-                        }
-                    } else {
-                        dmc.spawnTimers.set(i, timer); // Keep the current timer
-                    }
+                    return false;
                 }
             }
         }
+
+        // Final verification of zone overlap
+        return !dronePlacementSystem.doesDroneOverlapAnyZone(spawnPos);
     }
 
-    // Check if the drone spawn position is within the tower's radius
-    private boolean isWithinTowerRadius(Vector2 dronePos, Vector2 towerPos, float towerSpace) {
-        float distance = dronePos.dst(towerPos); // Distance between tower and drone spawn position
-        return distance < towerSpace; // Return true if the drone is within the tower's radius
-    }
 
-    // Check for overlap with existing drones
-    private boolean isOverlap(Vector2 newPos, DroneMakerComponent dmc) {
-        for (Entity existingDrone : dmc.activeDrones) {
-            PositionComponent existingPos = existingDrone.getComponent(PositionComponent.class);
-            float distance = newPos.dst(existingPos.position);
-            float droneRadius = 24f; // Assuming a radius for drones (you can adjust this value)
-            if (distance < droneRadius) { // If distance between drones is too small
-                return true; // Overlap
-            }
-        }
-        return false;
-    }
+
+
 }

@@ -17,13 +17,14 @@ import static game.TD.entities.towers.TowerType.BASIC;
 public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> bullets;
     private ImmutableArray<Entity> enemies;
-    private ImmutableArray<Entity> towers;
+    private ImmutableArray<Entity> towers,drones;
 
     @Override
     public void addedToEngine(Engine engine) {
         bullets = engine.getEntitiesFor(Family.all(BulletComponent.class, PositionComponent.class, VelocityComponent.class).get());
         enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class, PositionComponent.class).get());
         towers = engine.getEntitiesFor(Family.all(TowerComponent.class).get());
+        drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
 
     @Override
@@ -57,6 +58,22 @@ public class BulletSystem extends EntitySystem {
                     }
                 }
             }
+            for (Entity drone : drones){
+                ParentTowerComponent parent = drone.getComponent(ParentTowerComponent.class);
+                TowerComponent towerComp = parent.parentTower.getComponent(TowerComponent.class);
+                TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+                for (Entity enemy : enemies) {
+                    EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+                    boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
+                    if (checkCollision(bullet, enemy)){
+                        if (isFlying && !stats.canShootAir) {
+                            continue; // Skip if tower can't shoot air units
+                        }
+                        handleBulletCollision(bullet, enemy);
+                        break;
+                    }
+                }
+            }
 
             // Remove bullet if out of range
             if (isOutOfRange(bulletPos.position, bulletComp)) {
@@ -69,11 +86,19 @@ public class BulletSystem extends EntitySystem {
         BulletComponent bulletComponent = bullet.getComponent(BulletComponent.class);
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
-         
+
         Entity tower = bulletComponent.towerEntity;
         if (tower == null) return; // Fallback
 
+        boolean isDrone = tower.getComponent(DroneComponent.class) != null;
+
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+
+        if(isDrone){
+            ParentTowerComponent parent = tower.getComponent(ParentTowerComponent.class);
+            towerComp = parent.parentTower.getComponent(TowerComponent.class);
+        }
+
         if (towerComp == null) return;
 
         TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
@@ -107,12 +132,13 @@ public class BulletSystem extends EntitySystem {
                         applySlowness(target, stats.slowMult, stats.duration);
                     }
                     break;
+                default:
+                    enemyHp.takeDamage(bulletComponent.damage);
+                    break;
             }
             if(enemyHp.isDead){
                 getEngine().removeEntity(target);
-                System.out.println("enemy killed by "+ bulletComponent.towerEntity.getComponent(TowerComponent.class).type);
             }
-
             bulletComponent.health--;
             if(bulletComponent.health<=0){
                 getEngine().removeEntity(bullet); // Destroy bullet on hit
@@ -200,8 +226,8 @@ public class BulletSystem extends EntitySystem {
             VelocityComponent enemyVel = enemy.getComponent(VelocityComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
             EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
-            
-            
+
+
             Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
             boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
 

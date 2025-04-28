@@ -1,4 +1,4 @@
-package game.TD.components;
+/*package game.TD.components;
 
 import com.badlogic.ashley.core.Component;
 
@@ -9,12 +9,12 @@ public class TimerComponent implements Component {
 
     public TimerComponent(float duration) {
         this.duration = duration;
-        this.remainingTime = duration;
+        this.remainingTime = duration-0.5f;
         this.isActive = true;
     }
 
     public void reset() {
-        this.remainingTime = duration;
+        this.remainingTime = duration-0.5f;
         this.isActive = true;
     }
 
@@ -25,4 +25,4 @@ public class TimerComponent implements Component {
     public void start() {
         this.isActive = true;
     }
-}
+}*/

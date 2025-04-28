@@ -2,6 +2,7 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 public class ShootingSystem extends EntitySystem {
     private static final float BULLET_SPEED = 1000f;
-    private ImmutableArray<Entity> towers;
+    private ImmutableArray<Entity> towers,drones;
     private final TowerTrackingSystem towerTrackingSystem;
     private final Set<Entity> ricochetKilled = new HashSet<>(); // put this in your system class
 
@@ -36,7 +37,7 @@ public class ShootingSystem extends EntitySystem {
 
     private void updateEntities(Engine engine) {
         towers = engine.getEntitiesFor(Family.all(TowerComponent.class, PositionComponent.class, SpriteComponent.class, DirectionComponent.class).get());
-
+        drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
 
     @Override
@@ -51,8 +52,14 @@ public class ShootingSystem extends EntitySystem {
         if (enemies.size() == 0) return;
 
         for (Entity tower : towers) {
+            if(tower.getComponent(TowerComponent.class).type == TowerType.DEPLOYER) continue;
             processTower(tower, deltaTime, enemies);
         }
+        for (Entity drone : drones){
+            processDrones(drone, deltaTime,enemies);
+        }
+
+
     }
 
     private void processTower(Entity tower, float deltaTime, ImmutableArray<Entity> enemies) {
@@ -87,9 +94,35 @@ public class ShootingSystem extends EntitySystem {
                 break;
             default:
                 rotateTowerToEnemy(tower, targetEnemy);
-                fireAtEnemy(tower, targetEnemy, towerComp);
+                fireAtEnemy(tower, targetEnemy, towerComp,null);
         }
     }
+
+    private void processDrones(Entity drone, float deltaTime, ImmutableArray<Entity> enemies) {
+        PositionComponent towerPos = drone.getComponent(PositionComponent.class);
+        ParentTowerComponent parent = drone.getComponent(ParentTowerComponent.class);
+        DroneComponent droneComp = drone.getComponent(DroneComponent.class);
+        TowerComponent towerComp = parent.parentTower.getComponent(TowerComponent.class);
+
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+
+        if (towerPos == null || towerComp == null) return;
+
+        droneComp.updateFireTimer(deltaTime);
+
+        if (!droneComp.canFire(stats.fireRate)) return;
+
+        // Ensure tower has an up-to-date target
+        towerTrackingSystem.updateTowerTarget(drone, enemies);
+
+        Entity targetEnemy = towerComp.getTargetEnemy();
+
+        if (targetEnemy == null) return;
+            rotateTowerToEnemy(drone, targetEnemy);
+            fireAtEnemy(drone, targetEnemy, towerComp,droneComp);
+    }
+
+
 
     private void rotateTowerToEnemy(Entity tower, Entity targetEnemy) {
 
@@ -116,7 +149,7 @@ public class ShootingSystem extends EntitySystem {
     }
 
 
-    private void fireAtEnemy(Entity tower, Entity targetEnemy, TowerComponent towerComp) {
+    private void fireAtEnemy(Entity tower, Entity targetEnemy, TowerComponent towerComp, DroneComponent droneComp) {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         SpriteComponent TspriteComp = tower.getComponent(SpriteComponent.class);
         SpriteComponent EspriteComp = targetEnemy.getComponent(SpriteComponent.class);
@@ -168,8 +201,11 @@ public class ShootingSystem extends EntitySystem {
             getEngine().addEntity(bullet);
             bullet.getComponent(BulletComponent.class).towerEntity = tower;
 
-            System.out.println("bulletcreated by:"+ bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type);
+           // System.out.println("bulletcreated by:"+ bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type);
 
+        }
+        if (droneComp != null){
+            droneComp.resetFireTimer();
         }
 
         towerComp.resetFireTimer();
@@ -230,7 +266,7 @@ public class ShootingSystem extends EntitySystem {
             if (alongBeam < 0) continue;
 
             float perpendicularDistance = currentEnemyCenter.dst(closestPoint);
-            
+
             boolean isFlying = eComp.type.tags.contains(EnemyTag.FLYING);
             boolean isArmored = eComp.type.tags.contains(EnemyTag.ARMORED);
 

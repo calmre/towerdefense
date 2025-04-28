@@ -13,8 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import game.TD.components.TowerComponent;
-import game.TD.components.PlayerComponent;
+import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -157,7 +156,7 @@ public class UIManager {
         Table boxContainer = new Table();
         boxContainer.left().top();
 
-        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow","Deployer"};
+        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow","Deployer","Buff"};
         for (String towerTypeString : towerTypes) {
             TextButton towerBox = new TextButton(towerTypeString, defaultStyle);
             towerBox.getLabel().setFontScale(1f);
@@ -259,8 +258,26 @@ public class UIManager {
 
         TowerStats newStats = TowerUpgradeTable.getStats(towerComp.type, nextLevel);
         if (newStats == null) return;
-
         towerComp.level = nextLevel;
+
+        if(towerComp.type == TowerType.DEPLOYER){
+            updateDroneRanges(tower);
+        }
+
+    }
+
+    public void updateDroneRanges(Entity tower) {
+        DroneMakerComponent dmc = tower.getComponent(DroneMakerComponent.class);
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
+        for (Entity drone : dmc.activeDrones) {
+            if (drone != null) {
+                ShapeComponent shape = drone.getComponent(ShapeComponent.class);
+                if (shape != null) {
+                    shape.radius = (float)(stats.range * 0.8);
+                }
+            }
+        }
     }
 
     private TargetingMode getNextTargetingStrategy(TargetingMode current) {

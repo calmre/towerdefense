@@ -6,7 +6,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -21,7 +20,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,circles,highlights,drones;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,shapes,highlights,drones;
     private TowerPreviewHandler towerPreviewHandler;
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
@@ -43,7 +42,7 @@ public class RenderSystem extends EntitySystem {
         explosions = engine.getEntitiesFor(Family.all(ExplosionEffectComponent.class).get());
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
-        circles = engine.getEntitiesFor(Family.all(CircleComponent.class).get());
+        shapes = engine.getEntitiesFor(Family.all(ShapeComponent.class).get());
         highlights = engine.getEntitiesFor(Family.all(HighlightComponent.class).get());
         drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
@@ -83,6 +82,7 @@ public class RenderSystem extends EntitySystem {
 
         // Now, handle rendering additional effects like zoomed rectangle, tower range, etc.
         batch.begin();
+        renderCandidates();
         renderZoomedRectangle();
         renderTowerRange();
         renderHitbox();
@@ -181,8 +181,8 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0, 0, 1, 0.1f);
 
-        for (Entity circle : circles) {
-            CircleComponent cir = circle.getComponent(CircleComponent.class);
+        for (Entity circle : shapes) {
+            ShapeComponent cir = circle.getComponent(ShapeComponent.class);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
             shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
         }
@@ -280,9 +280,20 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
 
     }
+        private void renderCandidates() {
+            shapeRenderer.setProjectionMatrix(camera.combined);
+
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(Color.RED);
+            for (Entity candidate : shapes) {
+                ShapeComponent pos = candidate.getComponent(ShapeComponent.class);
+                shapeRenderer.rect(pos.center.x, pos.center.y,2,2);
+            }
+            shapeRenderer.end();
+        }
 
 
-    private void renderBulletHitbox() {
+        private void renderBulletHitbox() {
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);

@@ -8,6 +8,9 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 import game.TD.targeting.TargetingMode;
+import game.TD.utils.SpatialGrid;
+
+import static game.TD.systems.DronePlacementSystem.DRONE_SPACING;
 
 public class TowerFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/towers.atlas"));
@@ -46,13 +49,13 @@ public class TowerFactory {
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
 
         if(towerComp.type == TowerType.DEPLOYER){
-            tower.add(new DroneMakerComponent(5f,stats.maxDrones));
+            DroneMakerComponent dmc = new DroneMakerComponent(stats.maxDrones);
+            dmc.droneGrid = new SpatialGrid(DRONE_SPACING * 1.5f);
+            tower.add(dmc);
             DronePlacementComponent dpc = new DronePlacementComponent(stats.range); // example range
             dpc.requestPlacement = true;
             tower.add(dpc);
-
         }
-
         return tower;
     }
 }

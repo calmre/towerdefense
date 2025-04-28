@@ -2,8 +2,6 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
-import com.badlogic.ashley.core.Family;
-import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -15,7 +13,6 @@ import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
-import game.TD.systems.RenderSystem;
 
 public class TowerPreviewHandler {
 
@@ -41,7 +38,7 @@ public class TowerPreviewHandler {
     public void init(Engine engine) {
         this.engine = engine;
         circleEntity = new Entity();
-        circleEntity.add(new CircleComponent(position.cpy(), radius));
+        circleEntity.add(new ShapeComponent(position.cpy(), radius));
         engine.addEntity(circleEntity);
     }
 
@@ -81,7 +78,7 @@ public class TowerPreviewHandler {
 
         if (circleEntity != null) {
 
-            CircleComponent circle = circleEntity.getComponent(CircleComponent.class);
+            ShapeComponent circle = circleEntity.getComponent(ShapeComponent.class);
             if (circle != null) {
                 circle.center.set(position);
                 circle.radius = radius;

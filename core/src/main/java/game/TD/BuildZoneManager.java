@@ -111,6 +111,9 @@ public class BuildZoneManager {
     public Array<Shape2D> getNonBuildZones(){
         return nonBuildZones;
     }
+    public Array<Shape2D> getBuildZones(){
+        return buildZones;
+    }
 }
 
 
