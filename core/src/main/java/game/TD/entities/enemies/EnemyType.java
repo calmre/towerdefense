@@ -4,7 +4,7 @@ import java.util.EnumSet;
 
 public enum EnemyType {
     BASIC("worm", 1, 200),
-    GRUNT("crab", 5, 150,EnumSet.of(EnemyTag.ARMORED)),
+    GRUNT("crab", 2, 150,EnumSet.of(EnemyTag.ARMORED)),
     FAST("beetle", 1, 500),
     AIR("locust",1,250,EnumSet.of(EnemyTag.FLYING));
 

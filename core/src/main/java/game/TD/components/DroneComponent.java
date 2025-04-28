@@ -14,11 +14,11 @@ public class DroneComponent implements Component {
     public Entity targetEnemy;
     public TargetingMode targetingMode;
 
-    public DroneComponent (TowerComponent tc, TowerStats stats){
+    public DroneComponent (TowerComponent tc){
         this.level = tc.level;
         this.fireTimer = 0f;
         this.targetEnemy = null;
-        this.targetingMode = TargetingMode.FIRST;
+        this.targetingMode = tc.targetingMode;
     }
 
 }

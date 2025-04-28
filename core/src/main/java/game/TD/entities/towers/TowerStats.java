@@ -83,14 +83,13 @@ public class TowerStats {
     }
 
     //FOR BASIC DEPLOYER
-    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount,int maxDrones, float timeInterval) {
+    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount,int maxDrones) {
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
         this.maxDrones = maxDrones;
-        this.timeInterval = timeInterval;
     }
 
 

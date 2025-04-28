@@ -6,12 +6,15 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.systems.DronePlacementSystem;
 
 public class DroneFactory {
     private Engine engine;
+    private DronePlacementSystem placementSystem;
 
-    public DroneFactory(Engine engine) {
+    public DroneFactory(Engine engine,DronePlacementSystem placementSystem) {
         this.engine = engine;
+        this.placementSystem = placementSystem;
     }
         public Entity createDrone(Entity towerEntity, float x, float y) {
             Entity drone = new Entity();
@@ -24,13 +27,15 @@ public class DroneFactory {
             SpriteComponent spriteComp = new SpriteComponent(droneSprite);
             drone.add(spriteComp);
             drone.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
+
             float centerX = x-droneSprite.getHeight()/2f;
             float centerY = y- droneSprite.getWidth()/2f;
-            drone.add(new PositionComponent(centerX, centerY,spriteComp));
-            drone.add(new DroneComponent(tc,stats)); // Just marks it as a drone
-            drone.add(new TimerComponent(stats.timeInterval)); // 30s lifespan
+            PositionComponent pc = new PositionComponent(centerX,centerY,spriteComp);
+            drone.add(pc);
+            drone.add(new DroneComponent(tc)); // Just marks it as a drone
             drone.add(new StationaryComponent()); // No movement
             drone.add(new ParentTowerComponent(towerEntity)); // 👈 Link to spawner
+            placementSystem.addDronePosition(pc.position,towerEntity);
 
             return drone;
         }

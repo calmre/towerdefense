@@ -33,10 +33,9 @@ import game.TD.waves.WaveManager;
 import java.util.List;
 
 public class Main extends ApplicationAdapter{
-    public static final int WORLD_WIDTH = 2560;
-    public static final int WORLD_HEIGHT = 1408;
-    private static final float centerX = WORLD_WIDTH / 2f;
-    private static final float centerY = WORLD_HEIGHT / 2f;
+    public static final int WORLD_WIDTH = 2048;
+    public static final int WORLD_HEIGHT = 1152;
+
 
     private SpriteBatch batch;
     private OrthographicCamera camera;
@@ -84,17 +83,20 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
 
-            engine.addSystem(new TimerSystem());
 
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
         engine.addEntity(player);
 
+        //Entity tower = TowerFactory.createTower(TowerType.DEPLOYER,1,TargetingMode.FIRST,0,0);
+        //engine.addEntity(tower);
+
+
         BuildZoneManager zoneManager = new BuildZoneManager(map,engine);
         DronePlacementSystem dps = new DronePlacementSystem(zoneManager);
         engine.addSystem(dps);
-        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine),dps));
+        engine.addSystem(new DroneMakerSystem(new DroneFactory(engine,dps),dps));
 
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
