@@ -53,7 +53,9 @@ public class ShootingSystem extends EntitySystem {
 
         for (Entity tower : towers) {
             if(tower.getComponent(TowerComponent.class).type == TowerType.DEPLOYER) continue;
+            if(tower.getComponent(TowerComponent.class).type == TowerType.BUFF) continue;
             processTower(tower, deltaTime, enemies);
+
         }
         for (Entity drone : drones){
             processDrones(drone, deltaTime,enemies);

@@ -82,6 +82,7 @@ public class Main extends ApplicationAdapter{
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
         engine.addSystem(new ShootingSystem(towerTrackingSystem));
+        engine.addSystem(new BuffSystem());
 
 
 

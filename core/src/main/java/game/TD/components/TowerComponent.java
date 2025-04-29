@@ -2,8 +2,13 @@ package game.TD.components;
 
 import com.badlogic.ashley.core.Component;
 import com.badlogic.ashley.core.Entity;
+import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
+import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.targeting.TargetingMode;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class TowerComponent implements Component {
     public TowerType type;
@@ -13,8 +18,10 @@ public class TowerComponent implements Component {
     public float fireTimer;
     public Entity targetEnemy;
     public Entity previousHighlight;
-
-
+    public TowerStats stats;
+    public Set<Entity> buffSources = new HashSet<>();
+    public boolean isBuffed = false;
+    public TowerStats originalStats = null;
 
     public TowerComponent(TowerType type,int level,TargetingMode targetingMode) {
         this.type = type;
@@ -22,6 +29,8 @@ public class TowerComponent implements Component {
         this.level = level;
         this.fireTimer = 0f;
         this.targetEnemy = null;
+        this.stats = TowerUpgradeTable.getStats(type,level);
+
     }
 
 

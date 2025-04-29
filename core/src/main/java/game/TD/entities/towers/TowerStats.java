@@ -1,21 +1,20 @@
 package game.TD.entities.towers;
 
 public class TowerStats {
-    public float range;
-    public float fireRate;
-    public int damage;
-    public int bulletHp;
+    public float range,rangeUp;
+    public float fireRate,frMult;
+    public int damage,dmgUp;
+    public int bulletHp,penUp;
     public int bulletCount;
     public int bombDamage;
     public float bombRadius;
     public int ricochet;
-    public boolean canShootAir;
+    public boolean canShootAir,canShootTank;
 
     public float spreadRadius;
     public float slowMult;
     public int poisonDmg;
     public float duration;
-
     public int maxDrones;
     public float timeInterval;
 
@@ -27,6 +26,7 @@ public class TowerStats {
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
         this.canShootAir = canShootAir;
+        this.canShootTank = false;
     }
     //STATS FOR BOMBER
     public TowerStats(float range, float fireRate, int bombDamage, float bombRadius,int bulletHp, int bulletCount){
@@ -37,7 +37,7 @@ public class TowerStats {
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
         this.canShootAir = false;
-
+        this.canShootTank = true;
     }
 
     //STATS FOR THUMPER
@@ -46,7 +46,7 @@ public class TowerStats {
         this.bombDamage = bombDamage;
         this.range = range;
         this.canShootAir = false;
-
+        this.canShootTank = false;
     }
 
     //STATS FOR SNIPER
@@ -56,7 +56,7 @@ public class TowerStats {
         this.damage = damage;
         this.ricochet = ricochet;
         this.canShootAir = true;
-
+        this.canShootTank = true;
     }
 
     //STATS FOR LASER
@@ -65,6 +65,7 @@ public class TowerStats {
         this.fireRate = fireRate;
         this.damage = damage;
         this.canShootAir = false;
+        this.canShootTank = false;
 
     }
 
@@ -90,17 +91,31 @@ public class TowerStats {
         this.bulletHp = bulletHp;
         this.bulletCount = bulletCount;
         this.maxDrones = maxDrones;
+        this.canShootTank = false;
+        this.canShootAir = false;
     }
 
     //FOR BUFF
-    public TowerStats(float rangeUp, float dmgUp, int penUp, boolean canShootAir, int canShootTank) {
+    public TowerStats(float range,float rangeUp, int dmgUp, float frMult, boolean canShootAir, boolean canShootTank) {
         this.range = range;
-        this.fireRate = fireRate;
-        this.damage = damage;
-        this.bulletHp = bulletHp;
-        this.bulletCount = bulletCount;
-        this.maxDrones = maxDrones;
+        this.rangeUp = rangeUp;
+        this.dmgUp = dmgUp;
+        this.frMult = frMult;
+        this.canShootAir = canShootAir;
+        this.canShootTank = canShootTank;
     }
+    //FOR COPY
+    public TowerStats copy() {
+        return new TowerStats(
+            this.range,
+            this.rangeUp,
+            this.dmgUp,
+            this.frMult,
+            this.canShootAir,
+            this.canShootTank
+        );
+    }
+
 
 
 
