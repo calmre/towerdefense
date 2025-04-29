@@ -23,20 +23,20 @@ public class TowerUpgradeTable {
         bomberLevels.put(4, new TowerStats(300, 1f, 4, 125f,1,3));
 
         upgradeStats.put(TowerType.BOMBER, bomberLevels);
-        
+
         Map<Integer, TowerStats> thumperLevels = new HashMap<>();
         thumperLevels.put(1, new TowerStats(1.5f, 1, 150f));
-        thumperLevels.put(1, new TowerStats(1.10f, 2, 155f));
-        thumperLevels.put(1, new TowerStats(1, 3, 160f));
-        thumperLevels.put(1, new TowerStats(0.75f, 4, 165f));
+        thumperLevels.put(2, new TowerStats(1.10f, 2, 155f));
+        thumperLevels.put(3, new TowerStats(1, 3, 160f));
+        thumperLevels.put(4, new TowerStats(0.75f, 4, 165f));
 
         upgradeStats.put(TowerType.AOE, thumperLevels);
 
         Map<Integer, TowerStats> sniperLevels = new HashMap<>();
         sniperLevels.put(1, new TowerStats(2000, 2f, 2,0));
         sniperLevels.put(2, new TowerStats(2000, 1.75f, 4, 2));
-        sniperLevels.put(2, new TowerStats(2000, 1.5f, 5, 4));
-        sniperLevels.put(2, new TowerStats(2000, 1.3f, 6, 6));
+        sniperLevels.put(3, new TowerStats(2000, 1.5f, 5, 4));
+        sniperLevels.put(4, new TowerStats(2000, 1.3f, 6, 6));
 
         upgradeStats.put(TowerType.SNIPER, sniperLevels);
 
@@ -49,17 +49,17 @@ public class TowerUpgradeTable {
         upgradeStats.put(TowerType.LASER, laserLevels);
 
         Map<Integer, TowerStats> slowLevels = new HashMap<>();
-        slowLevels.put(1, new TowerStats(275, 2.0f, 1,1,0,0.6f,0,2));
-        slowLevels.put(2, new TowerStats(300, 1.5f, 1,2,20f,0.5f,1,3));
-        slowLevels.put(3, new TowerStats(350, 1.0f, 1,3,50f,0.4f,2,5));
-        slowLevels.put(3, new TowerStats(400, 0.7f, 1,4,70f,0.3f,3,6));
+        slowLevels.put(1, new TowerStats(275, 2.0f, 1,1,20f,0.6f,0,1,2));
+        slowLevels.put(2, new TowerStats(300, 1.5f, 1,2,20f,0.5f,1,0.75f,3));
+        slowLevels.put(3, new TowerStats(350, 1.0f, 1,3,50f,0.4f,2,0.6f,5));
+        slowLevels.put(4, new TowerStats(400, 0.7f, 1,4,70f,0.3f,3,0.5f,6));
         upgradeStats.put(TowerType.SLOW, slowLevels);
 
         Map<Integer, TowerStats> deployerLevels = new HashMap<>();
         deployerLevels.put(1, new TowerStats(150,1.5f,1,1,1,2));
         deployerLevels.put(2, new TowerStats(200,1.25f,2,2,2,3));
-        deployerLevels.put(2, new TowerStats(200,1.12f,2,3,2,5));
-        deployerLevels.put(2, new TowerStats(200,1,3,5,3,6));
+        deployerLevels.put(3, new TowerStats(200,1.12f,2,3,2,5));
+        deployerLevels.put(4, new TowerStats(200,1,3,5,3,6));
 
 
         upgradeStats.put(TowerType.DEPLOYER, deployerLevels);
@@ -68,7 +68,7 @@ public class TowerUpgradeTable {
         buffLevels.put(1, new TowerStats(150,0.1f,1,0.1f,false,false));
         buffLevels.put(2, new TowerStats(175,0.15f,2,0.15f,false,true));
         buffLevels.put(3, new TowerStats(175,0.2f,2,0.2f,true,true));
-        buffLevels.put(3, new TowerStats(190,0.25f,4,0.25f,true,true));
+        buffLevels.put(4, new TowerStats(190,0.25f,4,0.25f,true,true));
         upgradeStats.put(TowerType.BUFF, buffLevels);
 
 

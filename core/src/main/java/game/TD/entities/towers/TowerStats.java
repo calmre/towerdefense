@@ -7,7 +7,7 @@ public class TowerStats {
     public int bulletHp,penUp;
     public int bulletCount;
     public int bombDamage;
-    public float bombRadius;
+    public float bombRadius,interval;
     public int ricochet;
     public boolean canShootAir,canShootTank;
 
@@ -70,7 +70,7 @@ public class TowerStats {
     }
 
     //STATS FOR SLOW
-    public TowerStats(float range, float fireRate, int bulletHp,int bulletCount,float spreadRadius, float slowMult, int poisonDmg, float duration) {
+    public TowerStats(float range, float fireRate, int bulletHp,int bulletCount,float spreadRadius, float slowMult, int poisonDmg,float interval, float duration) {
         this.range = range;
         this.fireRate = fireRate;
         this.bulletHp = bulletHp;
@@ -78,6 +78,7 @@ public class TowerStats {
         this.spreadRadius = spreadRadius;
         this.slowMult = slowMult;
         this.poisonDmg = poisonDmg;
+        this.interval = interval;
         this.duration = duration;
         this.canShootAir = false;
 
@@ -104,24 +105,38 @@ public class TowerStats {
         this.canShootAir = canShootAir;
         this.canShootTank = canShootTank;
     }
-    //FOR COPY
+
+    public TowerStats(TowerStats other) {
+        // Copy all fields from 'other' to 'this'
+        this.range = other.range;
+        this.rangeUp = other.rangeUp;
+        this.fireRate = other.fireRate;
+        this.frMult = other.frMult;
+        this.damage = other.damage;
+        this.dmgUp = other.dmgUp;
+        this.bulletHp = other.bulletHp;
+        this.penUp = other.penUp;
+        this.bulletCount = other.bulletCount;
+        this.bombDamage = other.bombDamage;
+        this.bombRadius = other.bombRadius;
+        this.ricochet = other.ricochet;
+        this.canShootAir = other.canShootAir;
+        this.canShootTank = other.canShootTank;
+        this.spreadRadius = other.spreadRadius;
+        this.slowMult = other.slowMult;
+        this.poisonDmg = other.poisonDmg;
+        this.duration = other.duration;
+        this.maxDrones = other.maxDrones;
+        this.timeInterval = other.timeInterval;
+    }
+
     public TowerStats copy() {
-        return new TowerStats(
-            this.range,
-            this.rangeUp,
-            this.dmgUp,
-            this.frMult,
-            this.canShootAir,
-            this.canShootTank
-        );
+        return new TowerStats(this); // Uses the copy constructor
     }
 
 
 
-
-
-
-        // Optionally, you can add getters if you prefer encapsulation:
+    // Optionally, you can add getters if you prefer encapsulation:
     public float getRange() {
         return range;
     }

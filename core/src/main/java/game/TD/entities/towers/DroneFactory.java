@@ -23,7 +23,7 @@ public class DroneFactory {
             droneSprite.setOriginCenter();
             droneSprite.setSize(128,128);
             TowerComponent tc = towerEntity.getComponent(TowerComponent.class);
-            TowerStats stats = TowerUpgradeTable.getStats(tc.type,tc.level);
+            TowerStats stats = tc.stats;
             SpriteComponent spriteComp = new SpriteComponent(droneSprite);
             drone.add(spriteComp);
             drone.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
@@ -31,7 +31,10 @@ public class DroneFactory {
             float centerY = y- droneSprite.getWidth()/2f;
             PositionComponent pc = new PositionComponent(centerX,centerY,spriteComp);
             drone.add(pc);
-            drone.add(new DroneComponent()); // Just marks it as a drone
+            DroneComponent dc = new DroneComponent();
+            dc.fireTimer = stats.fireRate;
+            drone.add(dc); // Just marks it as a drone
+
             //drone.add(new StationaryComponent()); // No movement
             drone.add(new ParentTowerComponent(towerEntity)); // 👈 Link to spawner
             drone.add(new ShapeComponent(pc.center,stats.range*0.8f));

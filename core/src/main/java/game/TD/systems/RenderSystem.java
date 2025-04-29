@@ -214,8 +214,6 @@ public class RenderSystem extends EntitySystem {
 
 
 
-
-
     private void renderTowerRange() {
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -228,7 +226,7 @@ public class RenderSystem extends EntitySystem {
             PositionComponent pos = tower.getComponent(PositionComponent.class);
             TowerComponent towerComponent = tower.getComponent(TowerComponent.class);
             SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
-            TowerStats stats = TowerUpgradeTable.getStats(towerComponent.type, towerComponent.level);
+            TowerStats stats = towerComponent.stats;
             float w = spriteComponent.sprite.getWidth();
             float h = spriteComponent.sprite.getHeight();
             float cx = pos.position.x + w / 2;

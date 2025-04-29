@@ -30,6 +30,7 @@ public class TowerComponent implements Component {
         this.fireTimer = 0f;
         this.targetEnemy = null;
         this.stats = TowerUpgradeTable.getStats(type,level);
+        this.originalStats = stats;
 
     }
 

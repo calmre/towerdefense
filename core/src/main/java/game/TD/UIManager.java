@@ -256,9 +256,8 @@ public class UIManager {
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         int nextLevel = towerComp.level + 1;
 
-        TowerStats newStats = TowerUpgradeTable.getStats(towerComp.type, nextLevel);
-        if (newStats == null) return;
         towerComp.level = nextLevel;
+        towerComp.stats = TowerUpgradeTable.getStats(towerComp.type,nextLevel);
 
         if(towerComp.type == TowerType.DEPLOYER){
             updateDroneRanges(tower);

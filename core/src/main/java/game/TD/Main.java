@@ -4,28 +4,18 @@ import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import game.TD.components.DronePlacementComponent;
 import game.TD.components.PlayerComponent;
 import game.TD.entities.towers.DroneFactory;
-import game.TD.entities.towers.TowerFactory;
-import game.TD.entities.towers.TowerType;
 import game.TD.systems.*;
-import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveData;
 import game.TD.waves.WaveLoader;
 import game.TD.waves.WaveManager;
@@ -75,7 +65,7 @@ public class Main extends ApplicationAdapter{
 
         // Initialize engine & systems
         engine = new Engine();
-        engine.addSystem(new SlownessSystem());
+        engine.addSystem(new SlownessAndPoisonSystem());
         engine.addSystem(new EnemyHitResetSystem());
         engine.addSystem(new WaypointSystem());
         engine.addSystem(new BulletSystem());

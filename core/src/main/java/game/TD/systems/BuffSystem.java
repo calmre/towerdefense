@@ -28,15 +28,18 @@ public class BuffSystem extends EntitySystem {
         // Create separate lists
         Array<Entity> buffTowers = new Array<>();
         Array<Entity> regularTowers = new Array<>();
+        //Gdx.app.log("towerCount", String.valueOf(towers.size()));
 
         // First pass: categorize towers
         for (Entity tower : towers) {
+
             if (tm.get(tower).type == TowerType.BUFF) {
                 buffTowers.add(tower);
             } else {
                 regularTowers.add(tower);
             }
         }
+
 
         if (buffTowers.size == 0) return;
 
@@ -48,6 +51,9 @@ public class BuffSystem extends EntitySystem {
             for (Entity regularTower : regularTowers) {
                 // Process buff application
                 PositionComponent towerPos = pm.get(regularTower);
+
+                revertToOriginalStats(tm.get(regularTower));
+
                 float distance = buffPos.center.dst(towerPos.center);
 
                 if (distance <= buffTc.stats.range + 34f) {
@@ -60,37 +66,10 @@ public class BuffSystem extends EntitySystem {
         }
     }
 
-    private void processBuffTower(Entity buffTower) {
-        PositionComponent buffPos = pm.get(buffTower);
-        TowerComponent buffTc = tm.get(buffTower);
-
-        for (Entity tower : towers) {
-            if (tower == buffTower) continue;
-
-            PositionComponent towerPos = pm.get(tower);
-            TowerComponent towerTc = tm.get(tower);
-
-            float distance = buffPos.center.dst(towerPos.center);
-
-            if (distance <= buffTc.stats.range + 34f) {
-                if (!towerTc.buffSources.contains(buffTower)) {
-                    applyBuffs(buffTower, towerTc);
-                }
-            } else {
-                if (towerTc.buffSources.remove(buffTower)) {
-                    if (towerTc.buffSources.isEmpty()) {
-                        revertToOriginalStats(towerTc);
-                    } else {
-                        recalculateBuffedStats(towerTc);
-                    }
-                }
-            }
-        }
-    }
-
     private void applyBuffs(Entity buffSource, TowerComponent towerComp) {
         if (towerComp.originalStats == null) {
             towerComp.originalStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
+
         }
         towerComp.buffSources.add(buffSource);
         recalculateBuffedStats(towerComp);
@@ -122,15 +101,18 @@ public class BuffSystem extends EntitySystem {
             }
 
             // Apply fire rate buff (multiplicative)
-            currentStats.fireRate *= buffStats.frMult;
+            currentStats.fireRate -= (currentStats.fireRate*buffStats.frMult);
 
             // Apply boolean flags
             currentStats.canShootAir = currentStats.canShootAir || buffStats.canShootAir;
             currentStats.canShootTank = currentStats.canShootTank || buffStats.canShootTank;
+
         }
 
         towerComp.stats = currentStats;
+
         towerComp.isBuffed = true;
+
     }
 }
 

@@ -18,11 +18,7 @@ public class TowerFactory {
     public static Entity createTower(TowerType type, int level, TargetingMode targetingMode, float x, float y) {
         Entity tower = new Entity();
 
-        // Get tower stats from upgrade table
-        TowerStats stats = TowerUpgradeTable.getStats(type, level);
-        if (stats == null) {
-            throw new IllegalArgumentException("No stats defined for " + type + " at level " + level);
-        }
+
         // Get texture region from atlas
         TextureRegion towerRegion = ATLAS.findRegion(type.getTextureName());
         if (towerRegion == null) {
@@ -39,15 +35,17 @@ public class TowerFactory {
         tower.add(spriteComp);
         float halfW = towerSprite.getWidth()/2f;
         float halfH = towerSprite.getHeight()/2f;
-
-        tower.add(new PositionComponent(x-halfW, y-halfH,spriteComp));
+        PositionComponent pc = new PositionComponent(x-halfW, y-halfH,spriteComp);
+        tower.add(pc);
 
         TowerComponent towerComp = new TowerComponent(type, level,targetingMode);
+        TowerStats stats = towerComp.stats;
+
         towerComp.fireTimer = stats.getFireRate();
         tower.add(towerComp);
 
         tower.add(new DirectionComponent(new Vector2(0, 1))); // Default upward
-
+        tower.add(new ShapeComponent(pc.center,stats.range));
         if(towerComp.type == TowerType.DEPLOYER){
             DroneMakerComponent dmc = new DroneMakerComponent(stats.maxDrones);
             dmc.droneGrid = new SpatialGrid(DRONE_SPACING * 1.5f);

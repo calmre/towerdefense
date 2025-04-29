@@ -11,4 +11,8 @@ public class SlownessComponent implements Component {
         this.slowMultiplier = slowMultiplier;
         this.duration = duration;
     }
+
+    public void resetTimer(){
+        this.timer = 0;
+    }
 }

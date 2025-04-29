@@ -57,6 +57,7 @@ public class ShootingSystem extends EntitySystem {
             processTower(tower, deltaTime, enemies);
 
         }
+        if(drones == null) return;
         for (Entity drone : drones){
             processDrones(drone, deltaTime,enemies);
         }
@@ -68,7 +69,7 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
 
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+        TowerStats stats = towerComp.stats;
 
         if (towerPos == null || towerComp == null) return;
 
@@ -76,12 +77,15 @@ public class ShootingSystem extends EntitySystem {
 
         if (!towerComp.canFire(stats.fireRate)) return;
 
+
         // Ensure tower has an up-to-date target
         towerTrackingSystem.updateTowerTarget(tower, enemies);
 
         Entity targetEnemy = towerComp.getTargetEnemy();
 
         if (targetEnemy == null) return;
+        Gdx.app.log("is it", targetEnemy.toString());
+
         switch(towerComp.type) {
             case AOE:
                 thump(tower, stats.range, stats.bombDamage);
@@ -135,6 +139,7 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent enemyPos = targetEnemy.getComponent(PositionComponent.class);
         VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
+
         if (TspriteComp == null || EspriteComp == null || direction == null || towerPos == null || enemyPos == null || enemyVel == null || enemyDir == null) return;
 
         Vector2 predictedPos = predictEnemyPosition(towerPos.center, calculateCenter(enemyPos,EspriteComp), enemyVel, enemyDir);
@@ -224,7 +229,7 @@ public class ShootingSystem extends EntitySystem {
         SpriteComponent enemySprite = targetEnemy.getComponent(SpriteComponent.class);
         VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+        TowerStats stats = towerComp.stats;
 
         if (towerPos == null || towerSprite == null || towerComp == null || towerDir == null ||
             enemyPos == null || enemySprite == null || enemyVel == null || enemyDir == null) return;
@@ -292,7 +297,7 @@ public class ShootingSystem extends EntitySystem {
         if (targetEnemy == null) return;
         HealthComponent enemyHealth = targetEnemy.getComponent(HealthComponent.class);
         if (enemyHealth == null) return;
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+        TowerStats stats = towerComp.stats;
         // Kill the main target
         enemyHealth.takeDamage(stats.damage);
         if (enemyHealth.isDead) {
@@ -305,8 +310,7 @@ public class ShootingSystem extends EntitySystem {
 
     private void performRicochet(Entity fromEnemy, TowerComponent towerComp) {
         ricochetKilled.clear(); // clear previous state
-
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
+        TowerStats stats = towerComp.stats;
         int ricochetLeft = stats.ricochet;
         if (ricochetLeft <= 0) return;
 
@@ -317,8 +321,8 @@ public class ShootingSystem extends EntitySystem {
     private void recursiveRicochet(Entity fromEnemy, TowerComponent towerComp, int ricochetLeft) {
         if (ricochetLeft <= 0) return;
 
-        float ricochetRadius = 50f; // or towerComp.ricochetRadius
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+        float ricochetRadius = 150f; // or towerComp.ricochetRadius
+        TowerStats stats = towerComp.stats;
         PositionComponent fromPos = fromEnemy.getComponent(PositionComponent.class);
         SpriteComponent fromSprite = fromEnemy.getComponent(SpriteComponent.class);
         if (fromPos == null || fromSprite == null) return;

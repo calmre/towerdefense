@@ -27,7 +27,7 @@ public class TowerPreviewHandler {
     private boolean visible = false;
 
     private Engine engine;
-    private Entity circleEntity;
+    public Entity circleEntity;
 
     public TowerPreviewHandler(OrthographicCamera camera, BuildZoneManager buildZoneManager, TextureAtlas atlas) {
         this.camera = camera;
