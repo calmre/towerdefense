@@ -69,8 +69,9 @@ public class BuffSystem extends EntitySystem {
     private void applyBuffs(Entity buffSource, TowerComponent towerComp) {
         if (towerComp.originalStats == null) {
             towerComp.originalStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
-
         }
+
+
         towerComp.buffSources.add(buffSource);
         recalculateBuffedStats(towerComp);
     }
@@ -87,42 +88,52 @@ public class BuffSystem extends EntitySystem {
     private void recalculateBuffedStats(TowerComponent towerComp) {
         // Start with original stats (unchanged)
         TowerStats currentStats = towerComp.originalStats.copy();
+        float totalRangeMultiplier = 1f;
+        int totalDamageBonus = 0;
+        float totalFireRateMultiplier = 1f;
+
+
+        if(currentStats.interval == 0){
+            currentStats.interval = TowerUpgradeTable.getStats(towerComp.type,towerComp.level).interval;
+        }
 
         for (Entity buffSource : towerComp.buffSources) {
             TowerStats buffStats = tm.get(buffSource).stats;
 
-            // Apply range buff (if rangeUp is given)
+            // Accumulate range multipliers
             if (buffStats.rangeUp != 0) {
-                currentStats.range += currentStats.range * buffStats.rangeUp;
+                totalRangeMultiplier += buffStats.rangeUp;
             }
 
-            // Apply damage buff (if dmgUp is given)
+            // Accumulate damage bonuses
             if (buffStats.dmgUp != 0) {
-                if (towerComp.type == TowerType.BOMBER || towerComp.type == TowerType.AOE) {
-                    currentStats.bombDamage += buffStats.dmgUp;
-                } else if (towerComp.type != TowerType.SLOW) {
-                    currentStats.damage += buffStats.dmgUp;
-                }
+                totalDamageBonus += buffStats.dmgUp;
             }
 
-            // Apply fire rate buff (if frMult is given)
+            // Accumulate fire rate multipliers
             if (buffStats.frMult != 0) {
-                currentStats.fireRate -= currentStats.fireRate * buffStats.frMult;
+                totalFireRateMultiplier *= (1 - buffStats.frMult);
+            }
+            totalRangeMultiplier = Math.min(totalRangeMultiplier, 2.0f);
+
+
+            // Boolean flags
+            currentStats.range = towerComp.originalStats.range * totalRangeMultiplier;
+
+            if (towerComp.type == TowerType.BOMBER || towerComp.type == TowerType.AOE) {
+                currentStats.bombDamage = towerComp.originalStats.bombDamage + totalDamageBonus;
+            } else if (towerComp.type != TowerType.SLOW) {
+                currentStats.damage = towerComp.originalStats.damage + totalDamageBonus;
             }
 
-            // Apply boolean flags (only enable, never disable)
-            currentStats.canShootAir = currentStats.canShootAir || buffStats.canShootAir;
-            currentStats.canShootTank = currentStats.canShootTank || buffStats.canShootTank;
+            currentStats.fireRate = towerComp.originalStats.fireRate * totalFireRateMultiplier;
+
+            // Ensure minimum values
+            currentStats.fireRate = Math.max(0.1f, currentStats.fireRate); // Don't let fire rate go to zero
+
+            towerComp.stats = currentStats;
+            towerComp.isBuffed = true;
         }
-
-        // Preserve non-buff fields (e.g., timeInterval, poisonDmg, etc.)
-        currentStats.interval = towerComp.originalStats.interval;
-        currentStats.poisonDmg = towerComp.originalStats.poisonDmg;
-        currentStats.slowMult = towerComp.originalStats.slowMult;
-        // ... (any other fields that shouldn't be modified by buffs)
-
-        towerComp.stats = currentStats;
-        towerComp.isBuffed = true;
-    }
+        }
 }
 

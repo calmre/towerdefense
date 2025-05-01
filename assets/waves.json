@@ -4,10 +4,10 @@
     "enemies": [
       { "type": "BASIC", "count": 100, "spawnInterval": 0.1,"path": "path" },
       { "type": "GRUNT", "count": 50, "spawnInterval": 0.1,"path": "path" },
-      { "type": "BASIC", "count": 50, "spawnInterval": 0.1,"path": "path" },
+      { "type": "AIR", "count": 50, "spawnInterval": 0.1,"path": "path" },
       { "type": "FAST", "count": 50, "spawnInterval": 0.1,"path": "path" }
     ],
-    "betweenTypes": 1
+    "betweenTypes": 0.1
   },
   {
     "waveNumber": 2,

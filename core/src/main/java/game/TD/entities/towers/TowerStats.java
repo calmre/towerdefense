@@ -129,24 +129,31 @@ public class TowerStats {
         this.canShootTank = canShootTank;
     }
 
+    public TowerStats(TowerStats other) {
+        // Copy all fields from 'other' to 'this'
+        this.range = other.range;
+        this.rangeUp = other.rangeUp;
+        this.fireRate = other.fireRate;
+        this.frMult = other.frMult;
+        this.damage = other.damage;
+        this.dmgUp = other.dmgUp;
+        this.bulletHp = other.bulletHp;
+        this.penUp = other.penUp;
+        this.bulletCount = other.bulletCount;
+        this.bombDamage = other.bombDamage;
+        this.bombRadius = other.bombRadius;
+        this.ricochet = other.ricochet;
+        this.canShootAir = other.canShootAir;
+        this.canShootTank = other.canShootTank;
+        this.spreadRadius = other.spreadRadius;
+        this.slowMult = other.slowMult;
+        this.poisonDmg = other.poisonDmg;
+        this.duration = other.duration;
+        this.maxDrones = other.maxDrones;
+    }
+
     public TowerStats copy() {
-        TowerStats copy = new TowerStats();
-
-        // Copy BUFF-RELEVANT fields (those that can be modified by buffs)
-        copy.range = this.range;
-        copy.rangeUp = this.rangeUp;
-        copy.fireRate = this.fireRate;
-        copy.frMult = this.frMult;
-        copy.damage = this.damage;
-        copy.dmgUp = this.dmgUp;
-        copy.bombDamage = this.bombDamage;
-        copy.canShootAir = this.canShootAir;
-        copy.canShootTank = this.canShootTank;
-
-        // DO NOT COPY non-buff fields (they should stay as-is)
-        // (e.g., copy.bulletHp = this.bulletHp; // ❌ Don't copy if not buffable)
-
-        return copy;
+        return new TowerStats(this); // Uses the copy constructor
     }
 
 

@@ -239,7 +239,7 @@ public class ShootingSystem extends EntitySystem {
         Vector2 enemyCenter = calculateCenter(enemyPos, enemySprite);
 
         Vector2 bulletDir = new Vector2(enemyCenter).sub(towerCenter).nor();
-        float laserRange  = stats.range *2f;
+        float laserRange  = stats.range *1.15f;
 
         Entity laser = new Entity();
         laser.add(new LaserEffectComponent(towerCenter, bulletDir, laserRange, 1));
@@ -279,11 +279,7 @@ public class ShootingSystem extends EntitySystem {
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
                 int damage = stats.damage;
-                if(isFlying || isArmored){
-                    damage = 0;
-                }else{
-                    damage = stats.damage;
-                }
+                if(isFlying && !stats.canShootAir || isArmored && !stats.canShootTank) continue;
                 eHealth.takeDamage(damage);
                 if (eHealth.isDead) getEngine().removeEntity(enemy);
             }
