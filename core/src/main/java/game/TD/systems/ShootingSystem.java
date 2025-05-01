@@ -181,7 +181,7 @@ public class ShootingSystem extends EntitySystem {
         Vector2 bulletDir = new Vector2(predictedPos).sub(towerPos.center).nor();
 
 
-        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
+        TowerStats stats = towerComp.stats;
         int bulletCount = stats.bulletCount;
 
         float spread = 10f; // degrees
@@ -201,7 +201,7 @@ public class ShootingSystem extends EntitySystem {
             Entity bullet = BulletFactory.createBullets(
                 spawnPos.x, spawnPos.y,
                 BULLET_SPEED, spreadDir,
-                towerComp.type, towerComp.level,
+                stats,
                 shotID
             );
 

@@ -16,7 +16,30 @@ public class TowerStats {
     public int poisonDmg;
     public float duration;
     public int maxDrones;
-    public float timeInterval;
+
+    public TowerStats() {
+        this.range = 0f;
+        this.rangeUp = 0f;
+        this.fireRate = 1f;  // Default fire rate (1 shot per second)
+        this.frMult = 0f;
+        this.damage = 1;     // Minimum damage
+        this.dmgUp = 0;
+        this.bulletHp = 1;   // Minimum bullet HP
+        this.penUp = 0;
+        this.bulletCount = 1;
+        this.bombDamage = 0;
+        this.bombRadius = 0f;
+        this.interval = 1f;  // Default interval (1 second)
+        this.ricochet = 0;
+        this.canShootAir = false;
+        this.canShootTank = false;
+        this.spreadRadius = 0f;
+        this.slowMult = 0f;
+        this.poisonDmg = 0;
+        this.duration = 0f;
+        this.maxDrones = 0;
+
+    }
 
     //FOR BASIC BASIC
     public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount, boolean canShootAir) {
@@ -106,32 +129,24 @@ public class TowerStats {
         this.canShootTank = canShootTank;
     }
 
-    public TowerStats(TowerStats other) {
-        // Copy all fields from 'other' to 'this'
-        this.range = other.range;
-        this.rangeUp = other.rangeUp;
-        this.fireRate = other.fireRate;
-        this.frMult = other.frMult;
-        this.damage = other.damage;
-        this.dmgUp = other.dmgUp;
-        this.bulletHp = other.bulletHp;
-        this.penUp = other.penUp;
-        this.bulletCount = other.bulletCount;
-        this.bombDamage = other.bombDamage;
-        this.bombRadius = other.bombRadius;
-        this.ricochet = other.ricochet;
-        this.canShootAir = other.canShootAir;
-        this.canShootTank = other.canShootTank;
-        this.spreadRadius = other.spreadRadius;
-        this.slowMult = other.slowMult;
-        this.poisonDmg = other.poisonDmg;
-        this.duration = other.duration;
-        this.maxDrones = other.maxDrones;
-        this.timeInterval = other.timeInterval;
-    }
-
     public TowerStats copy() {
-        return new TowerStats(this); // Uses the copy constructor
+        TowerStats copy = new TowerStats();
+
+        // Copy BUFF-RELEVANT fields (those that can be modified by buffs)
+        copy.range = this.range;
+        copy.rangeUp = this.rangeUp;
+        copy.fireRate = this.fireRate;
+        copy.frMult = this.frMult;
+        copy.damage = this.damage;
+        copy.dmgUp = this.dmgUp;
+        copy.bombDamage = this.bombDamage;
+        copy.canShootAir = this.canShootAir;
+        copy.canShootTank = this.canShootTank;
+
+        // DO NOT COPY non-buff fields (they should stay as-is)
+        // (e.g., copy.bulletHp = this.bulletHp; // ❌ Don't copy if not buffable)
+
+        return copy;
     }
 
 

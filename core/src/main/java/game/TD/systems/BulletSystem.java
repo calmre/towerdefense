@@ -154,9 +154,6 @@ public class BulletSystem extends EntitySystem {
 
     }
 
-
-
-
     private boolean isOutOfRange(Vector2 currentPos, BulletComponent bulletComp) {
         return currentPos.dst(bulletComp.startPosition) > bulletComp.maxRange;
     }
