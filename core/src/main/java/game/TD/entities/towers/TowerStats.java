@@ -131,9 +131,17 @@ public class TowerStats {
     }
 
     public TowerStats copy() {
-        return new TowerStats(this); // Uses the copy constructor
-    }
+        // Create new instance using copy constructor (copies ALL fields)
+        TowerStats copy = new TowerStats(this);
 
+        // Reset buff-specific fields to defaults (since this is a fresh buff application)
+        copy.rangeUp = 0;
+        copy.dmgUp = 0;
+        copy.frMult = 0;
+        // Note: Don't reset canShootAir/canShootTank - those are cumulative
+
+        return copy;
+    }
 
 
     // Optionally, you can add getters if you prefer encapsulation:

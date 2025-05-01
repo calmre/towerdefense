@@ -51,6 +51,7 @@ public class BuffSystem extends EntitySystem {
             for (Entity regularTower : regularTowers) {
                 // Process buff application
                 PositionComponent towerPos = pm.get(regularTower);
+                TowerComponent towerComp = tm.get(regularTower);
 
                 revertToOriginalStats(tm.get(regularTower));
 
@@ -69,7 +70,7 @@ public class BuffSystem extends EntitySystem {
     private void applyBuffs(Entity buffSource, TowerComponent towerComp) {
         if (towerComp.originalStats == null) {
             towerComp.originalStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
-
+           // System.out.println(towerComp.originalStats.interval+" "+towerComp.stats.interval);
         }
         towerComp.buffSources.add(buffSource);
         recalculateBuffedStats(towerComp);
@@ -85,34 +86,39 @@ public class BuffSystem extends EntitySystem {
     }
 
     private void recalculateBuffedStats(TowerComponent towerComp) {
+        // Start with fresh copy of original stats
         TowerStats currentStats = towerComp.originalStats.copy();
 
         for (Entity buffSource : towerComp.buffSources) {
             TowerStats buffStats = tm.get(buffSource).stats;
 
-            // Apply range buff (percentage)
-            currentStats.range += (buffStats.rangeUp * currentStats.range);
-
-            // Apply damage buff
-            if (towerComp.type != TowerType.BOMBER) {
-                currentStats.damage += buffStats.dmgUp;
-            } else {
-                currentStats.bombDamage += buffStats.dmgUp;
+            // Range (percentage increase)
+            if (buffStats.rangeUp != 0) {
+                currentStats.range += currentStats.range * buffStats.rangeUp;
             }
 
-            // Apply fire rate buff (multiplicative)
-            currentStats.fireRate -= (currentStats.fireRate*buffStats.frMult);
+            // Damage (flat increase)
+            if (buffStats.dmgUp != 0) {
+                if (towerComp.type == TowerType.BOMBER || towerComp.type == TowerType.AOE) {
+                    currentStats.bombDamage += buffStats.dmgUp;
+                } else {
+                    currentStats.damage += buffStats.dmgUp;
+                }
+            }
 
-            // Apply boolean flags
+            // Fire Rate (percentage decrease)
+            if (buffStats.frMult != 0) {
+                currentStats.fireRate -= currentStats.fireRate * buffStats.frMult;
+            }
+
+            // Boolean flags (only enable, never disable)
             currentStats.canShootAir = currentStats.canShootAir || buffStats.canShootAir;
             currentStats.canShootTank = currentStats.canShootTank || buffStats.canShootTank;
-
         }
 
+        // All other fields (bombRadius, interval, etc.) remain unchanged from originalStats
         towerComp.stats = currentStats;
-
         towerComp.isBuffed = true;
-
     }
 }
 

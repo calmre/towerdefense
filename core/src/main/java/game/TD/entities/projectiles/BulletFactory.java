@@ -13,7 +13,7 @@ import game.TD.utils.ShotIDGenerator;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BulletFactory {
+public class    BulletFactory {
 
     private static final Texture BULLET_TEXTURE = new Texture("towers/tower_bullet.png");
 
