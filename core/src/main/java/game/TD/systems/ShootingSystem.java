@@ -180,7 +180,6 @@ public class ShootingSystem extends EntitySystem {
 
         Vector2 bulletDir = new Vector2(predictedPos).sub(towerPos.center).nor();
 
-
         TowerStats stats = towerComp.stats;
         int bulletCount = stats.bulletCount;
 
@@ -373,7 +372,9 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         SpriteComponent TspriteComp = tower.getComponent(SpriteComponent.class);
-
+        
+        TowerStats stats = tower.getComponent(TowerComponent.class).stats;
+        
         // Adjust explosion position for collision detection
         Vector2 explosionCenter = towerPos.position.cpy().add(TspriteComp.sprite.getWidth() / 2f, TspriteComp.sprite.getHeight() / 2f);
 
@@ -398,7 +399,8 @@ public class ShootingSystem extends EntitySystem {
                 float distance = explosionCenter.dst(enemyCenter);
                 boolean isArmored = enemyComp.type.tags.contains(EnemyTag.ARMORED);
                 boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
-                if (distance <= range + hitbox.radius && (!isArmored && !isFlying)){
+                if (distance <= range + hitbox.radius) {
+                	if (isArmored && !stats.canShootTank || isFlying && !stats.canShootAir) continue;
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);
@@ -406,7 +408,7 @@ public class ShootingSystem extends EntitySystem {
                 }
             }
         }
-
+        
         towerComp.resetFireTimer();
     }
 
