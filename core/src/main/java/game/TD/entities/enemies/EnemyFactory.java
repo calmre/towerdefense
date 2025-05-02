@@ -21,7 +21,7 @@ public class EnemyFactory {
         Entity enemy = new Entity();
 
         Sprite sprite = new Sprite(texture);
-        sprite.setSize(128, 128);
+        sprite.setSize(100, 100);
         sprite.setOriginCenter();
 
         Vector2 spawnPoint = path.get(0).cpy();

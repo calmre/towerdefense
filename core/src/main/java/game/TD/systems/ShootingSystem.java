@@ -83,9 +83,10 @@ public class ShootingSystem extends EntitySystem {
 
         Entity targetEnemy = towerComp.getTargetEnemy();
 
-        if (targetEnemy == null) return;
-        Gdx.app.log("is it", targetEnemy.toString());
-
+        if (targetEnemy == null){
+            Gdx.app.log("whatt","jav");
+            return;
+        }
         switch(towerComp.type) {
             case AOE:
                 thump(tower, stats.range, stats.bombDamage);
@@ -372,9 +373,9 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent towerPos = tower.getComponent(PositionComponent.class);
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         SpriteComponent TspriteComp = tower.getComponent(SpriteComponent.class);
-        
+
         TowerStats stats = tower.getComponent(TowerComponent.class).stats;
-        
+
         // Adjust explosion position for collision detection
         Vector2 explosionCenter = towerPos.position.cpy().add(TspriteComp.sprite.getWidth() / 2f, TspriteComp.sprite.getHeight() / 2f);
 
@@ -408,7 +409,7 @@ public class ShootingSystem extends EntitySystem {
                 }
             }
         }
-        
+
         towerComp.resetFireTimer();
     }
 

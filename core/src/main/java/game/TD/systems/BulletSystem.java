@@ -49,9 +49,8 @@ public class BulletSystem extends EntitySystem {
                 for (Entity enemy : enemies) {
                     EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
                     boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
-                    boolean isArmored = enemyComp.type.tags.contains(EnemyTag.ARMORED);
                     if (checkCollision(bullet, enemy)){
-                        if (isFlying && !stats.canShootAir || isArmored && !stats.canShootTank) continue;
+                        if (isFlying && !stats.canShootAir) continue;
                         handleBulletCollision(bullet, enemy,deltaTime);
                         break;
                     }
@@ -105,10 +104,12 @@ public class BulletSystem extends EntitySystem {
         if (bulletComponent == null || enemyComponent == null || enemyHp == null) return;
 
         int bulletID = bulletComponent.bulletID; // Using getter for encapsulation
+        boolean isArmored = enemyComponent.type.tags.contains(EnemyTag.ARMORED);
 
-        // Check if the target has already been hit by this bullet
+        if(isArmored && !stats.canShootTank){
+            bulletComponent.damage = 0;
+        }
         if (!enemyComponent.hasBulletHit(bulletID)) {
-            // Apply damage
             enemyComponent.addBulletHit(bulletID);
             switch (towerComp.type){
                 case BASIC:

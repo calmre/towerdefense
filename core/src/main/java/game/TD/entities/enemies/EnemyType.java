@@ -5,8 +5,12 @@ import java.util.EnumSet;
 public enum EnemyType {
     BASIC("worm", 8, 200),
     GRUNT("crab", 17, 150,EnumSet.of(EnemyTag.ARMORED)),
-    FAST("beetle", 1, 500),
-    AIR("locust",8,250,EnumSet.of(EnemyTag.FLYING));
+    FAST("roach", 1, 500),
+    BOSS("scorpion",20,100),
+    AIR("locust",8,250,EnumSet.of(EnemyTag.FLYING)),
+    AIR_GRUNT("beetle",2,150,EnumSet.of(EnemyTag.FLYING, EnemyTag.ARMORED)),
+    AIR_FAST("butterfly",1,500,EnumSet.of(EnemyTag.FLYING)),
+    AIR_BOSS("bee",30,100,EnumSet.of(EnemyTag.FLYING));
 
     public final String spriteName;
     public final float health;
