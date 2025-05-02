@@ -45,14 +45,13 @@ public class BulletSystem extends EntitySystem {
             // Check for collisions with enemies
             for (Entity tower : towers){
                 TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-                TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+                TowerStats stats = towerComp.stats;
                 for (Entity enemy : enemies) {
                     EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
                     boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
+                    boolean isArmored = enemyComp.type.tags.contains(EnemyTag.ARMORED);
                     if (checkCollision(bullet, enemy)){
-                        if (isFlying && !stats.canShootAir) {
-                            continue; // Skip if tower can't shoot air units
-                        }
+                        if (isFlying && !stats.canShootAir || isArmored && !stats.canShootTank) continue;
                         handleBulletCollision(bullet, enemy,deltaTime);
                         break;
                     }
@@ -109,9 +108,6 @@ public class BulletSystem extends EntitySystem {
 
         // Check if the target has already been hit by this bullet
         if (!enemyComponent.hasBulletHit(bulletID)) {
-            if(enemyComponent.type.tags.contains(EnemyTag.ARMORED)){
-                bulletComponent.damage = 0;
-            }
             // Apply damage
             enemyComponent.addBulletHit(bulletID);
             switch (towerComp.type){
