@@ -11,6 +11,7 @@ import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.event.EnemyDeathEvent;
 
 import static game.TD.entities.towers.TowerType.BASIC;
 
@@ -125,7 +126,13 @@ public class BulletSystem extends EntitySystem {
                     enemyHp.takeDamage(bulletComponent.damage);
                     break;
             }
-            if(enemyHp.isDead){
+            if(enemyHp.isDead) {
+                EnemyComponent ec = target.getComponent(EnemyComponent.class);
+                PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+
+                if (playerSystem != null) {
+                    playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
+                }
                 getEngine().removeEntity(target);
             }
             bulletComponent.health--;

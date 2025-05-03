@@ -2,45 +2,48 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.systems.IteratingSystem;
-import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
+import game.TD.UIManager;
 import game.TD.components.*;
-import game.TD.entities.enemies.EnemyType;
-
-import static com.badlogic.ashley.core.Family.all;
+import game.TD.event.EnemyDeathEvent;
 
 public class PlayerSystem extends IteratingSystem {
+    private final UIManager uiManager;
+    private Engine engine;
 
-    private ImmutableArray<Entity> enemies;
-
-
-    public PlayerSystem() {
-        super(all(PlayerComponent.class).get());
-
+    public PlayerSystem(UIManager uiManager) {
+        super(Family.all(PlayerComponent.class).get());
+        this.uiManager = uiManager;
     }
 
     @Override
     public void addedToEngine(Engine engine) {
-        enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class).get());
+        super.addedToEngine(engine);
+        this.engine = engine;
     }
-
 
     @Override
     protected void processEntity(Entity entity, float deltaTime) {
         PlayerComponent player = entity.getComponent(PlayerComponent.class);
-        // Process regen, passive gold income, or game over logic
-        if (player.playerHealth <= 0) {
-            System.out.println("Game Over!");
-        }
 
-        for(Entity enemy : enemies){
-            EnemyComponent ec = enemy.getComponent(EnemyComponent.class);
-            HealthComponent hc = enemy.getComponent(HealthComponent.class);
-            int gold = ec.type.gold;
-            if(hc.isDead){
-                player.playerGold += gold;
-            }
-            Gdx.app.log("Gold gained ", String.valueOf(player.playerGold));
+        // Game over check
+        if (player.playerHealth <= 0) {
+            Gdx.app.log("PlayerSystem", "Game Over!");
+            return;
+        }
+    }
+
+    public void onEnemyDeath(EnemyDeathEvent event) {
+        for (Entity player : getEntities()) {
+            PlayerComponent pc = player.getComponent(PlayerComponent.class);
+            pc.playerGold += event.goldValue;
+
+            // Update UI immediately
+            uiManager.updatePlayerGold(pc.playerGold);
+
+            Gdx.app.log("PlayerSystem",
+                "Enemy died - gold added: " + event.goldValue +
+                    " Total: " + pc.playerGold);
         }
     }
 }

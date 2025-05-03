@@ -42,7 +42,7 @@ public class TowerSelectionHandler extends InputAdapter {
                 Table leftContainer = uiManager.getLeftContainer();
                 float lx = leftContainer.localToStageCoordinates(new Vector2(0, 0)).x;
                 float ly = leftContainer.localToStageCoordinates(new Vector2(0, 0)).y;
-
+                
                 float width = leftContainer.getWidth();
                 float height = leftContainer.getHeight();
 

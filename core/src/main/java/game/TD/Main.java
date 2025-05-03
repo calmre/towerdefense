@@ -81,10 +81,11 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(new BuffSystem());
 
 
-
         Entity player = new Entity();
         player.add(new PlayerComponent());
         engine.addEntity(player);
+
+
 
         //Entity tower = TowerFactory.createTower(TowerType.DEPLOYER,1,TargetingMode.FIRST,0,0);
         //engine.addEntity(tower);
@@ -114,8 +115,7 @@ public class Main extends ApplicationAdapter{
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
         Gdx.input.setInputProcessor(multiplexer);
 
-
-
+        engine.addSystem(new PlayerSystem(uiManager));
 
         mapRenderer = new OrthogonalTiledMapRenderer(map,batch);
 

@@ -19,7 +19,6 @@ public class HealthComponent implements Component {
     }
 
     public void takeDamage(float damage) {
-
         health -= damage;
         if (health <= 0) {
             isDead = true;

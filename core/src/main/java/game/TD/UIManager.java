@@ -342,6 +342,12 @@ public class UIManager {
         }
     }
 
+    public void updatePlayerGold(int gold) {
+        if (goldLabel != null) {
+            goldLabel.setText("Gold: " + gold);
+        }
+    }
+
 
 
     private TargetingMode getNextTargetingStrategy(TargetingMode current) {
@@ -363,10 +369,6 @@ public class UIManager {
     public Table getLeftContainer(){
         return leftContainer;
     }
-   /* public void setPlayerEntity(Entity player){
-        this.playerEntity = player;
-    }
-    public Entity getPlayerEntity(){
-        return playerEntity;
-    }*/
+
+
 }
