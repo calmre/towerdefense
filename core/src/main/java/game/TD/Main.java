@@ -3,13 +3,17 @@ package game.TD;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.*;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -38,6 +42,7 @@ public class Main extends ApplicationAdapter{
     private BitmapFont font; // Font for UI elements
     private OrthogonalTiledMapRenderer mapRenderer;
     private TiledMap map;
+    private TiledMapTileLayer currentVisibleLayer;
 
 
     @Override
@@ -53,7 +58,8 @@ public class Main extends ApplicationAdapter{
         // Setup camera and viewport
         camera = new OrthographicCamera();
 
-        mapRenderer = new OrthogonalTiledMapRenderer(map,batch);
+
+
 
         int mapWidthInPixels = map.getProperties().get("width", Integer.class) * 128; // 128 is the tile width
         int mapHeightInPixels = map.getProperties().get("height", Integer.class) * 128; // 128 is the tile height
@@ -91,6 +97,7 @@ public class Main extends ApplicationAdapter{
 
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
+
         waveManager = new WaveManager(engine, waves,map);
 
         // Initialize the font (use an actual font here or load a bitmap font)
@@ -107,18 +114,26 @@ public class Main extends ApplicationAdapter{
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
         Gdx.input.setInputProcessor(multiplexer);
 
-        renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
+
+
+
+        mapRenderer = new OrthogonalTiledMapRenderer(map,batch);
+
+        MapManager mapManager = new MapManager(map);
+        renderSystem = new RenderSystem(camera, batch,waveManager, mapManager, mapRenderer,towerPreviewHandler);
         engine.addSystem(renderSystem);
     }
 
     @Override
     public void render() {
         // Clear the screen
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        Gdx.gl.glClearColor(0.15f, 0.15f, 0.2f, 1f);
+
+        // Update camera first
         camera.update();
-        batch.setProjectionMatrix(camera.combined);
 
-
+        // Let the engine handle all rendering (including map)
         float deltaTime = Gdx.graphics.getDeltaTime();
         engine.update(deltaTime);
 
@@ -130,7 +145,6 @@ public class Main extends ApplicationAdapter{
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && waveManager.isWaveComplete()) {
             waveManager.startNextWave();
-            System.out.println("Starting next wave...");
         }
     }
 

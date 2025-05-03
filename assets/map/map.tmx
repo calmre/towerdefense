@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="9" tilewidth="128" tileheight="128" infinite="0" nextlayerid="5" nextobjectid="71">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="9" tilewidth="128" tileheight="128" infinite="0" nextlayerid="13" nextobjectid="114">
  <tileset firstgid="1" source="../ground_shaker_asset (1)/ground_shaker_asset/Terrains/main.tsx"/>
- <layer id="1" name="Tile Layer 1" width="16" height="9">
+ <layer id="1" name="Tile Layer 1" width="16" height="9" visible="0">
   <data encoding="base64" compression="zlib">
-   eJzjYGBg4CAC8wAxNwPDAmQMFFuALIeLzwHhY5jJTSSNzEZ2B5B9ACqWAOLzQeX4EPYfwGUXNoxPDT31w/yDFtYHiNWPD1NbPwC3ihNv
+   eJyNUNsNgDAI5BOo6YyO1lEYTZpCRETTjwvPgwMEADSQghcEQ37iUDSAEaG5EWtVTMZvaZ7neM169GTrPiUd6svUqvaccbdav/cLFjNdE5verDHuJUNVq+75u3WX7/ekX8sun9dfxlcPp/sK/quWexwXACwXqg==
+  </data>
+ </layer>
+ <layer id="8" name="Tile Layer 2" width="16" height="9" visible="0">
+  <data encoding="base64" compression="zlib">
+   eJyNUUESwDAEdCRJ88Y+LU/xtMaUqah2ctghWKwgAKCCJsoNRhcXtIkKMDxmbPhc9ibl19DPYuXutdREaz6FPabPYg+AU2zXXH/mMyY9baei+8Yd/VxSZLlMz5/WXX5TPeHWvMuX/zNtHzdf9CX8Vy7WGC7TeReM
+  </data>
+ </layer>
+ <layer id="11" name="Tile Layer 3" width="16" height="9" visible="0">
+  <data encoding="base64" compression="zlib">
+   eJyNUNsNwCAI9FPUOmNHYxRGK6aQ0gtt/LjwPOCopZRqIEVT9JBzjDvPEZrjWPP4CDEZP5vZ733coQet+wR3qC/L6r5z2Wm1+eyXmsz0m5rdizfGvWTIapmeP627/GF64Neyy1dd4to+fv7Sl/AZa9jjuABSYhdu
+  </data>
+ </layer>
+ <layer id="9" name="Tile Layer 4" width="16" height="9" visible="0">
+  <data encoding="base64" compression="zlib">
+   eJyVUEEOwCAI8yi6+cY9jaf4tGGkGSNotkODgNCWnFLKChIUQTU14Jh1tpAa2x7y0+Sk89HOOvm4uj8+4k1Oh7z7iMJ3jdi01x7+noOd0FRUr9doeUkR9SI/O69f53E/d+v+hx/eFjd/+VtppA0HcAOr1xWx
   </data>
  </layer>
  <objectgroup id="4" name="path" visible="0">
@@ -92,16 +107,184 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="2" name="nonbuildZone">
+ <objectgroup id="6" name="path2" visible="0">
+  <object id="72" x="-50" y="460">
+   <properties>
+    <property name="index" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="83" x="946" y="464">
+   <properties>
+    <property name="index" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="84" x="950" y="212">
+   <properties>
+    <property name="index" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="85" x="716" y="216">
+   <properties>
+    <property name="index" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="86" x="718" y="838">
+   <properties>
+    <property name="index" type="int" value="5"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="87" x="1332" y="834">
+   <properties>
+    <property name="index" type="int" value="6"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="88" x="1356" y="84">
+   <properties>
+    <property name="index" type="int" value="7"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="89" x="1970" y="86">
+   <properties>
+    <property name="index" type="int" value="8"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="90" x="1968" y="326">
+   <properties>
+    <property name="index" type="int" value="9"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="91" x="1608" y="342">
+   <properties>
+    <property name="index" type="int" value="10"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="92" x="1594" y="1198">
+   <properties>
+    <property name="index" type="int" value="11"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="10" name="path3" visible="0">
+  <object id="93" x="688" y="-8">
+   <properties>
+    <property name="index" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="97" x="710" y="856">
+   <properties>
+    <property name="index" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="98" x="1338" y="836">
+   <properties>
+    <property name="index" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="99" x="1362" y="86">
+   <properties>
+    <property name="index" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="100" x="1976" y="88">
+   <properties>
+    <property name="index" type="int" value="5"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="101" x="1974" y="328">
+   <properties>
+    <property name="index" type="int" value="6"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="102" x="1614" y="344">
+   <properties>
+    <property name="index" type="int" value="7"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="103" x="1600" y="1200">
+   <properties>
+    <property name="index" type="int" value="8"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="12" name="path4">
+  <object id="106" x="716" y="1224.42">
+   <properties>
+    <property name="index" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="107" x="716.788" y="842.97">
+   <properties>
+    <property name="index" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="108" x="1328.79" y="832.97">
+   <properties>
+    <property name="index" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="109" x="1344.79" y="80.9697">
+   <properties>
+    <property name="index" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="110" x="1982.79" y="74.9697">
+   <properties>
+    <property name="index" type="int" value="5"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="111" x="1980.79" y="324.97">
+   <properties>
+    <property name="index" type="int" value="6"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="112" x="1620.79" y="330.97">
+   <properties>
+    <property name="index" type="int" value="7"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="113" x="1606.79" y="1186.97">
+   <properties>
+    <property name="index" type="int" value="8"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="2" name="nonbuildZone" visible="0">
   <properties>
    <property name="buildable" type="bool" value="false"/>
    <property name="id" value="zone1"/>
   </properties>
   <object id="63" x="400" y="1154.67">
-   <polygon points="0,0 96,0 96,-660 252,-658.667 252,-388 296,-297.667 368,-273.667 881,-275.667 957,-305.667 992,-386.667 994,-1040.67 1530,-1041.67 1535,-887.667 1266,-886.667 1182.67,-850.667 1151.33,-772 1151.5,-2.16667 1248.5,-2.66667 1249,-785.667 1519,-785.667 1598,-817.333 1633.33,-898.667 1633.33,-1026 1599.33,-1106.67 1520,-1139.33 1008.67,-1139.33 925.333,-1103.33 893.333,-1029.33 894.667,-375.333 354,-372.667 352,-659.333 494.667,-658.667 570,-687.333 610,-770 609.333,-898 578,-977.333 496.667,-1011.33 367.333,-1011.33 283.333,-976.667 256,-898.667 256,-757.333 97.3333,-755.333 97.3333,-900 64,-980 -16,-1011.33 -145.333,-1011.33 -227.333,-976.667 -257.333,-899.333 -256.667,-772 -222,-688.667 -145.333,-658 -1.33333,-658.667"/>
+   <polygon points="-5.33333,91.3333 91.3333,91.3333 96,-660 252,-658.667 252,-388 244,95.6663 350.333,94.9997 352.667,-4.33367 354.667,-137.667 405.006,-137.044 481.906,-154.088 488.576,-274.879 881,-275.667 957,-305.667 992,-386.667 994,-1040.67 1530,-1041.67 1535,-887.667 1266,-886.667 1182.67,-850.667 1151.33,-772 1155.5,79.8333 1244.5,79.3333 1248.42,-128.499 1377.2,-142.329 1374.22,-242.648 1253.38,-254.753 1249,-785.667 1520,-787.667 1523.15,-679.955 1550.11,-649.365 1713,-645.333 1708,-1137.33 1008.67,-1139.33 925.333,-1103.33 893.333,-1029.33 894.667,-375.333 354,-372.667 352,-659.333 494.667,-658.667 570,-687.333 610,-770 609.333,-898 578,-977.333 499.334,-1010 352.666,-1011.33 350,-1242.67 255.333,-1242 113.777,-1241.16 111.524,-1155.35 127.307,-1090 167.027,-1040.49 254.396,-1030.05 256,-898.667 256,-757.333 97.3333,-755.333 97.3333,-900 64,-980 -16,-1011.33 -145.333,-1011.33 -227.333,-976.667 -257.333,-899.333 -319.334,-900 -398,-850.167 -503.334,-845.917 -500.667,-755 -503.333,-658 -145.333,-658 -1.33333,-658.667"/>
   </object>
  </objectgroup>
- <objectgroup id="3" name="buildZone">
+ <objectgroup id="3" name="buildZone" visible="0" locked="1">
   <properties>
    <property name="buildable" type="bool" value="true"/>
    <property name="id" value="innerZone"/>

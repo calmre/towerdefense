@@ -5,6 +5,7 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.MapManager;
 import game.TD.WaypointLoader;
 import game.TD.components.EnemyComponent;
 import game.TD.entities.enemies.EnemyFactory;
@@ -26,6 +27,7 @@ public class WaveManager {
     private int enemyIndex = 0;
     private int typeIndex = 0;
     private boolean isSpawning = false;
+    private MapManager mapManager;
 
     public WaveManager(Engine engine, List<WaveData> waves, TiledMap map) {
         this.engine = engine;
@@ -41,7 +43,6 @@ public class WaveManager {
         typeIndex = 0;
         timeSinceLastSpawn = 0;
 
-        System.out.println("Wave " + (currentWaveIndex + 1) + " started!");
     }
 
     public void update(float delta) {
@@ -97,6 +98,6 @@ public class WaveManager {
         return waves.size();
     }
     public int getCurrentWave(){
-        return currentWaveIndex+1;
+        return currentWaveIndex;
     }
 }

@@ -1,4 +1,4 @@
-package game.TD.systems;
+/*package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
@@ -49,4 +49,4 @@ public class EnemySystem extends EntitySystem {
             }
         }
     }
-}
+}*/

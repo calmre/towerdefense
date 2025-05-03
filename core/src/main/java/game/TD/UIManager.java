@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -46,6 +47,7 @@ public class UIManager {
     private Table waveTable;
     //LOWER RIGHT PANEL
     private TextButton upgradeButton;
+
 
 
     public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
@@ -145,7 +147,7 @@ public class UIManager {
 
         waveTable = new Table();
         Label waveNo = new Label(null, skin);
-        waveNo.setText("Wave : "+waveManager.getCurrentWave()+"/"+waveManager.getWaveSize());
+        waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
         waveTable.add(waveNo).width(100).height(50).padRight(5);
 
         previewTowerBoxes(pc);
@@ -162,7 +164,7 @@ public class UIManager {
             public void clicked(InputEvent event, float x, float y) {
                 if (waveManager.isWaveComplete()) {
                     waveManager.startNextWave();
-                    waveNo.setText("Wave : "+waveManager.getCurrentWave()+"/"+waveManager.getWaveSize());
+                    waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
                 }
             }
         });

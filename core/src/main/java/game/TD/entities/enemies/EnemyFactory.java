@@ -42,7 +42,6 @@ public class EnemyFactory {
         enemy.add(new HealthComponent(health));
         enemy.add(new EnemyComponent(enemyType)); // we'll add this next
         enemy.add(new HitboxComponent(50f));
-        enemy.add()
 
         return enemy;
     }

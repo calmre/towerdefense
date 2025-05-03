@@ -6,13 +6,19 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapRenderer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import game.TD.MapManager;
 import game.TD.TowerPreviewHandler;
 import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.waves.WaveManager;
 
 public class RenderSystem extends EntitySystem {
     private final SpriteBatch batch;
@@ -22,8 +28,11 @@ public class RenderSystem extends EntitySystem {
     private OrthogonalTiledMapRenderer mapRenderer;
     private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,shapes,highlights,drones;
     private TowerPreviewHandler towerPreviewHandler;
+    private TiledMapTileLayer currentVisibleLayer;
+    private MapManager mapManager;
+    private WaveManager waveManager;
 
-    public RenderSystem(OrthographicCamera camera, SpriteBatch batch, OrthogonalTiledMapRenderer mapRenderer,
+    public RenderSystem(OrthographicCamera camera, SpriteBatch batch,WaveManager waveManager, MapManager mapManager, OrthogonalTiledMapRenderer mapRenderer,
                         TowerPreviewHandler towerPreviewHandler){
         this.camera = camera;
         this.batch = batch;
@@ -31,6 +40,9 @@ public class RenderSystem extends EntitySystem {
         this.shapeRenderer = new ShapeRenderer();
         this.beamTexture = new Texture("towers/beam.png");
         this.towerPreviewHandler = towerPreviewHandler;
+        this.mapManager = mapManager;
+        this.waveManager = waveManager;
+
     }
 
 
@@ -49,12 +61,15 @@ public class RenderSystem extends EntitySystem {
 
     @Override
     public void update(float deltaTime) {
+
         camera.update();
         batch.setProjectionMatrix(camera.combined);
 
-        mapRenderer.setView(camera); // Set camera view for rendering
-        mapRenderer.render(); // Render the map
+        updateMapLayers();
+        renderMap();
+
         batch.begin();
+
 
         if (towerPreviewHandler.hasPreview()) {
             towerPreviewHandler.render(batch);
@@ -313,6 +328,38 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
+
+    private void updateMapLayers() {
+        // Hide all layers first
+        for (TiledMapTileLayer layer : mapManager.allLayers) {
+            layer.setVisible(false);
+        }
+        if(waveManager.isWaveComplete()){
+            switch(waveManager.getCurrentWave()){
+                case 1:
+                    mapManager.setVisibleLayer("Tile Layer 2");
+                    //ANIM
+                    break;
+                case 2:
+                    mapManager.setVisibleLayer("Tile Layer 3");
+
+                    break;
+                case 3:
+                    mapManager.setVisibleLayer("Tile Layer 4");
+
+                    break;
+            }
+        }
+
+        // Make sure only this layer is visible
+        mapManager.currentVisibleLayer.setVisible(true);
+    }
+
+    private void renderMap() {
+        mapRenderer.setView(camera);
+        mapRenderer.render(); // This will only render visible layers
+    }
+
 
 
     @Override

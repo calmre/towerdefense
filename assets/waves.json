@@ -2,7 +2,7 @@
   {
     "waveNumber": 1,
     "enemies": [
-      { "type": "AIR", "count": 5, "spawnInterval": 0.1,"path": "path" }
+      { "type": "AIR", "count": 5, "spawnInterval": 0.1,"path": "path2" }
     ],
     "betweenTypes": 1
   },
