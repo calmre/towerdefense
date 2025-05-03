@@ -92,4 +92,11 @@ public class WaveManager {
         return !isSpawning &&
             engine.getEntitiesFor(Family.all(EnemyComponent.class).get()).size() == 0;
     }
+
+    public int getWaveSize(){
+        return waves.size();
+    }
+    public int getCurrentWave(){
+        return currentWaveIndex+1;
+    }
 }

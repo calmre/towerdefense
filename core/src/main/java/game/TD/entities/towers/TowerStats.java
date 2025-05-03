@@ -10,16 +10,40 @@ public class TowerStats {
     public float bombRadius,interval;
     public int ricochet;
     public boolean canShootAir,canShootTank;
-
+    public int price;
     public float spreadRadius;
     public float slowMult;
     public int poisonDmg;
     public float duration;
     public int maxDrones;
-    public float timeInterval;
+
+    public TowerStats() {
+        this.range = 0f;
+        this.rangeUp = 0f;
+        this.fireRate = 1f;  // Default fire rate (1 shot per second)
+        this.frMult = 0f;
+        this.damage = 1;     // Minimum damage
+        this.dmgUp = 0;
+        this.bulletHp = 1;   // Minimum bullet HP
+        this.penUp = 0;
+        this.bulletCount = 1;
+        this.bombDamage = 0;
+        this.bombRadius = 0f;
+        this.interval = 1f;  // Default interval (1 second)
+        this.ricochet = 0;
+        this.canShootAir = false;
+        this.canShootTank = false;
+        this.spreadRadius = 0f;
+        this.slowMult = 0f;
+        this.poisonDmg = 0;
+        this.duration = 0f;
+        this.maxDrones = 0;
+
+    }
 
     //FOR BASIC BASIC
-    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount, boolean canShootAir) {
+    public TowerStats(int price, float range, float fireRate, int damage, int bulletHp,int bulletCount, boolean canShootAir) {
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
@@ -29,7 +53,8 @@ public class TowerStats {
         this.canShootTank = false;
     }
     //STATS FOR BOMBER
-    public TowerStats(float range, float fireRate, int bombDamage, float bombRadius,int bulletHp, int bulletCount){
+    public TowerStats(int price,float range, float fireRate, int bombDamage, float bombRadius,int bulletHp, int bulletCount){
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.bombDamage = bombDamage;
@@ -41,7 +66,8 @@ public class TowerStats {
     }
 
     //STATS FOR THUMPER
-    public TowerStats(float fireRate, int bombDamage, float range){
+    public TowerStats(int price, float fireRate, int bombDamage, float range){
+        this.price = price;
         this.fireRate = fireRate;
         this.bombDamage = bombDamage;
         this.range = range;
@@ -50,7 +76,8 @@ public class TowerStats {
     }
 
     //STATS FOR SNIPER
-    public TowerStats(float range, float fireRate, int damage, int ricochet) {
+    public TowerStats(int price, float range, float fireRate, int damage, int ricochet) {
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
@@ -60,7 +87,8 @@ public class TowerStats {
     }
 
     //STATS FOR LASER
-    public TowerStats(float range, float fireRate, int damage) {
+    public TowerStats(int price, float range, float fireRate, int damage) {
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
@@ -70,7 +98,8 @@ public class TowerStats {
     }
 
     //STATS FOR SLOW
-    public TowerStats(float range, float fireRate, int bulletHp,int bulletCount,float spreadRadius, float slowMult, int poisonDmg,float interval, float duration) {
+    public TowerStats(int price, float range, float fireRate, int bulletHp,int bulletCount,float spreadRadius, float slowMult, int poisonDmg,float interval, float duration) {
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.bulletHp = bulletHp;
@@ -85,7 +114,8 @@ public class TowerStats {
     }
 
     //FOR BASIC DEPLOYER
-    public TowerStats(float range, float fireRate, int damage, int bulletHp,int bulletCount,int maxDrones) {
+    public TowerStats(int price, float range, float fireRate, int damage, int bulletHp,int bulletCount,int maxDrones) {
+        this.price = price;
         this.range = range;
         this.fireRate = fireRate;
         this.damage = damage;
@@ -97,7 +127,8 @@ public class TowerStats {
     }
 
     //FOR BUFF
-    public TowerStats(float range,float rangeUp, int dmgUp, float frMult, boolean canShootAir, boolean canShootTank) {
+    public TowerStats(int price, float range,float rangeUp, int dmgUp, float frMult, boolean canShootAir, boolean canShootTank) {
+        this.price = price;
         this.range = range;
         this.rangeUp = rangeUp;
         this.dmgUp = dmgUp;
@@ -107,7 +138,6 @@ public class TowerStats {
     }
 
     public TowerStats(TowerStats other) {
-        // Copy all fields from 'other' to 'this'
         this.range = other.range;
         this.rangeUp = other.rangeUp;
         this.fireRate = other.fireRate;
@@ -127,7 +157,6 @@ public class TowerStats {
         this.poisonDmg = other.poisonDmg;
         this.duration = other.duration;
         this.maxDrones = other.maxDrones;
-        this.timeInterval = other.timeInterval;
     }
 
     public TowerStats copy() {
