@@ -45,14 +45,12 @@ public class BulletSystem extends EntitySystem {
             // Check for collisions with enemies
             for (Entity tower : towers){
                 TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-                TowerStats stats = TowerUpgradeTable.getStats(towerComp.type,towerComp.level);
+                TowerStats stats = towerComp.stats;
                 for (Entity enemy : enemies) {
                     EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
                     boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
                     if (checkCollision(bullet, enemy)){
-                        if (isFlying && !stats.canShootAir) {
-                            continue; // Skip if tower can't shoot air units
-                        }
+                        if (isFlying && !stats.canShootAir) continue;
                         handleBulletCollision(bullet, enemy,deltaTime);
                         break;
                     }
@@ -106,13 +104,12 @@ public class BulletSystem extends EntitySystem {
         if (bulletComponent == null || enemyComponent == null || enemyHp == null) return;
 
         int bulletID = bulletComponent.bulletID; // Using getter for encapsulation
+        boolean isArmored = enemyComponent.type.tags.contains(EnemyTag.ARMORED);
 
-        // Check if the target has already been hit by this bullet
+        if(isArmored && !stats.canShootTank){
+            bulletComponent.damage = 0;
+        }
         if (!enemyComponent.hasBulletHit(bulletID)) {
-            if(enemyComponent.type.tags.contains(EnemyTag.ARMORED)){
-                bulletComponent.damage = 0;
-            }
-            // Apply damage
             enemyComponent.addBulletHit(bulletID);
             switch (towerComp.type){
                 case BASIC:
@@ -153,9 +150,6 @@ public class BulletSystem extends EntitySystem {
         return bulletCenter.dst(enemyCenter) <= collisionRadius + hitbox.radius;
 
     }
-
-
-
 
     private boolean isOutOfRange(Vector2 currentPos, BulletComponent bulletComp) {
         return currentPos.dst(bulletComp.startPosition) > bulletComp.maxRange;

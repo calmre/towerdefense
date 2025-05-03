@@ -14,9 +14,8 @@ public class PlayerSystem extends IteratingSystem {
     protected void processEntity(Entity entity, float deltaTime) {
         PlayerComponent player = entity.getComponent(PlayerComponent.class);
         // Process regen, passive gold income, or game over logic
-        if (player.health <= 0) {
+        if (player.playerHealth <= 0) {
             System.out.println("Game Over!");
-            // Trigger end screen, etc.
         }
     }
 }

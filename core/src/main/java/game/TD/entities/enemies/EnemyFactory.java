@@ -21,7 +21,7 @@ public class EnemyFactory {
         Entity enemy = new Entity();
 
         Sprite sprite = new Sprite(texture);
-        sprite.setSize(128, 128);
+        sprite.setSize(100, 100);
         sprite.setOriginCenter();
 
         Vector2 spawnPoint = path.get(0).cpy();
@@ -42,6 +42,7 @@ public class EnemyFactory {
         enemy.add(new HealthComponent(health));
         enemy.add(new EnemyComponent(enemyType)); // we'll add this next
         enemy.add(new HitboxComponent(50f));
+        enemy.add()
 
         return enemy;
     }
