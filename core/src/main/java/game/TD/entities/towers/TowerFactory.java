@@ -50,13 +50,9 @@ public class TowerFactory {
             DroneMakerComponent dmc = new DroneMakerComponent(stats.maxDrones);
             dmc.droneGrid = new SpatialGrid(DRONE_SPACING * 1.5f);
             tower.add(dmc);
-            DronePlacementComponent dpc = new DronePlacementComponent(stats.range); 
+            DronePlacementComponent dpc = new DronePlacementComponent(stats.range); // example range
             dpc.requestPlacement = true;
             tower.add(dpc);
-        }
-        if(towerComp.type == TowerType.BUFF) {
-        	tower.add(new BuffComponent());
-
         }
         return tower;
     }

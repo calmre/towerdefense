@@ -66,7 +66,7 @@ public class TowerTrackingSystem extends EntitySystem {
         }
 
         SpriteComponent spriteComp = entity.getComponent(SpriteComponent.class);
-        TowerStats stats = towerComp.stats;
+        TowerStats stats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level);
         if (towerPos == null || towerComp == null) {
             return;
         }

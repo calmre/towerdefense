@@ -103,12 +103,13 @@ public class Main extends ApplicationAdapter{
         towerPreviewHandler.init(engine); // pass in your Ashley engine
         uiManager = new UIManager(waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
-        multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine,player));
+        multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine));
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
         Gdx.input.setInputProcessor(multiplexer);
 
         renderSystem = new RenderSystem(camera, batch, mapRenderer,towerPreviewHandler);
         engine.addSystem(renderSystem);
+
     }
 
     @Override

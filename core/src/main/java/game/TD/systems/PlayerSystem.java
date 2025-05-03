@@ -16,6 +16,7 @@ public class PlayerSystem extends IteratingSystem {
         // Process regen, passive gold income, or game over logic
         if (player.health <= 0) {
             System.out.println("Game Over!");
+            // Trigger end screen, etc.
         }
     }
 }

@@ -17,9 +17,10 @@ public class    BulletFactory {
 
     private static final Texture BULLET_TEXTURE = new Texture("towers/tower_bullet.png");
 
-    public static Entity createBullets(float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
+    public static Entity createBullets(float x, float y, float speed, Vector2 direction, TowerType towerType, int towerLevel, int shotID) {
 
-        float maxRange = stats.range * 1.15f;
+        TowerStats stats = TowerUpgradeTable.getStats(towerType, towerLevel);
+        float maxRange = stats.getRange() * 1.15f;
 
         // Basic bullet creation – extend this if needed for multi-shot, splash, etc.
         Vector2 normalizedDirection = new Vector2(direction).nor();
