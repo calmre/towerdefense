@@ -65,9 +65,7 @@ public class BulletSystem extends EntitySystem {
                     EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
                     boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
                     if (checkCollision(bullet, enemy)){
-                        if (isFlying && !stats.canShootAir) {
-                            continue; // Skip if tower can't shoot air units
-                        }
+                        if (isFlying && !stats.canShootAir) continue; // Skip if tower can't shoot air units
                         handleBulletCollision(bullet, enemy,deltaTime);
                         break;
                     }

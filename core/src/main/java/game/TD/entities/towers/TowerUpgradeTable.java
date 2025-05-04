@@ -19,8 +19,8 @@ public class TowerUpgradeTable {
         Map<Integer, TowerStats> bomberLevels = new HashMap<>();
         bomberLevels.put(1, new TowerStats(550, 200, 2, 2, 75f,1,1));
         bomberLevels.put(2, new TowerStats(950,250, 1.75f, 2, 100f,1,2));
-        bomberLevels.put(3, new TowerStats(2000,275, 1.5f, 3, 115f,1,2));
-        bomberLevels.put(4, new TowerStats(4100,300, 1f, 4, 125f,1,3));
+        bomberLevels.put(3, new TowerStats(2000,275, 1.5f, 3, 115f,1,3));
+        bomberLevels.put(4, new TowerStats(4100,300, 1f, 4, 125f,1,4));
 
         upgradeStats.put(TowerType.BOMBER, bomberLevels);
 

@@ -9,9 +9,7 @@ import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import game.TD.components.HitboxComponent;
-import game.TD.components.PositionComponent;
-import game.TD.components.TowerComponent;
+import game.TD.components.*;
 import game.TD.UIManager;
 
 public class TowerSelectionHandler extends InputAdapter {
@@ -19,6 +17,9 @@ public class TowerSelectionHandler extends InputAdapter {
     private final Camera camera;
     private final Engine engine;
     private final UIManager uiManager;
+
+    private Entity hoveredTower = null; // Track which tower is hovered
+    private Entity selectedTower = null; // Track selected tower
 
     public TowerSelectionHandler(Camera camera, Engine engine, UIManager uiManager) {
         this.camera = camera;
@@ -35,24 +36,65 @@ public class TowerSelectionHandler extends InputAdapter {
             Entity clickedTower = getTowerUnderCursor(worldCoords.x, worldCoords.y);
             Vector2 stageCoords = uiManager.getUiStage().screenToStageCoordinates(new Vector2(screenX, screenY));
 
+            // Update selection state
             if (clickedTower != null) {
-                System.out.println("Tower selected"+ clickedTower);
+                // Clicked a tower -> keep or set highlight/selection
+                if (selectedTower != clickedTower) {
+                    if (selectedTower != null) {
+                        selectedTower.remove(SelectedTowerComponent.class);
+                    }
+                    clickedTower.add(new SelectedTowerComponent());
+                    selectedTower = clickedTower;
+                }
                 uiManager.showTowerStats(clickedTower);
-            } else{
+                uiManager.showUpgradeButton(clickedTower);
+
+            } else {
+                // First check: did we click the UI?
                 Table leftContainer = uiManager.getLeftContainer();
                 float lx = leftContainer.localToStageCoordinates(new Vector2(0, 0)).x;
                 float ly = leftContainer.localToStageCoordinates(new Vector2(0, 0)).y;
-                
                 float width = leftContainer.getWidth();
                 float height = leftContainer.getHeight();
 
-                if (!(stageCoords.x >= lx && stageCoords.x <= lx + width &&
-                    stageCoords.y >= ly && stageCoords.y <= ly + height)) {
+                boolean clickedUI = (stageCoords.x >= lx && stageCoords.x <= lx + width &&
+                    stageCoords.y >= ly && stageCoords.y <= ly + height);
+
+                if (!clickedUI) {
+                    // Clicked OUTSIDE both tower and UI → clear selection & stats
+                    if (selectedTower != null) {
+                        selectedTower.remove(SelectedTowerComponent.class);
+                        selectedTower = null;
+                    }
                     uiManager.hideTowerStats();
                 }
+                // ELSE: clicked UI → do NOTHING, keep selection & stats as is
+            }
+
+
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean mouseMoved(int screenX, int screenY) {
+        Vector3 worldCoords3 = camera.unproject(new Vector3(screenX, screenY, 0));
+        Vector2 worldCoords = new Vector2(worldCoords3.x, worldCoords3.y);
+        Entity towerUnderMouse = getTowerUnderCursor(worldCoords.x, worldCoords.y);
+
+        ImmutableArray<Entity> towers = engine.getEntitiesFor(
+            Family.all(TowerComponent.class, PositionComponent.class, HighlightComponent.class).get()
+        );
+
+        for (Entity tower : towers) {
+            HighlightComponent highlight = tower.getComponent(HighlightComponent.class);
+            if (highlight != null) {
+                highlight.isHovered = (tower == towerUnderMouse);
             }
         }
 
+        hoveredTower = towerUnderMouse;
         return false;
     }
 
@@ -73,5 +115,4 @@ public class TowerSelectionHandler extends InputAdapter {
         }
         return null;
     }
-
 }

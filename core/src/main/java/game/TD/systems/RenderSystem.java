@@ -5,6 +5,7 @@ import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.*;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapRenderer;
@@ -20,6 +21,9 @@ import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.waves.WaveManager;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class RenderSystem extends EntitySystem {
     private final SpriteBatch batch;
     private final OrthographicCamera camera;
@@ -31,9 +35,12 @@ public class RenderSystem extends EntitySystem {
     private TiledMapTileLayer currentVisibleLayer;
     private MapManager mapManager;
     private WaveManager waveManager;
+    private ShaderProgram shader;
+    private float timeAccumulator = 0f;
+
 
     public RenderSystem(OrthographicCamera camera, SpriteBatch batch,WaveManager waveManager, MapManager mapManager, OrthogonalTiledMapRenderer mapRenderer,
-                        TowerPreviewHandler towerPreviewHandler){
+                        TowerPreviewHandler towerPreviewHandler,ShaderProgram shader){
         this.camera = camera;
         this.batch = batch;
         this.mapRenderer = mapRenderer;
@@ -42,6 +49,7 @@ public class RenderSystem extends EntitySystem {
         this.towerPreviewHandler = towerPreviewHandler;
         this.mapManager = mapManager;
         this.waveManager = waveManager;
+        this.shader = shader;
 
     }
 
@@ -49,8 +57,10 @@ public class RenderSystem extends EntitySystem {
     @Override
     public void addedToEngine(Engine engine) {
         renderEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class).get());
-        towerEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class, SpriteComponent.class).get());
-        enemyEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class, SpriteComponent.class, HitboxComponent.class).get());
+        towerEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, TowerComponent.class, SpriteComponent.class,
+            HighlightComponent.class).get());
+        enemyEntities = engine.getEntitiesFor(Family.all(PositionComponent.class, EnemyComponent.class, SpriteComponent.class,
+            HitboxComponent.class).get());
         explosions = engine.getEntitiesFor(Family.all(ExplosionEffectComponent.class).get());
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
@@ -61,6 +71,7 @@ public class RenderSystem extends EntitySystem {
 
     @Override
     public void update(float deltaTime) {
+        timeAccumulator += deltaTime;
 
         camera.update();
         batch.setProjectionMatrix(camera.combined);
@@ -79,16 +90,104 @@ public class RenderSystem extends EntitySystem {
 
         // Now start another batch for rendering entities (sprites)
         batch.begin();
-        for (Entity entity : renderEntities) {
-            PositionComponent position = entity.getComponent(PositionComponent.class);
-            SpriteComponent spriteComponent = entity.getComponent(SpriteComponent.class);
+
+// ----------- Draw enemies ----------
+        for (Entity enemy : enemyEntities) {
+            PositionComponent position = enemy.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = enemy.getComponent(SpriteComponent.class);
             if (spriteComponent != null && spriteComponent.sprite != null) {
                 Sprite sprite = spriteComponent.sprite;
                 sprite.setPosition(position.position.x, position.position.y);
                 sprite.draw(batch);
             }
         }
-        batch.end(); // End the batch for entities rendering
+
+// ----------- Draw bullets ----------
+        for (Entity bullet : bullets) {
+            PositionComponent position = bullet.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = bullet.getComponent(SpriteComponent.class);
+            if (spriteComponent != null && spriteComponent.sprite != null) {
+                Sprite sprite = spriteComponent.sprite;
+                sprite.setPosition(position.position.x, position.position.y);
+                sprite.draw(batch);
+            }
+        }
+// ----------- Draw drones ----------
+
+        for (Entity drone : drones) {
+            PositionComponent position = drone.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = drone.getComponent(SpriteComponent.class);
+            if (spriteComponent != null && spriteComponent.sprite != null) {
+                Sprite sprite = spriteComponent.sprite;
+                sprite.setPosition(position.position.x, position.position.y);
+                sprite.draw(batch);
+            }
+        }
+
+// ----------- Draw towers WITHOUT highlight ----------
+
+        batch.setShader(shader);
+// Set common uniforms for non-highlighted towers
+        shader.setUniformi("u_highlight", 0);
+
+// First pass: draw all non-highlighted towers
+        for (Entity tower : towerEntities) {
+            PositionComponent position = tower.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
+            HighlightComponent hc = tower.getComponent(HighlightComponent.class);
+
+            if (spriteComponent != null && spriteComponent.sprite != null) {
+                boolean shouldHighlight = (hc != null && (hc.isHovered || tower.getComponent(SelectedTowerComponent.class) != null));
+
+                if (!shouldHighlight) {
+                    Sprite sprite = spriteComponent.sprite;
+                    sprite.setPosition(position.position.x, position.position.y);
+
+                    shader.setUniformf("u_texelSize",
+                        1f / sprite.getTexture().getWidth(),
+                        1f / sprite.getTexture().getHeight());
+
+                    sprite.draw(batch);
+                }
+            }
+        }
+
+// ----------- Draw towers WITH highlight ----------
+
+// Second pass: draw all highlighted towers
+        for (Entity tower : towerEntities) {
+            PositionComponent position = tower.getComponent(PositionComponent.class);
+            SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
+            HighlightComponent hc = tower.getComponent(HighlightComponent.class);
+            ShapeComponent sc = tower.getComponent(ShapeComponent.class);
+            if (spriteComponent != null && spriteComponent.sprite != null && hc != null) {
+                boolean isSelected = tower.getComponent(SelectedTowerComponent.class) != null;
+                boolean shouldHighlight = (hc.isHovered || isSelected);
+                if (shouldHighlight) {
+                    batch.flush(); // or end/begin
+                    Sprite sprite = spriteComponent.sprite;
+                    sprite.setPosition(position.position.x, position.position.y);
+
+                    shader.setUniformf("u_texelSize",
+                        1f / sprite.getTexture().getWidth(),
+                        1f / sprite.getTexture().getHeight());
+                    shader.setUniformf("u_time", timeAccumulator);
+                    shader.setUniformf("u_thicknessBase", 1.5f);   // minimum thickness
+                    shader.setUniformf("u_pulseStrength", 0.8f);
+                    shader.setUniformf("u_pulseStrength", 2f);   // how much it expands
+                    shader.setUniformf("u_pulseSpeed", 4.0f);
+                    shader.setUniformf("u_hoverColor", hc.highlightColor);
+                    shader.setUniformi("u_highlight", 1);
+                    shader.setUniformf("u_thickness", hc.thickness);
+
+                    sprite.draw(batch);
+                }
+            }
+        }
+
+        batch.setShader(null);
+        batch.end();
+
 
         // Handle explosions and lasers
         updateExplosionsAndLasers(deltaTime);
@@ -98,14 +197,13 @@ public class RenderSystem extends EntitySystem {
         // Now, handle rendering additional effects like zoomed rectangle, tower range, etc.
         batch.begin();
         renderCandidates();
-        renderZoomedRectangle();
         renderTowerRange();
         renderHitbox();
-      //  renderBulletHitbox();
         renderTestBox(); // CHECK PLACEMENT FOR DRONES
         renderCircle();
-        renderHighlight();
         batch.end();
+
+
     }
 
 
@@ -169,25 +267,6 @@ public class RenderSystem extends EntitySystem {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    private void renderZoomedRectangle() {
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.RED);
-
-        float zoomFactor = 0.7f;
-        float width = 1600 * zoomFactor;
-        float height = 900 * zoomFactor;
-
-        float centerX = camera.position.x - width / 2;
-        float centerY = camera.position.y - height / 2;
-
-        shapeRenderer.rect(centerX, centerY, width, height);
-        shapeRenderer.end();
-    }
-
-
-
-
     private void renderCircle(){
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -204,29 +283,6 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
-
-    private void renderHighlight(){
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(1, 1, 0, 0.1f);
-        for (Entity highlight : highlights) {
-            HighlightComponent highlightComp = highlight.getComponent(HighlightComponent.class);
-            Vector2 center = highlightComp.position.cpy().add(highlightComp.sprite.getWidth()/2,highlightComp.sprite.getHeight()/2);
-            shapeRenderer.circle(center.x, center.y, 108);
-
-            /* highlightSprite = new Sprite(highlightComp.sprite);
-            highlightSprite.setColor(Color.YELLOW); // Highlight color
-            highlightSprite.setScale(2f); // Slightly larger
-            highlightSprite.setPosition(highlightComp.position.x, highlightComp.position.y);
-            System.out.println("gusion");*/
-        }
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
-    }
-
 
 
     private void renderTowerRange() {
@@ -359,6 +415,29 @@ public class RenderSystem extends EntitySystem {
         mapRenderer.setView(camera);
         mapRenderer.render(); // This will only render visible layers
     }
+
+    /*private void renderHighlights(){
+
+        batch.setShader(shader);
+
+        for(Entity tower : towerEntities){
+            HighlightComponent hc = tower.getComponent(HighlightComponent.class);
+            SpriteComponent sc = tower.getComponent(SpriteComponent.class);
+            Sprite sprite = sc.sprite;
+
+            if (hc != null) {
+                Gdx.app.log("","highlighting");
+                shader.setUniformf("u_hoverColor", hc.highlightColor);
+                shader.setUniformi("u_highlight", 1);
+                shader.setUniformf("u_thickness", hc.thickness);
+            } else {
+                Gdx.app.log("hc is","null");
+                shader.setUniformi("u_highlight", 0);
+            }
+            sprite.draw(batch);
+        }
+        batch.setShader(null);
+    }*/
 
 
 

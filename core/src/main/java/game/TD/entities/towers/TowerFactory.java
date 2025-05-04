@@ -2,6 +2,7 @@ package game.TD.entities.towers;
 
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -9,6 +10,8 @@ import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
 import game.TD.targeting.TargetingMode;
 import game.TD.utils.SpatialGrid;
+
+import java.awt.*;
 
 import static game.TD.systems.DronePlacementSystem.DRONE_SPACING;
 
@@ -50,7 +53,7 @@ public class TowerFactory {
             DroneMakerComponent dmc = new DroneMakerComponent(stats.maxDrones);
             dmc.droneGrid = new SpatialGrid(DRONE_SPACING * 1.5f);
             tower.add(dmc);
-            DronePlacementComponent dpc = new DronePlacementComponent(stats.range); 
+            DronePlacementComponent dpc = new DronePlacementComponent(stats.range);
             dpc.requestPlacement = true;
             tower.add(dpc);
         }
@@ -58,6 +61,7 @@ public class TowerFactory {
         	tower.add(new BuffComponent());
 
         }
+        tower.add(new HighlightComponent(Color.WHITE,1.5f));
         return tower;
     }
 }

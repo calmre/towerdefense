@@ -138,8 +138,6 @@ public class UIManager {
         bottomRight.bottom().right().pad(20);
 
 
-
-
         // Right Panel START
         rightPanel = new Table();
         rightPanel.top().right().pad(10);
@@ -261,30 +259,36 @@ public class UIManager {
             skin.dispose();
         }
     }
-
-    public void showTowerStats(Entity tower) {
-        leftContainer.setVisible(true);
-
+    public void showUpgradeButton(Entity tower){
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+        PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
         int currentLevel = towerComp.level;
         TowerType type = towerComp.type;
+        TowerStats nextStats = TowerUpgradeTable.getStats(type, currentLevel + 1);
+
         TextButton.TextButtonStyle upgradeStyle = upgradeButton.getStyle();
 
-        // Check if the tower can be upgraded (i.e., next level exists)
-        boolean hasNextLevel = TowerUpgradeTable.getStats(type, currentLevel + 1) != null;
         upgradeStyle.fontColor = Color.WHITE;
         upgradeButton.setDisabled(false);
         upgradeButton.clearListeners();
 
-        levelLabel.setText("Level: "+towerComp.level);
-        towerNameLabel.setText("Tower: "+ towerComp.type.toString());
-
-        // Upgrade button listener
-        if (hasNextLevel) {
+        boolean hasNextLevel =  nextStats != null;
+        boolean canAfford = false;
+        if(nextStats != null){
+            canAfford = pc.playerGold >= nextStats.price;
+            upgradeButton.setText("Upgrade : "+nextStats.price);
+        }else{
+            upgradeButton.setText("Upgrade : MAX");
+        }
+        if (hasNextLevel && canAfford) {
             upgradeButton.addListener(new ClickListener() {
                 public void clicked(InputEvent event, float x, float y) {
+                    pc.playerGold -= nextStats.price;
                     upgradeTower(tower);
+                    showUpgradeButton(tower);
                     showTowerStats(tower);
+                    previewTowerBoxes(pc);
+                    updatePlayerGold(pc.playerGold);
                     levelLabel.setText("Level: "+towerComp.level);
                 }
             });
@@ -292,6 +296,18 @@ public class UIManager {
             upgradeButton.getStyle().fontColor = Color.GRAY;
             upgradeButton.setDisabled(true);
         }
+    }
+
+    public void showTowerStats(Entity tower) {
+        leftContainer.setVisible(true);
+
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+
+
+
+        levelLabel.setText("Level: "+towerComp.level);
+        towerNameLabel.setText("Tower: "+ towerComp.type.toString());
+
         targetingModeButton.setText("Mode: " + towerComp.targetingMode.name());
         targetingModeButton.clearListeners();
         targetingModeButton.addListener(new ClickListener() {
@@ -352,8 +368,6 @@ public class UIManager {
             healthLabel.setText("Health: " + health);
         }
     }
-
-
 
     private TargetingMode getNextTargetingStrategy(TargetingMode current) {
         TargetingMode[] all = TargetingMode.values();

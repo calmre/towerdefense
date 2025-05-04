@@ -87,7 +87,7 @@ public class TowerTrackingSystem extends EntitySystem {
 
         towerComp.setTargetEnemy(target);
 
-        if (target != null) {
+        /*if (target != null) {
             PositionComponent enemyPos = target.getComponent(PositionComponent.class);
             SpriteComponent enemySprite = target.getComponent(SpriteComponent.class);
             WaypointComponent waypointComp = target.getComponent(WaypointComponent.class);
@@ -111,7 +111,7 @@ public class TowerTrackingSystem extends EntitySystem {
             //System.out.println("Tower targeting enemy at: " + enemyPos.position);
         } else {
             //System.out.println("No enemy in range for this tower.");
-        }
+        }*/
     }
 
 

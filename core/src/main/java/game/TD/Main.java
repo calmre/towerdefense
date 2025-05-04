@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
@@ -58,7 +59,15 @@ public class Main extends ApplicationAdapter{
         // Setup camera and viewport
         camera = new OrthographicCamera();
 
+        ShaderProgram.pedantic = false;
+        ShaderProgram shader = new ShaderProgram(
+            Gdx.files.internal("highlight.vert"),
+            Gdx.files.internal("highlight.frag")
+        );
 
+        if (!shader.isCompiled()) {
+            System.out.println("Shader compile error: " + shader.getLog());
+        }
 
 
         int mapWidthInPixels = map.getProperties().get("width", Integer.class) * 128; // 128 is the tile width
@@ -120,7 +129,7 @@ public class Main extends ApplicationAdapter{
         mapRenderer = new OrthogonalTiledMapRenderer(map,batch);
 
         MapManager mapManager = new MapManager(map);
-        renderSystem = new RenderSystem(camera, batch,waveManager, mapManager, mapRenderer,towerPreviewHandler);
+        renderSystem = new RenderSystem(camera, batch,waveManager, mapManager, mapRenderer,towerPreviewHandler,shader);
         engine.addSystem(renderSystem);
     }
 
