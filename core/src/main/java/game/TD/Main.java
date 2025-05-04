@@ -108,7 +108,6 @@ public class Main extends ApplicationAdapter{
 
         List<WaveData> waves = WaveLoader.loadWaves("waves.json");
 
-        waveManager = new WaveManager(engine, waves,map);
 
         // Initialize the font (use an actual font here or load a bitmap font)
         font = new BitmapFont();
@@ -118,13 +117,17 @@ public class Main extends ApplicationAdapter{
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
+        waveManager = new WaveManager(engine, waves,map);
         uiManager = new UIManager(waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
+        waveManager.setUIManager(uiManager);
+
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine,player));
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
         Gdx.input.setInputProcessor(multiplexer);
 
-        engine.addSystem(new PlayerSystem(uiManager));
+        engine.addSystem(new PlayerSystem(uiManager,waveManager));
+
 
         mapRenderer = new OrthogonalTiledMapRenderer(map,batch);
 

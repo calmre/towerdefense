@@ -18,7 +18,7 @@ public class EnemyFactory {
     public static Entity createEnemy(int wave, EnemyType enemyType, List<Vector2> path) {
         TextureRegion texture = ATLAS.findRegion(enemyType.spriteName);
         //Gdx.app.log("", String.valueOf(wave));
-        int bonus = (wave >= 10) ? ((wave - 10) / 10 + 1) : 0;
+        int bonus = (wave >= 11) ? ((wave - 11) / 10 + 1) : 0;
         float health = enemyType.health + bonus;
         float speed = enemyType.speed;
 
@@ -46,21 +46,8 @@ public class EnemyFactory {
         enemy.add(new HealthComponent(health));
         enemy.add(new EnemyComponent(enemyType)); // we'll add this next
         enemy.add(new HitboxComponent(50f));
-        Color[] bonusColors = new Color[] {
-            Color.CLEAR,            // bonus 0 (no bonus) — no highlight
-            Color.GRAY,             // bonus 1
-            Color.WHITE,            // bonus 2
-            Color.GREEN,            // bonus 3
-            Color.BLUE,             // bonus 4
-            Color.PURPLE,           // bonus 5
-            Color.ORANGE,           // bonus 6
-            Color.RED,              // bonus 7
-            Color.GOLD,             // bonus 8 (you can define GOLD = new Color(1f, 0.84f, 0f, 1f))
-            Color.CYAN,             // bonus 9
-            Color.PINK              // bonus 10
-        };
-        Color highlightColor = bonus < bonusColors.length ? bonusColors[bonus] : Color.PINK; // default to pink if beyond range
-        enemy.add(new HighlightComponent(highlightColor,1.5f));
+        //enemy.add(new SpawnWaveComponent(currentWaveIndex));
+
 
         return enemy;
     }

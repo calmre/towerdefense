@@ -13,6 +13,7 @@ import game.TD.entities.projectiles.BulletFactory;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.event.EnemyDeathEvent;
 import game.TD.utils.ShotIDGenerator;
 
 import java.util.HashSet;
@@ -280,7 +281,13 @@ public class ShootingSystem extends EntitySystem {
                 int damage = stats.damage;
                 if(isFlying && !stats.canShootAir || isArmored && !stats.canShootTank) continue;
                 eHealth.takeDamage(damage);
-                if (eHealth.isDead) getEngine().removeEntity(enemy);
+                if (eHealth.isDead){
+                    PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                    if (playerSystem != null) {
+                        playerSystem.onEnemyDeath(new EnemyDeathEvent(eComp.type, eComp.type.gold));
+                    }
+                    getEngine().removeEntity(enemy);
+                }
             }
         }
         towerComp.resetFireTimer();
@@ -296,6 +303,12 @@ public class ShootingSystem extends EntitySystem {
         // Kill the main target
         enemyHealth.takeDamage(stats.damage);
         if (enemyHealth.isDead) {
+            EnemyComponent ec = targetEnemy.getComponent(EnemyComponent.class);
+            PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+            if (playerSystem != null) {
+                playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
+            }
+
             getEngine().removeEntity(targetEnemy);
         }
         performRicochet(targetEnemy, towerComp);
@@ -332,13 +345,16 @@ public class ShootingSystem extends EntitySystem {
             EnemyComponent.class, HitboxComponent.class).get());
 
         for (Entity enemy : enemies) {
-            if (enemy == fromEnemy || ricochetKilled.contains(enemy)) continue;
+            if (enemy == fromEnemy || ricochetKilled.contains(enemy)) continue; // Skip already processed enemies
 
             PositionComponent pos = enemy.getComponent(PositionComponent.class);
             SpriteComponent sprite = enemy.getComponent(SpriteComponent.class);
             HealthComponent health = enemy.getComponent(HealthComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
-            if (pos == null || sprite == null || health == null || health.isDead || hitbox == null) continue;
+            if (pos == null || sprite == null || health == null || hitbox == null) continue;
+
+            // Skip dead enemies, but don't remove them from the game yet
+            if (health.isDead && ricochetKilled.contains(enemy)) continue;
 
             Vector2 enemyCenter = calculateCenter(pos, sprite);
             float distance = origin.dst(enemyCenter);
@@ -354,18 +370,27 @@ public class ShootingSystem extends EntitySystem {
             HealthComponent targetHealth = closest.getComponent(HealthComponent.class);
             targetHealth.takeDamage(stats.damage);
 
+            // If the enemy is dead, add it to ricochetKilled (don't remove it yet)
             if (targetHealth.isDead && !ricochetKilled.contains(closest)) {
-                ricochetKilled.add(closest);
+                EnemyComponent ec = closest.getComponent(EnemyComponent.class);
+                PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                if (playerSystem != null) {
+                    playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
+                }
+                ricochetKilled.add(closest); // Mark it as "killed" for ricochet tracking
                 getEngine().removeEntity(closest);
-                System.out.println("Killed enemy");
+                // Optional: You can remove the enemy from the game here if desired
             }
 
-            // Recursively ricochet to the next closest enemy
+            // Recursively ricochet to the next closest enemy, even if this one is dead
             recursiveRicochet(closest, towerComp, ricochetLeft - 1);
         } else {
+            // No more targets in range, stop the ricochet
             ricochetLeft = 0;
         }
     }
+
+
 
 
     private void thump(Entity tower, float range, int explosionDamage) {
@@ -403,6 +428,10 @@ public class ShootingSystem extends EntitySystem {
                 	if (isArmored && !stats.canShootTank || isFlying && !stats.canShootAir) continue;
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
+                        PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                        if (playerSystem != null) {
+                            playerSystem.onEnemyDeath(new EnemyDeathEvent(enemyComp.type, enemyComp.type.gold));
+                        }
                         getEngine().removeEntity(enemy);
                     }
                 }

@@ -7,14 +7,17 @@ import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.event.EnemyDeathEvent;
 import game.TD.event.EnemyEndEvent;
+import game.TD.waves.WaveManager;
 
 public class PlayerSystem extends IteratingSystem {
     private final UIManager uiManager;
+    private final WaveManager waveManager;
     private Engine engine;
 
-    public PlayerSystem(UIManager uiManager) {
+    public PlayerSystem(UIManager uiManager, WaveManager waveManager) {
         super(Family.all(PlayerComponent.class).get());
         this.uiManager = uiManager;
+        this.waveManager = waveManager;
     }
 
     @Override
@@ -35,18 +38,23 @@ public class PlayerSystem extends IteratingSystem {
     }
 
     public void onEnemyDeath(EnemyDeathEvent event) {
+
+        // Iterate over all players (assuming you have only one player here)
         for (Entity player : getEntities()) {
             PlayerComponent pc = player.getComponent(PlayerComponent.class);
             pc.playerGold += event.goldValue;
 
-            // Update UI immediately
+            // Update the UI immediately with the new gold value
             uiManager.updatePlayerGold(pc.playerGold);
+            uiManager.previewTowerBoxes(pc);
 
+            // Log the result for debugging
             Gdx.app.log("PlayerSystem",
                 "Enemy died - gold added: " + event.goldValue +
-                    " Total: " + pc.playerGold);
+                    " Total: " + pc.playerGold +" Wave: "+waveManager.getCurrentWave());
         }
     }
+
 
     public void onEnemyEnd(EnemyEndEvent event){
         for (Entity player : getEntities()){

@@ -3,14 +3,14 @@ package game.TD.entities.enemies;
 import java.util.EnumSet;
 
 public enum EnemyType {
-    BASIC("worm",1 , 200,4),
-    GRUNT("crab", 2, 150,EnumSet.of(EnemyTag.ARMORED),8),
-    FAST("roach", 1, 500,6),
-    BOSS("scorpion",20,100,50),
-    AIR("locust",1,250,EnumSet.of(EnemyTag.FLYING),6),
-    AIR_GRUNT("beetle",2,150,EnumSet.of(EnemyTag.FLYING, EnemyTag.ARMORED),10),
-    AIR_FAST("butterfly",1,500,EnumSet.of(EnemyTag.FLYING),8),
-    AIR_BOSS("bee",30,100,EnumSet.of(EnemyTag.FLYING),70);
+    BASIC("worm",1 , 200,8),
+    GRUNT("crab", 2, 150,EnumSet.of(EnemyTag.ARMORED),16),
+    FAST("roach", 1, 500,12),
+    BOSS("scorpion",20,100,100),
+    AIR("locust",1,250,EnumSet.of(EnemyTag.FLYING),12),
+    AIR_GRUNT("beetle",2,150,EnumSet.of(EnemyTag.FLYING, EnemyTag.ARMORED),18),
+    AIR_FAST("butterfly",1,500,EnumSet.of(EnemyTag.FLYING),16),
+    AIR_BOSS("bee",30,100,EnumSet.of(EnemyTag.FLYING),150);
 
     public final String spriteName;
     public final float health;

@@ -79,7 +79,6 @@ public class UIManager {
 
 
 
-
         // LEFT CONTAINER START
         left = new Table();
         left.setFillParent(true); // Add this line
@@ -162,7 +161,7 @@ public class UIManager {
             public void clicked(InputEvent event, float x, float y) {
                 if (waveManager.isWaveComplete()) {
                     waveManager.startNextWave();
-                    waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
+                    waveNo.setText("Wave : "+waveManager.getCurrentWave()+"/"+waveManager.getWaveSize());
                 }
             }
         });

@@ -6,7 +6,9 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.MapManager;
+import game.TD.UIManager;
 import game.TD.components.EnemyComponent;
+import game.TD.components.PlayerComponent;
 import game.TD.entities.enemies.EnemyFactory;
 import game.TD.entities.enemies.EnemyType;
 
@@ -20,6 +22,7 @@ public class WaveManager {
     private final TiledMap map;
     private final Map<String, List<Vector2>> cachedPaths = new HashMap<>();
     private final Map<String, PathSpawner> activePathSpawners = new HashMap<>();
+    private UIManager uiManager; // nullable at first
 
     private int currentWaveIndex = 0;
     private boolean isSpawning = false;
@@ -32,6 +35,7 @@ public class WaveManager {
     }
 
     public void startNextWave() {
+        if (!isWaveComplete()) return; // optional sanity check
         if (currentWaveIndex >= waves.size()) return;
 
         WaveData currentWave = waves.get(currentWaveIndex);
@@ -44,6 +48,8 @@ public class WaveManager {
         }
 
         isSpawning = true;
+
+        currentWaveIndex++;
     }
 
     public void update(float delta) {
@@ -63,8 +69,8 @@ public class WaveManager {
         // Check if wave is complete
         if (allPathsComplete) {
             isSpawning = false;
-            currentWaveIndex++;
             activePathSpawners.clear();
+            rewardWaveCompletion(currentWaveIndex-1);
         }
     }
 
@@ -84,6 +90,17 @@ public class WaveManager {
         engine.addEntity(enemy);
     }
 
+    private void rewardWaveCompletion(int waveIndex) {
+        int gold = (int)(120 + waveIndex * waveIndex * 6f);
+
+        for (Entity player : engine.getEntitiesFor(Family.all(PlayerComponent.class).get())) {
+            PlayerComponent pc = player.getComponent(PlayerComponent.class);
+            pc.playerGold += gold;
+            uiManager.updatePlayerGold(pc.playerGold);
+        }
+    }
+
+
     public boolean isWaveComplete() {
         return !isSpawning &&
             engine.getEntitiesFor(Family.all(EnemyComponent.class).get()).size() == 0;
@@ -95,6 +112,11 @@ public class WaveManager {
 
     public int getCurrentWave() {
         return currentWaveIndex;
+    }
+
+
+    public void setUIManager(UIManager uiManager) {
+        this.uiManager = uiManager;
     }
 
     private class PathSpawner {
