@@ -38,7 +38,6 @@ public class TowerSelectionHandler extends InputAdapter {
 
             // Update selection state
             if (clickedTower != null) {
-                // Clicked a tower -> keep or set highlight/selection
                 if (selectedTower != clickedTower) {
                     if (selectedTower != null) {
                         selectedTower.remove(SelectedTowerComponent.class);
