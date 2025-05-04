@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.event.EnemyDeathEvent;
+import game.TD.event.EnemyEndEvent;
 
 public class PlayerSystem extends IteratingSystem {
     private final UIManager uiManager;
@@ -44,6 +45,15 @@ public class PlayerSystem extends IteratingSystem {
             Gdx.app.log("PlayerSystem",
                 "Enemy died - gold added: " + event.goldValue +
                     " Total: " + pc.playerGold);
+        }
+    }
+
+    public void onEnemyEnd(EnemyEndEvent event){
+        for (Entity player : getEntities()){
+            PlayerComponent pc = player.getComponent(PlayerComponent.class);
+            pc.playerHealth -= event.enemyHp;
+
+            uiManager.updatePlayerHealth(pc.playerHealth);
         }
     }
 }

@@ -347,6 +347,11 @@ public class UIManager {
             goldLabel.setText("Gold: " + gold);
         }
     }
+    public void updatePlayerHealth(int health) {
+        if (healthLabel != null) {
+            healthLabel.setText("Health: " + health);
+        }
+    }
 
 
 

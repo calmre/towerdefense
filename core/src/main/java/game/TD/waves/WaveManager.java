@@ -6,7 +6,6 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.MapManager;
-import game.TD.WaypointLoader;
 import game.TD.components.EnemyComponent;
 import game.TD.entities.enemies.EnemyFactory;
 import game.TD.entities.enemies.EnemyType;
@@ -19,13 +18,10 @@ public class WaveManager {
     private final Engine engine;
     private final List<WaveData> waves;
     private final TiledMap map;
-
     private final Map<String, List<Vector2>> cachedPaths = new HashMap<>();
+    private final Map<String, PathSpawner> activePathSpawners = new HashMap<>();
 
     private int currentWaveIndex = 0;
-    private float timeSinceLastSpawn = 0;
-    private int enemyIndex = 0;
-    private int typeIndex = 0;
     private boolean isSpawning = false;
     private MapManager mapManager;
 
@@ -38,43 +34,41 @@ public class WaveManager {
     public void startNextWave() {
         if (currentWaveIndex >= waves.size()) return;
 
-        isSpawning = true;
-        enemyIndex = 0;
-        typeIndex = 0;
-        timeSinceLastSpawn = 0;
+        WaveData currentWave = waves.get(currentWaveIndex);
+        activePathSpawners.clear();
 
+        // Initialize spawners for each path in the wave
+        for (WaveData.PathGroup pathGroup : currentWave.paths) {
+            PathSpawner spawner = new PathSpawner(pathGroup);
+            activePathSpawners.put(pathGroup.path, spawner);
+        }
+
+        isSpawning = true;
     }
 
     public void update(float delta) {
         if (!isSpawning || currentWaveIndex >= waves.size()) return;
 
-        WaveData wave = waves.get(currentWaveIndex);
+        boolean allPathsComplete = true;
 
-        if (typeIndex >= wave.enemies.size()) {
+        // Update all active path spawners
+        for (PathSpawner spawner : activePathSpawners.values()) {
+            spawner.update(delta);
+
+            if (!spawner.isComplete()) {
+                allPathsComplete = false;
+            }
+        }
+
+        // Check if wave is complete
+        if (allPathsComplete) {
             isSpawning = false;
             currentWaveIndex++;
-            return;
-        }
-
-        WaveData.EnemySpawn spawnData = wave.enemies.get(typeIndex);
-        timeSinceLastSpawn += delta;
-
-        if (enemyIndex < spawnData.count && timeSinceLastSpawn >= spawnData.spawnInterval) {
-            spawnEnemy(spawnData);
-            enemyIndex++;
-            timeSinceLastSpawn = 0;
-        }
-
-        if (enemyIndex >= spawnData.count) {
-            typeIndex++;
-            enemyIndex = 0;
-            timeSinceLastSpawn = -wave.betweenTypes;
+            activePathSpawners.clear();
         }
     }
 
-    private void spawnEnemy(WaveData.EnemySpawn enemySpawn) {
-        String pathName = enemySpawn.path;
-        // Use cached path if available
+    private void spawnEnemy(String enemyType, String pathName) {
         List<Vector2> path = cachedPaths.get(pathName);
         if (path == null) {
             path = WaypointLoader.loadWaypoints(map, pathName);
@@ -82,10 +76,11 @@ public class WaveManager {
                 System.err.println("[WaveManager] Failed to load waypoints for path: " + pathName);
                 return;
             }
-            cachedPaths.put(pathName, path); // Cache it
+            cachedPaths.put(pathName, path);
         }
-        EnemyType type = EnemyType.valueOf(enemySpawn.type.toUpperCase());
-        Entity enemy = EnemyFactory.createEnemy(type, path);
+
+        EnemyType type = EnemyType.valueOf(enemyType.toUpperCase());
+        Entity enemy = EnemyFactory.createEnemy(currentWaveIndex, type, path);
         engine.addEntity(enemy);
     }
 
@@ -94,10 +89,47 @@ public class WaveManager {
             engine.getEntitiesFor(Family.all(EnemyComponent.class).get()).size() == 0;
     }
 
-    public int getWaveSize(){
+    public int getWaveSize() {
         return waves.size();
     }
-    public int getCurrentWave(){
+
+    public int getCurrentWave() {
         return currentWaveIndex;
+    }
+
+    private class PathSpawner {
+        private final WaveData.PathGroup pathGroup;
+        private float timeSinceLastSpawn = 0;
+        private int enemyIndex = 0;
+        private int typeIndex = 0;
+
+        public PathSpawner(WaveData.PathGroup pathGroup) {
+            this.pathGroup = pathGroup;
+        }
+
+        public void update(float delta) {
+            if (typeIndex >= pathGroup.enemies.size()) {
+                return; // This path is complete
+            }
+
+            WaveData.EnemySpawn spawnData = pathGroup.enemies.get(typeIndex);
+            timeSinceLastSpawn += delta;
+
+            if (enemyIndex < spawnData.count && timeSinceLastSpawn >= spawnData.spawnInterval) {
+                spawnEnemy(spawnData.type, pathGroup.path);
+                enemyIndex++;
+                timeSinceLastSpawn = 0;
+            }
+
+            if (enemyIndex >= spawnData.count) {
+                typeIndex++;
+                enemyIndex = 0;
+                timeSinceLastSpawn = -pathGroup.betweenTypes;
+            }
+        }
+
+        public boolean isComplete() {
+            return typeIndex >= pathGroup.enemies.size();
+        }
     }
 }

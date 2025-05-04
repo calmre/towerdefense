@@ -2,9 +2,11 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.event.EnemyEndEvent;
 
 public class WaypointSystem extends EntitySystem {
     private final ComponentMapper<PositionComponent> positionMapper = ComponentMapper.getFor(PositionComponent.class);
@@ -12,13 +14,14 @@ public class WaypointSystem extends EntitySystem {
     private final ComponentMapper<WaypointComponent> waypointMapper = ComponentMapper.getFor(WaypointComponent.class);
     private final ComponentMapper<DirectionComponent> directionMapper = ComponentMapper.getFor(DirectionComponent.class);
     private final ComponentMapper<SpriteComponent> spriteMapper = ComponentMapper.getFor(SpriteComponent.class);
-
+    private final ComponentMapper<HealthComponent> healthMapper = ComponentMapper.getFor(HealthComponent.class);
     private static final float REACH_THRESHOLD = 1f;
 
     @Override
     public void update(float deltaTime) {
         ImmutableArray<Entity> entities = getEngine().getEntitiesFor(
-            Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class, DirectionComponent.class, SpriteComponent.class).get()
+            Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class,
+                DirectionComponent.class, SpriteComponent.class, HealthComponent.class).get()
         );
 
         for (Entity entity : entities) {
@@ -27,6 +30,7 @@ public class WaypointSystem extends EntitySystem {
             WaypointComponent waypoint = waypointMapper.get(entity);
             DirectionComponent direction = directionMapper.get(entity);
             SpriteComponent spriteComp = spriteMapper.get(entity);
+            HealthComponent hc = healthMapper.get(entity);
 
             Sprite sprite = spriteComp.sprite;
             float halfWidth = sprite.getWidth() / 2f;
@@ -65,6 +69,10 @@ public class WaypointSystem extends EntitySystem {
                 sprite.setPosition(snapPos.x, snapPos.y);
 
                 if (!waypoint.advanceToNextWaypoint()) {
+                    PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                    if(playerSystem!=null){
+                        playerSystem.onEnemyEnd(new EnemyEndEvent(hc.health));
+                    }
                     getEngine().removeEntity(entity);
                 }
             }

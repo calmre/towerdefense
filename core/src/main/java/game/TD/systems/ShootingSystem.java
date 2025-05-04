@@ -269,7 +269,6 @@ public class ShootingSystem extends EntitySystem {
             float clampedDistance = MathUtils.clamp(alongBeam, 0f, laserRange);
             Vector2 closestPoint = towerCenter.cpy().add(bulletDir.cpy().scl(clampedDistance));
 
-
             if (alongBeam < 0) continue;
 
             float perpendicularDistance = currentEnemyCenter.dst(closestPoint);

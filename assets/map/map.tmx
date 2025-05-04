@@ -21,7 +21,7 @@
    eJyVUEEOwCAI8yi6+cY9jaf4tGGkGSNotkODgNCWnFLKChIUQTU14Jh1tpAa2x7y0+Sk89HOOvm4uj8+4k1Oh7z7iMJ3jdi01x7+noOd0FRUr9doeUkR9SI/O69f53E/d+v+hx/eFjd/+VtppA0HcAOr1xWx
   </data>
  </layer>
- <objectgroup id="4" name="path" visible="0">
+ <objectgroup id="4" name="path1" visible="0">
   <object id="49" x="207.636" y="213.091">
    <properties>
     <property name="index" type="int" value="3"/>

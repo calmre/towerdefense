@@ -7,15 +7,17 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.waves.WaveManager;
 
 import java.util.List;
 
 public class EnemyFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemy.atlas"));
 
-    public static Entity createEnemy(EnemyType enemyType, List<Vector2> path) {
+    public static Entity createEnemy(int wave, EnemyType enemyType, List<Vector2> path) {
         TextureRegion texture = ATLAS.findRegion(enemyType.spriteName);
-        float health = enemyType.health;
+        //Gdx.app.log("", String.valueOf(wave));
+        float health = enemyType.health + Math.max(0, (wave / 10) - (wave % 10 == 9 ? 0 : 1));
         float speed = enemyType.speed;
 
         Entity enemy = new Entity();
