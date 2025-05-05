@@ -58,7 +58,7 @@ public class TowerUpgradeTable {
         deployerLevels.put(1, new TowerStats(900,150,1.5f,1,1,1,2));
         deployerLevels.put(2, new TowerStats(2500,200,1.25f,2,2,2,3));
         deployerLevels.put(3, new TowerStats(8750,200,0.9f,2,3,2,5));
-        deployerLevels.put(4, new TowerStats(25900,200,0.7f,3,5,3,6));
+        deployerLevels.put(4, new TowerStats(29900,200,0.7f,3,5,3,6));
 
 
         upgradeStats.put(TowerType.DEPLOYER, deployerLevels);
@@ -67,7 +67,7 @@ public class TowerUpgradeTable {
         buffLevels.put(1, new TowerStats(1200,150,0.1f,1,0.1f,false,false));
         buffLevels.put(2, new TowerStats(3000,175,0.15f,2,0.2f,false,true));
         buffLevels.put(3, new TowerStats(10500,175,0.2f,3,0.3f,true,true));
-        buffLevels.put(4, new TowerStats(27300,190,0.25f,5,0.4f,true,true));
+        buffLevels.put(4, new TowerStats(30100,190,0.25f,5,0.4f,true,true));
         upgradeStats.put(TowerType.BUFF, buffLevels);
 
 

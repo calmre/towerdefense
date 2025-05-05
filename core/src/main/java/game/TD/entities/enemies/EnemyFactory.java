@@ -26,9 +26,15 @@ public class EnemyFactory {
 
         if (wave <= 4) {
             scaledHealth = baseHealth;  // Preserve HP at 1 for early waves
-        } else {
+        } else if (wave <= 40) {
             float linear_bonus = baseHealth + (wave * scalingFactor * baseHealth);
             scaledHealth = linear_bonus * (float)Math.pow(exponentialFactor, (wave - 4));
+        } else {
+            // Wave 41+ → flatten to linear growth from wave 40's health
+            // Calculate wave 40 health first:
+            float linear_bonus = baseHealth + (40 * scalingFactor * baseHealth);
+            float wave40Health = linear_bonus * (float)Math.pow(exponentialFactor, (40 - 4));
+            scaledHealth = wave40Health + (wave - 40) * 3f;  // +3 HP per wave after 40
         }
 
         int finalHealth;
@@ -37,6 +43,7 @@ public class EnemyFactory {
         } else {
             finalHealth = Math.max(1, (int)Math.ceil(scaledHealth));
         }
+
 
         float speed = enemyType.speed;
 

@@ -93,7 +93,16 @@ public class WaveManager {
     private void rewardWaveCompletion(int waveIndex) {
         int baseGold = 100; // Starting bonus for wave 1
         float scalingFactor = 5.5f; // Slightly less aggressive than 6f
-        int gold = (int)(baseGold + scalingFactor * waveIndex * waveIndex);
+        int gold;
+
+        if (waveIndex <= 30) {
+            gold = (int)(baseGold + scalingFactor * waveIndex * waveIndex);
+        } else {
+            // Calculate wave 30's gold first
+            int wave30Gold = (int)(baseGold + scalingFactor * 30 * 30);
+            // Add a linear increase for each wave beyond 30 (say +500 per wave as an example)
+            gold = wave30Gold + (waveIndex - 30) * 500;
+        }
 
         for (Entity player : engine.getEntitiesFor(Family.all(PlayerComponent.class).get())) {
             PlayerComponent pc = player.getComponent(PlayerComponent.class);
@@ -101,6 +110,7 @@ public class WaveManager {
             uiManager.updatePlayerGold(pc.playerGold);
         }
     }
+
 
 
     public boolean isWaveComplete() {
