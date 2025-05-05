@@ -30,9 +30,9 @@ public class SlownessAndPoisonSystem extends EntitySystem {
             slow.timer += deltaTime;
             poison.timer += deltaTime;
             float interval = poison.interval;
-          //  Gdx.app.log("poisontimer", String.valueOf(poison.timer));
-          //  Gdx.app.log("interval", String.valueOf(interval));
-            if(interval !=0){
+            Gdx.app.log("poisontimer", String.valueOf(poison.timer));
+            Gdx.app.log("interval", String.valueOf(interval));
+            if(interval != 0){
                 HealthComponent hp = e.getComponent(HealthComponent.class);
                 if(poison.timer >= interval){
                     hp.takeDamage(poison.dot);

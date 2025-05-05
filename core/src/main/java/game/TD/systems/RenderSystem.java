@@ -50,7 +50,6 @@ public class RenderSystem extends EntitySystem {
         this.mapManager = mapManager;
         this.waveManager = waveManager;
         this.shader = shader;
-
     }
 
 
@@ -91,48 +90,24 @@ public class RenderSystem extends EntitySystem {
         // Now start another batch for rendering entities (sprites)
         batch.begin();
 
-// ----------- Draw enemies ----------1
-
-        Color[] bonusColors = new Color[] {
-            Color.CLEAR,      // bonus 0
-            Color.WHITE,       // bonus 1
-            Color.GREEN,      // bonus 2
-            Color.BLUE,       // bonus 3
-            Color.PURPLE,     // bonus 4
-            Color.ORANGE,     // bonus 5
-            Color.RED,        // bonus 6
-            Color.GOLD,       // bonus 7 (define GOLD if not built-in)
-            Color.CYAN,       // bonus 8
-            Color.PINK        // bonus 9+
-        };
-        batch.setShader(shader);
-        shader.setUniformi("u_highlight", 0); // enemies should be highlighted statically
 
         for (Entity enemy : enemyEntities) {
             PositionComponent position = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComponent = enemy.getComponent(SpriteComponent.class);
+            EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
             if (spriteComponent != null && spriteComponent.sprite != null && waveManager != null) {
                 Sprite sprite = spriteComponent.sprite;
                 sprite.setPosition(position.position.x, position.position.y);
-
-                int wave = waveManager.getCurrentWave();
-                int bonus = (wave >= 11) ? ((wave - 11) / 10 + 1) : 0;
-                Color outlineColor = bonus < bonusColors.length ? bonusColors[bonus] : Color.PINK;
-                if (outlineColor == Color.CLEAR) {
-                    sprite.draw(batch); // just draw normally
-                    continue;
-                }
-                shader.setUniformf("u_texelSize",
-                    1f / sprite.getTexture().getWidth(),
-                    1f / sprite.getTexture().getHeight());
-
-                shader.setUniformf("u_hoverColor", outlineColor);
-                shader.setUniformi("u_highlight", 1);
-                shader.setUniformf("u_thickness", 1.5f); // Static outline
                 sprite.draw(batch);
             }
+            if (enemyComp.hitFlashTimer > 0) {
+                spriteComponent.sprite.setColor(Color.RED);
+                enemyComp.hitFlashTimer -= deltaTime;
+                if (enemyComp.hitFlashTimer <= 0) {
+                    spriteComponent.sprite.setColor(Color.WHITE);  // Reset to normal
+                }
+            }
         }
-        batch.setShader(null);
 
 // ----------- Draw bullets ----------
         for (Entity bullet : bullets) {

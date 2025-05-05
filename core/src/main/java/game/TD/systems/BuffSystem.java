@@ -87,7 +87,7 @@ public class BuffSystem extends EntitySystem {
             }
 
             baseStats.fireRate *= totalFireRateMultiplier;
-            baseStats.fireRate = Math.max(0.1f, baseStats.fireRate);
+            baseStats.fireRate = Math.max(0.2f, baseStats.fireRate);
 
             baseStats.canShootAir = canShootAir;
             baseStats.canShootTank = canShootTank;

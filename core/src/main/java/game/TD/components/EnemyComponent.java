@@ -10,6 +10,7 @@ import java.util.Set;
 public class EnemyComponent implements Component {
     private Set<Integer> bulletHits;  // To store unique Bullet IDs
     public final EnemyType type;
+    public float hitFlashTimer = 0f;
 
     public EnemyComponent(EnemyType type) {
         bulletHits = new HashSet<>();

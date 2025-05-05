@@ -336,6 +336,12 @@ public class UIManager {
                     playerSys.onTowerSell(new TowerSellEvent(sellPrice));
                 }
                 engine.removeEntity(tower);
+                if(tower.getComponent(TowerComponent.class).type == TowerType.DEPLOYER){
+                    DroneMakerComponent dmc = tower.getComponent(DroneMakerComponent.class);
+                    for(Entity drone : dmc.activeDrones){
+                        engine.removeEntity(drone);
+                    }
+                }
                 leftContainer.setVisible(false);
                 previewTowerBoxes(pc);
 

@@ -130,15 +130,18 @@ public class BulletSystem extends EntitySystem {
         switch (towerComp.type) {
             case BASIC:
                 enemyHp.takeDamage(bulletComponent.damage);
+                enemyComponent.hitFlashTimer = 0.2f;
                 break;
             case BOMBER:
                 triggerExplosion(bullet, stats.bombRadius, stats.bombDamage, stats);
+                enemyComponent.hitFlashTimer = 0.2f;
                 break;
             case SLOW:
                 triggerEffect(bullet, stats.slowMult, stats.spreadRadius, stats.duration, stats);
                 break;
             default:
                 enemyHp.takeDamage(bulletComponent.damage);
+                enemyComponent.hitFlashTimer = 0.2f;
                 break;
         }
 
@@ -248,6 +251,7 @@ public class BulletSystem extends EntitySystem {
                     if (isFlying && !stats.canShootAir) {
                         continue; // Skip if tower can't shoot air units
                     }
+                    Gdx.app.log("Interval", String.valueOf(stats.interval));
                     applySlowAndPosion(enemy,slowMult,duration,stats.poisonDmg,stats.interval);
                 }
             }
