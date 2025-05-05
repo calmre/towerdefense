@@ -7,6 +7,7 @@ import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.event.EnemyDeathEvent;
 import game.TD.event.EnemyEndEvent;
+import game.TD.event.TowerSellEvent;
 import game.TD.waves.WaveManager;
 
 public class PlayerSystem extends IteratingSystem {
@@ -52,6 +53,14 @@ public class PlayerSystem extends IteratingSystem {
             Gdx.app.log("PlayerSystem",
                 "Enemy died - gold added: " + event.goldValue +
                     " Total: " + pc.playerGold +" Wave: "+waveManager.getCurrentWave());
+        }
+    }
+    public void onTowerSell(TowerSellEvent event){
+        for (Entity player : getEntities()){
+            PlayerComponent pc = player.getComponent(PlayerComponent.class);
+            pc.playerGold += event.sellAmount;
+
+            uiManager.updatePlayerGold(pc.playerGold);
         }
     }
 
