@@ -3,9 +3,11 @@ package game.TD.systems;
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.towers.TowerStats;
@@ -19,6 +21,7 @@ public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> bullets;
     private ImmutableArray<Entity> enemies;
     private ImmutableArray<Entity> towers,drones;
+    private UIManager uiManager;
 
     @Override
     public void addedToEngine(Engine engine) {
@@ -26,6 +29,9 @@ public class BulletSystem extends EntitySystem {
         enemies = engine.getEntitiesFor(Family.all(EnemyComponent.class, PositionComponent.class).get());
         towers = engine.getEntitiesFor(Family.all(TowerComponent.class).get());
         drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
+    }
+    public void setUiManager(UIManager uiManager){
+        this.uiManager = uiManager;
     }
 
     @Override
@@ -83,15 +89,15 @@ public class BulletSystem extends EntitySystem {
         BulletComponent bulletComponent = bullet.getComponent(BulletComponent.class);
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
+        PositionComponent enemyPosition = target.getComponent(PositionComponent.class);
 
         Entity tower = bulletComponent.towerEntity;
         if (tower == null) return; // Fallback
 
         boolean isDrone = tower.getComponent(DroneComponent.class) != null;
-
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
 
-        if(isDrone){
+        if (isDrone) {
             ParentTowerComponent parent = tower.getComponent(ParentTowerComponent.class);
             towerComp = parent.parentTower.getComponent(TowerComponent.class);
         }
@@ -102,44 +108,61 @@ public class BulletSystem extends EntitySystem {
 
         if (bulletComponent == null || enemyComponent == null || enemyHp == null) return;
 
-        int bulletID = bulletComponent.bulletID; // Using getter for encapsulation
+        // --------------- PENETRATION CHECK -------------------
+
+        // If this is the same enemy we hit last time, don't apply damage again
+        if (bulletComponent.lastEnemyHit == target) {
+            return;
+        }
+
+        // Mark this enemy as the last one hit
+        bulletComponent.lastEnemyHit = target;
+
+        // --------------- DAMAGE APPLICATION ------------------
+
         boolean isArmored = enemyComponent.type.tags.contains(EnemyTag.ARMORED);
 
-        if(isArmored && !stats.canShootTank){
+        if (isArmored && !stats.canShootTank && towerComp.type != TowerType.SLOW) {
+            uiManager.showFloatingText("Blocked!", enemyPosition.position.cpy().add(new Vector2(-70, 20)), Color.ORANGE);
             bulletComponent.damage = 0;
         }
-        if (!enemyComponent.hasBulletHit(bulletID)) {
-            enemyComponent.addBulletHit(bulletID);
-            switch (towerComp.type){
-                case BASIC:
-                    enemyHp.takeDamage(bulletComponent.damage);
-                    break;
-                case BOMBER:
-                    triggerExplosion(bullet, stats.bombRadius,stats.bombDamage, stats);
-                    break;
-                case SLOW:
-                    triggerEffect(bullet,stats.slowMult,stats.spreadRadius,stats.duration,stats);
-                    break;
-                default:
-                    enemyHp.takeDamage(bulletComponent.damage);
-                    break;
-            }
-            if(enemyHp.isDead) {
-                EnemyComponent ec = target.getComponent(EnemyComponent.class);
-                PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
 
-                if (playerSystem != null) {
-                    playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
-                }
-                getEngine().removeEntity(target);
-            }
-            bulletComponent.health--;
-            if(bulletComponent.health<=0){
-                getEngine().removeEntity(bullet); // Destroy bullet on hit
-            }
+        switch (towerComp.type) {
+            case BASIC:
+                enemyHp.takeDamage(bulletComponent.damage);
+                break;
+            case BOMBER:
+                triggerExplosion(bullet, stats.bombRadius, stats.bombDamage, stats);
+                break;
+            case SLOW:
+                triggerEffect(bullet, stats.slowMult, stats.spreadRadius, stats.duration, stats);
+                break;
+            default:
+                enemyHp.takeDamage(bulletComponent.damage);
+                break;
+        }
 
+        // --------------- KILL CHECK ------------------
+
+        if (enemyHp.isDead) {
+            EnemyComponent ec = target.getComponent(EnemyComponent.class);
+            PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+
+            if (playerSystem != null) {
+                playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
+            }
+            getEngine().removeEntity(target);
+        }
+
+        // --------------- PENETRATION REDUCTION ------------------
+
+        bulletComponent.health--;
+
+        if (bulletComponent.health <= 0) {
+            getEngine().removeEntity(bullet); // Bullet destroyed
         }
     }
+
 
     private boolean checkCollision(Entity bullet, Entity enemy) {
         PositionComponent bulletPos = bullet.getComponent(PositionComponent.class);

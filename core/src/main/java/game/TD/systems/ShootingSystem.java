@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.projectiles.BulletFactory;
@@ -25,6 +26,7 @@ public class ShootingSystem extends EntitySystem {
     private ImmutableArray<Entity> towers,drones;
     private final TowerTrackingSystem towerTrackingSystem;
     private final Set<Entity> ricochetKilled = new HashSet<>(); // put this in your system class
+    private UIManager uiManager;
 
 
     public ShootingSystem(TowerTrackingSystem towerTrackingSystem) {
@@ -279,7 +281,10 @@ public class ShootingSystem extends EntitySystem {
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
                 int damage = stats.damage;
-                if(isFlying && !stats.canShootAir || isArmored && !stats.canShootTank) continue;
+                if(isFlying && !stats.canShootAir || isArmored && !stats.canShootTank){
+                    uiManager.showFloatingText("Blocked!",ePos.position.cpy().add(new Vector2(-70,20)),Color.ORANGE);
+                    continue;
+                }
                 eHealth.takeDamage(damage);
                 if (eHealth.isDead){
                     PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
@@ -425,7 +430,10 @@ public class ShootingSystem extends EntitySystem {
                 boolean isArmored = enemyComp.type.tags.contains(EnemyTag.ARMORED);
                 boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
                 if (distance <= range + hitbox.radius) {
-                	if (isArmored && !stats.canShootTank || isFlying && !stats.canShootAir) continue;
+                	if (isArmored && !stats.canShootTank || isFlying && !stats.canShootAir){
+                        uiManager.showFloatingText("Blocked!",enemyPos.position.cpy().add(new Vector2(-70,20)),Color.ORANGE);
+                        continue;
+                    }
                     enemyHealth.takeDamage(explosionDamage);
                     if (enemyHealth.isDead) {
                         PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
@@ -441,7 +449,9 @@ public class ShootingSystem extends EntitySystem {
         towerComp.resetFireTimer();
     }
 
-
+    public void setUIManager(UIManager uiManager){
+        this.uiManager = uiManager;
+    }
 
 
 

@@ -157,6 +157,7 @@ public class TowerStats {
         this.poisonDmg = other.poisonDmg;
         this.duration = other.duration;
         this.maxDrones = other.maxDrones;
+        this.price = other.price;
     }
 
     public TowerStats copy() {

@@ -91,7 +91,9 @@ public class WaveManager {
     }
 
     private void rewardWaveCompletion(int waveIndex) {
-        int gold = (int)(120 + waveIndex * waveIndex * 6f);
+        int baseGold = 100; // Starting bonus for wave 1
+        float scalingFactor = 5.5f; // Slightly less aggressive than 6f
+        int gold = (int)(baseGold + scalingFactor * waveIndex * waveIndex);
 
         for (Entity player : engine.getEntitiesFor(Family.all(PlayerComponent.class).get())) {
             PlayerComponent pc = player.getComponent(PlayerComponent.class);

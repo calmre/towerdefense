@@ -1,5 +1,6 @@
 package game.TD;
 
+import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
@@ -19,10 +20,13 @@ import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
+import game.TD.event.TowerSellEvent;
+import game.TD.systems.PlayerSystem;
 import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveManager;
 
 public class UIManager {
+    private final Engine engine; // Add at the top
 
     private Stage uiStage;
     private BitmapFont font;
@@ -48,10 +52,12 @@ public class UIManager {
     private Table waveTable;
     //LOWER RIGHT PANEL
     private TextButton upgradeButton;
+    private PlayerComponent pc;
 
 
 
-    public UIManager(WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
+    public UIManager(Engine engine,WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
+        this.engine = engine;
         this.waveManager = waveManager;
         this.uiStage = new Stage(new ScreenViewport());
         this.font = font;
@@ -94,7 +100,7 @@ public class UIManager {
         goldLabel = new Label(null, skin);
         healthLabel = new Label(null, skin);
 
-        PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
+        pc = playerEntity.getComponent(PlayerComponent.class);
 
         goldLabel.setText("Gold: " + pc.playerGold);
         healthLabel.setText("HP: " + pc.playerHealth);
@@ -214,7 +220,7 @@ public class UIManager {
                             new Vector2(
                                 buttonPos.x + towerBox.getWidth()/2,
                                 buttonPos.y + towerBox.getHeight()
-                            ));
+                            ),Color.RED);
                     }
                 }
             });
@@ -324,23 +330,26 @@ public class UIManager {
         sellButton.addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y){
-                PlayerSystem playerSys = getEngine().getSystem(PlayerSystem.class);
+
+                PlayerSystem playerSys = engine.getSystem(PlayerSystem.class);
                 if(playerSys != null){
-                    palyerSys.onTowerSell(new TowerSellEvent(sellPrice));
+                    playerSys.onTowerSell(new TowerSellEvent(sellPrice));
                 }
-                getEngine().removeEntity(tower);
+                engine.removeEntity(tower);
+                leftContainer.setVisible(false);
+                previewTowerBoxes(pc);
+
             }
 
 
         });
-
     }
 
-    public void showFloatingText(String message, Vector2 position) {
+    public void showFloatingText(String message, Vector2 position, Color color) {
         FloatingText text = new FloatingText(
             message,
             font,
-            Color.RED,
+            color,
             position
         );
         uiStage.addActor(text);
@@ -352,6 +361,8 @@ public class UIManager {
 
         towerComp.level = nextLevel;
         towerComp.stats = TowerUpgradeTable.getStats(towerComp.type,nextLevel);
+
+        towerComp.originalStats = towerComp.stats.copy();
 
         if(towerComp.type == TowerType.DEPLOYER){
             updateDroneRanges(tower);

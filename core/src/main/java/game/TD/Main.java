@@ -83,10 +83,12 @@ public class Main extends ApplicationAdapter{
         engine.addSystem(new SlownessAndPoisonSystem());
         engine.addSystem(new EnemyHitResetSystem());
         engine.addSystem(new WaypointSystem());
-        engine.addSystem(new BulletSystem());
+        BulletSystem bulletSys = new BulletSystem();
+        engine.addSystem(bulletSys);
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
-        engine.addSystem(new ShootingSystem(towerTrackingSystem));
+        ShootingSystem shootSys = new ShootingSystem(towerTrackingSystem);
+        engine.addSystem(shootSys);
         engine.addSystem(new BuffSystem());
 
 
@@ -118,8 +120,11 @@ public class Main extends ApplicationAdapter{
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
         waveManager = new WaveManager(engine, waves,map);
-        uiManager = new UIManager(waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
+        uiManager = new UIManager(engine,waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         waveManager.setUIManager(uiManager);
+        bulletSys.setUiManager(uiManager);
+        shootSys.setUIManager(uiManager);
+
 
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine,player));

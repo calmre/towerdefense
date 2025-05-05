@@ -17,9 +17,27 @@ public class EnemyFactory {
 
     public static Entity createEnemy(int wave, EnemyType enemyType, List<Vector2> path) {
         TextureRegion texture = ATLAS.findRegion(enemyType.spriteName);
-        //Gdx.app.log("", String.valueOf(wave));
-        int bonus = (wave >= 11) ? ((wave - 11) / 10 + 1) : 0;
-        float health = enemyType.health + bonus;
+
+        float baseHealth = enemyType.health;
+        float scalingFactor = 0.12f; // gentler growth for smoother scaling
+        float exponentialFactor = 1.035f;  // softer exponential curve
+
+        float scaledHealth;
+
+        if (wave <= 4) {
+            scaledHealth = baseHealth;  // Preserve HP at 1 for early waves
+        } else {
+            float linear_bonus = baseHealth + (wave * scalingFactor * baseHealth);
+            scaledHealth = linear_bonus * (float)Math.pow(exponentialFactor, (wave - 4));
+        }
+
+        int finalHealth;
+        if (scaledHealth < 3) {
+            finalHealth = Math.max(1, Math.round(scaledHealth));
+        } else {
+            finalHealth = Math.max(1, (int)Math.ceil(scaledHealth));
+        }
+
         float speed = enemyType.speed;
 
         Entity enemy = new Entity();
@@ -43,11 +61,10 @@ public class EnemyFactory {
         enemy.add(new DirectionComponent(direction));
         enemy.add(new VelocityComponent(speed));
         enemy.add(new WaypointComponent(path));
-        enemy.add(new HealthComponent(health));
+        enemy.add(new HealthComponent(finalHealth));
         enemy.add(new EnemyComponent(enemyType)); // we'll add this next
         enemy.add(new HitboxComponent(50f));
         //enemy.add(new SpawnWaveComponent(currentWaveIndex));
-
 
         return enemy;
     }

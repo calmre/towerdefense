@@ -5,7 +5,7 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "BASIC", "count": 5, "spawnInterval": 1 }
+          { "type": "BASIC", "count": 20, "spawnInterval": 0.7}
         ],
         "betweenTypes": 1
       }
@@ -17,7 +17,7 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "BASIC", "count": 8, "spawnInterval": 1 }
+          { "type": "BASIC", "count": 25, "spawnInterval": 0.7 }
         ],
         "betweenTypes": 1
       }
@@ -31,10 +31,13 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "BASIC", "count": 10, "spawnInterval": 0.8 },
-          { "type": "FAST", "count": 2, "spawnInterval": 1 }
+          { "type": "BASIC", "count": 10, "spawnInterval": 0.7 },
+          { "type": "FAST", "count":  2, "spawnInterval": 1.5},
+          { "type": "BASIC", "count": 10, "spawnInterval": 0.7 },
+          { "type": "FAST", "count":  2, "spawnInterval": 1.5},
+          { "type": "BASIC", "count": 10, "spawnInterval": 0.7 }
         ],
-        "betweenTypes": 1
+        "betweenTypes": 0.7
       }
     ]
   },
@@ -49,7 +52,7 @@
           { "type": "BASIC", "count": 12, "spawnInterval": 0.3 },
           { "type": "FAST", "count": 3, "spawnInterval": 1 }
         ],
-        "betweenTypes": 1
+        "betweenTypes": 0
       }
     ]
   },
@@ -83,7 +86,6 @@
       }
     ]
   },
-
 
   {
     "waveNumber": 7,

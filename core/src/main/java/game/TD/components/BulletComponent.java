@@ -3,6 +3,9 @@ import com.badlogic.ashley.core.Component;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.math.Vector2;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class BulletComponent implements Component {
     public int bulletID;
     public float damage; // Damage per shot
@@ -10,6 +13,9 @@ public class BulletComponent implements Component {
     public boolean isActive = true;
     public Vector2 startPosition = new Vector2();; // Store the initial position
     public float maxRange;
+    public Entity lastEnemyHit = null;
+
+
     // NEW flag
 
     public int shotID;
