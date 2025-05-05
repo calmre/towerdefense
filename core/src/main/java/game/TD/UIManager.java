@@ -32,6 +32,7 @@ public class UIManager {
     private ImmutableArray<Entity> towers;
 
     private TextButton targetingModeButton;
+    private TextButton sellButton;
     private TowerType towerType;
     public Table left;
     public Table leftContainer;
@@ -103,6 +104,7 @@ public class UIManager {
         towerNameLabel = new Label(null, skin);
         levelLabel = new Label(null, skin);
         targetingModeButton = new TextButton(null, defaultStyle);
+        sellButton = new TextButton("Sell Tower", defaultStyle);
 
         playerStats.add(goldLabel).width(180).height(60).padRight(2);
         playerStats.add(healthLabel).width(180).height(60).padRight(2);
@@ -116,6 +118,8 @@ public class UIManager {
         leftContainer.add(upgradeButton).width(180).height(60).padTop(2);
         leftContainer.row();
         leftContainer.add(targetingModeButton).width(180).height(60).padTop(2);
+        leftContainer.row();
+        leftContainer.add(sellButton).width(180).height(60).padTop(2);
 
         leftContainer.setVisible(false);
 
@@ -301,8 +305,7 @@ public class UIManager {
         leftContainer.setVisible(true);
 
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
-
-
+        int sellPrice = towerComp.stats.price/ 2;
 
         levelLabel.setText("Level: "+towerComp.level);
         towerNameLabel.setText("Tower: "+ towerComp.type.toString());
@@ -317,6 +320,19 @@ public class UIManager {
             }
         });
 
+        sellButton.clearListeners();
+        sellButton.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y){
+                PlayerSystem playerSys = getEngine().getSystem(PlayerSystem.class);
+                if(playerSys != null){
+                    palyerSys.onTowerSell(new TowerSellEvent(sellPrice));
+                }
+                getEngine().removeEntity(tower);
+            }
+
+
+        });
 
     }
 
