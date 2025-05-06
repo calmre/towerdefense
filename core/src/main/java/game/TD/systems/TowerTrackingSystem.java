@@ -77,7 +77,14 @@ public class TowerTrackingSystem extends EntitySystem {
         TargetingMode mode = towerComp.targetingMode; // from your component
         TargetingStrategy strategy = TargetingStrategyFactory.getStrategy(mode);
         assert strategy != null;
-        Entity target = strategy.selectTarget(towerPos.position.cpy().add(width / 2, height / 2), stats.range, stats, enemies);
+
+        Entity target = null;
+        if(entity.getComponent(DroneComponent.class) != null){
+            target = strategy.selectTarget(towerPos.position.cpy().add(width / 2, height / 2), stats.range*0.8f, stats, enemies);
+        }else{
+            target = strategy.selectTarget(towerPos.position.cpy().add(width / 2, height / 2), stats.range, stats, enemies);
+        }
+
         towerComp.setTargetEnemy(target);
 
         if (towerComp.previousHighlight != null && towerComp.previousHighlight != target) {

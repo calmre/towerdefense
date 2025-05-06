@@ -1,9 +1,11 @@
 package game.TD.entities.projectiles;
 
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.bullet.Bullet;
 import com.badlogic.gdx.utils.Pool;
 import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
@@ -24,6 +26,9 @@ public class BulletFactory {
     }
 
     private Entity createNewBullet() {
+        Gdx.app.log("EntityAddDebug", "Trying to add entity: bullet");
+
+
         Entity bullet = new Entity();
 
         // One-time setup — these components are always present.
@@ -36,17 +41,20 @@ public class BulletFactory {
         bullet.add(new SpriteComponent(sprite));
         bullet.add(new PositionComponent());
 
+
         return bullet;
     }
 
     public Entity obtainBullet(float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
         Entity bullet = bulletPool.obtain();
+        bullet.getComponent(BulletComponent.class).lastEnemyHit = null;
         resetBullet(bullet, x, y, speed, direction, stats, shotID);
         return bullet;
     }
 
     public void freeBullet(Entity bullet) {
         bulletPool.free(bullet);
+        bullet.getComponent(BulletComponent.class).lastEnemyHit = null;
     }
 
     private void resetBullet(Entity bullet, float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {

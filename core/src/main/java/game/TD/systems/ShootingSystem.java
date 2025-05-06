@@ -16,6 +16,7 @@ import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.event.EnemyDeathEvent;
+import game.TD.utils.EnemyUtil;
 import game.TD.utils.ShotIDGenerator;
 
 import java.util.HashSet;
@@ -209,14 +210,21 @@ public class ShootingSystem extends EntitySystem {
             Vector2 spawnPos = new Vector2(towerPos.center).add(lateralOffset);
 
             int shotID = ShotIDGenerator.generateShotID();
+
             Entity bullet = bulletFactory.obtainBullet( // note: bulletFactory is now an instance, not static
                 spawnPos.x, spawnPos.y,
                 BULLET_SPEED, spreadDir,
                 stats,
                 shotID
             );
+            if (!getEngine().getEntities().contains(bullet, true)) {
+                getEngine().addEntity(bullet);
+            } else {
+                Gdx.app.error("EntityAddError", "Tried to add an already registered bullet: " + bullet);
+                throw new IllegalStateException("Duplicate bullet entity add!");
+            }
 
-            getEngine().addEntity(bullet);
+            //getEngine().addEntity(bullet);
             bullet.getComponent(BulletComponent.class).towerEntity = tower;
         }
         if (droneComp != null){
@@ -293,12 +301,7 @@ public class ShootingSystem extends EntitySystem {
                 eHealth.takeDamage(damage);
                 eComp.hitFlashTimer = 0.2f;
                 if (eHealth.isDead){
-                    PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-                    if (playerSystem != null) {
-                        playerSystem.onEnemyDeath(new EnemyDeathEvent(eComp.type, eComp.type.gold));
-                    }
-                    getEngine().removeEntity(enemy);
-                    enemyFactory.freeEnemy(enemy);
+                    EnemyUtil.killEnemy(enemy, getEngine(), enemyFactory);
                 }
             }
         }
@@ -318,15 +321,7 @@ public class ShootingSystem extends EntitySystem {
         enemyComp.hitFlashTimer = 0.2f;
 
         if (enemyHealth.isDead) {
-            EnemyComponent ec = targetEnemy.getComponent(EnemyComponent.class);
-            PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-            if (playerSystem != null) {
-                playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
-            }
-
-            getEngine().removeEntity(targetEnemy);
-            enemyFactory.freeEnemy(targetEnemy);
-
+            EnemyUtil.killEnemy(targetEnemy, getEngine(), enemyFactory);
         }
         performRicochet(targetEnemy, towerComp);
 
@@ -389,15 +384,7 @@ public class ShootingSystem extends EntitySystem {
 
             // If the enemy is dead, add it to ricochetKilled (don't remove it yet)
             if (targetHealth.isDead && !ricochetKilled.contains(closest)) {
-                EnemyComponent ec = closest.getComponent(EnemyComponent.class);
-                PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-                if (playerSystem != null) {
-                    playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
-                }
-                ricochetKilled.add(closest); // Mark it as "killed" for ricochet tracking
-                getEngine().removeEntity(closest);
-                enemyFactory.freeEnemy(closest);
-                // Optional: You can remove the enemy from the game here if desired
+                EnemyUtil.killEnemy(closest,getEngine(),enemyFactory);
             }
 
             // Recursively ricochet to the next closest enemy, even if this one is dead
@@ -450,12 +437,7 @@ public class ShootingSystem extends EntitySystem {
                     enemyHealth.takeDamage(explosionDamage);
                     enemyComp.hitFlashTimer = 0.2f;
                     if (enemyHealth.isDead) {
-                        PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-                        if (playerSystem != null) {
-                            playerSystem.onEnemyDeath(new EnemyDeathEvent(enemyComp.type, enemyComp.type.gold));
-                        }
-                        getEngine().removeEntity(enemy);
-                        enemyFactory.freeEnemy(enemy);
+                        EnemyUtil.killEnemy(enemy, getEngine(), enemyFactory);
                     }
                 }
             }

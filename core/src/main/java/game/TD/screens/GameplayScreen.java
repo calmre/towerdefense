@@ -131,9 +131,11 @@ public class GameplayScreen implements Screen {
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
-        EnemyFactory enemyFactory = new EnemyFactory();
+        EnemyFactory enemyFactory = new EnemyFactory(engine);
         waveManager = new WaveManager(engine,enemyFactory,waves,map);
         uiManager = new UIManager(engine,waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
+        engine.addSystem(new CleanupSystem(enemyFactory));
+
         waveManager.setUIManager(uiManager);
         bulletSys.setUiManager(uiManager);
         bulletSys.setBulletFactory(bulletFactory);
@@ -173,13 +175,14 @@ public class GameplayScreen implements Screen {
 
         // Let the engine handle all rendering (including map)
         float deltaTime = Gdx.graphics.getDeltaTime();
+        waveManager.update(deltaTime);
+
         engine.update(deltaTime);
 
         // Update and draw UI element
         uiManager.update(deltaTime);
 
         // Handle enemy spawning and wave updates
-        waveManager.update(deltaTime);
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && waveManager.isWaveComplete()) {
             waveManager.startNextWave();

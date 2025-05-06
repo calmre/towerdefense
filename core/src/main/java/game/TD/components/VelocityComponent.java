@@ -5,8 +5,10 @@ public class VelocityComponent implements Component {
     public float speed;
     public float originalSpeed;
 
-    public VelocityComponent() {}
-
+    public VelocityComponent() {
+        speed = 0;
+        originalSpeed = 0;
+    }
     public VelocityComponent(float speed) {
         this.speed = speed;
         this.originalSpeed = speed;

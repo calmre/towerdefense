@@ -1,5 +1,6 @@
 package game.TD.entities.enemies;
 
+import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -18,8 +19,9 @@ public class EnemyFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/enemy.atlas"));
 
     private final Pool<Entity> enemyPool;
-
-    public EnemyFactory() {
+    private Engine engine;
+    public EnemyFactory(Engine engine) {
+        this.engine = engine;
         enemyPool = new Pool<Entity>() {
             @Override
             protected Entity newObject() {
@@ -53,13 +55,25 @@ public class EnemyFactory {
     public Entity obtainEnemy(int wave, EnemyType enemyType, List<Vector2> path) {
         Entity enemy = enemyPool.obtain();
         resetEnemy(enemy, wave, enemyType, path);
+
+        if (engine.getEntities().contains(enemy, true)) {
+            Gdx.app.error("EnemyFactory", "OBTAINED ENEMY STILL IN ENGINE: " + enemy);
+        } else {
+            Gdx.app.log("EnemyFactory", "Obtained clean enemy: " + enemy);
+        }
         return enemy;
     }
 
     // 3️⃣ Public method to free an enemy back to the pool
     public void freeEnemy(Entity enemy) {
+        if (engine.getEntities().contains(enemy, true)) {
+            Gdx.app.error("EnemyFactory", "WARNING: freeing enemy that is still registered in the engine! " + enemy);
+        } else {
+            Gdx.app.log("EnemyFactory", "Freeing a CLEAN enemy: " + enemy);
+        }
         enemyPool.free(enemy);
     }
+
 
     // 4️⃣ Reset the enemy fields for each spawn
     private void resetEnemy(Entity enemy, int wave, EnemyType enemyType, List<Vector2> path) {
@@ -85,7 +99,10 @@ public class EnemyFactory {
         enemy.getComponent(DirectionComponent.class).direction.set(direction);
 
         // --- Speed ---
-        enemy.getComponent(VelocityComponent.class).speed = enemyType.speed;
+
+        VelocityComponent velocity = enemy.getComponent(VelocityComponent.class);
+        velocity.speed = enemyType.speed;
+        velocity.originalSpeed = enemyType.speed;
 
         // --- Waypoints ---
         WaypointComponent waypointComp = enemy.getComponent(WaypointComponent.class);

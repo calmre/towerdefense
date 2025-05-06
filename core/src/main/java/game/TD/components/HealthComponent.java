@@ -12,6 +12,8 @@ public class HealthComponent implements Component {
     public boolean isDead = false;
 
     public Set<Integer> hitByBulletIDs = new HashSet<>();
+    public boolean markedForRemoval = false;
+
     public HealthComponent (){}
 
     public HealthComponent(float health) {
@@ -19,6 +21,7 @@ public class HealthComponent implements Component {
     }
 
     public void takeDamage(float damage) {
+
         health -= damage;
         if (health <= 0) {
             isDead = true;

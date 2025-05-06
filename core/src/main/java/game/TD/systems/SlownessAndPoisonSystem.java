@@ -9,6 +9,7 @@ import com.badlogic.gdx.Gdx;
 import game.TD.components.*;
 import game.TD.entities.enemies.EnemyFactory;
 import game.TD.event.EnemyDeathEvent;
+import game.TD.utils.EnemyUtil;
 
 public class SlownessAndPoisonSystem extends EntitySystem {
     private ImmutableArray<Entity> entities;
@@ -33,6 +34,7 @@ public class SlownessAndPoisonSystem extends EntitySystem {
             EnemyComponent ec = e.getComponent(EnemyComponent.class);
             // Apply slowed speed
             float originalSpeed = vel.originalSpeed; // You should store this somewhere
+            Gdx.app.log("ApplyingSLow", String.valueOf(slow.slowMultiplier));
             vel.speed = originalSpeed * slow.slowMultiplier;
 
             slow.timer += deltaTime;
@@ -46,19 +48,13 @@ public class SlownessAndPoisonSystem extends EntitySystem {
                     ec.hitFlashTimer = 0.2f;
                     poison.resetTimer();
                 }
-                if(hp.health == 0){
+                if(hp.health <= 0){
                     hp.isDead = true;
                 }
                 if(hp.isDead){
-                    PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-                    if (playerSystem != null) {
-                        playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
-                    }
-                    getEngine().removeEntity(e);
-                    enemyFactory.freeEnemy(e);
+                    EnemyUtil.killEnemy(e,getEngine(),enemyFactory);
                 }
             }
-
 
             if (slow.timer >= slow.duration) {
                 vel.speed = originalSpeed;

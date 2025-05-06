@@ -160,8 +160,6 @@ public class UIManager {
         previewTowerBoxes(pc);
 
 
-
-
         uiStage.addActor(rightPanel);
         //Right Panel END
 

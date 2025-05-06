@@ -19,6 +19,8 @@ public class TowerFactory {
     private static final TextureAtlas ATLAS = new TextureAtlas(Gdx.files.internal("atlas/towers.atlas"));
 
     public static Entity createTower(TowerType type, int level, TargetingMode targetingMode, float x, float y) {
+        Gdx.app.log("EntityAddDebug", "Trying to add entity: tower");
+
         Entity tower = new Entity();
 
 

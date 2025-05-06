@@ -5,7 +5,9 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "FAST", "count": 1, "spawnInterval": 0.7}
+          { "type": "FAST", "count": 100, "spawnInterval": 0.1},
+          { "type": "FAST", "count": 30, "spawnInterval": 0.7}
+
         ],
         "betweenTypes": 1
       }
@@ -15,9 +17,9 @@
     "waveNumber": 2,
     "paths": [
       {
-        "path": "path1",
+        "path": "testPath",
         "enemies": [
-          { "type": "BASIC", "count": 25, "spawnInterval": 0.7 }
+          { "type": "FAST", "count": 25, "spawnInterval": 0.7 }
         ],
         "betweenTypes": 1
       }
@@ -29,7 +31,7 @@
     "waveNumber": 3,
     "paths": [
       {
-        "path": "path1",
+        "path": "testPath",
         "enemies": [
           { "type": "BASIC", "count": 10, "spawnInterval": 0.7 },
           { "type": "FAST", "count":  2, "spawnInterval": 1.5},
@@ -47,7 +49,7 @@
     "waveNumber": 4,
     "paths": [
       {
-        "path": "path1",
+        "path": "testPath",
         "enemies": [
           { "type": "BASIC", "count": 12, "spawnInterval": 0.3 },
           { "type": "FAST", "count": 3, "spawnInterval": 1 }

@@ -54,6 +54,10 @@ public class DronePlacementSystem extends IteratingSystem {
             dpc.requestPlacement = false;
             activeDronePositions.add(bestPosition);
             dmc.droneGrid.add(bestPosition); // Update this tower's grid
+        }else{
+            Gdx.app.log("DronePlacement", "No valid position found. Refreshing all drone positions...");
+            refreshDronePositions(entity);
+
         }
     }
 
@@ -74,8 +78,7 @@ public class DronePlacementSystem extends IteratingSystem {
             if (doesDroneOverlapAnyZone(candidate)) {
                 continue;
             }
-
-            float droneRange = range * 0.8f; // 80% RANGE OF PARENT TOWER
+            float droneRange = range*0.8f;
             float score = calculateZoneCoverageScore(candidate, nonBuildZones,droneRange);
 
             if (score > 0 && score > bestScore) {
@@ -313,11 +316,40 @@ public class DronePlacementSystem extends IteratingSystem {
         dmc.droneGrid.add(snappedPos);
     }
 
-    /*public void resetPlacement() {
-        spatialGrid.clear();
+    public void refreshDronePositions(Entity parentTower) {
+        DroneMakerComponent dmc = parentTower.getComponent(DroneMakerComponent.class);
+        PositionComponent pc = parentTower.getComponent(PositionComponent.class);
+        TowerComponent tc = parentTower.getComponent(TowerComponent.class);
+
+        TowerStats stats = TowerUpgradeTable.getStats(tc.type, tc.level);
+
+        // Step 1: Clear old data
+        dmc.droneGrid.clear();
         activeDronePositions.clear();
-        Gdx.app.debug("DronePlacement", "Cleared all drone positions");
-    }*/
+        for (Entity drone : dmc.activeDrones) {
+            getEngine().removeEntity(drone);  // Also remove from engine
+        }
+        dmc.activeDrones.clear();
+
+        // Step 2: Recalculate new positions and request placement for max drones
+        for (int i = 0; i < stats.maxDrones; i++) {
+            Vector2 bestPosition = findOptimalDronePosition(
+                pc.center,
+                stats.range,
+                dmc.droneGrid
+            );
+            if (bestPosition != null) {
+                dmc.droneGrid.add(bestPosition);
+                activeDronePositions.add(bestPosition);
+                // TODO: Actually spawn the drone at this position
+                // You probably have a DroneFactory or similar
+            } else {
+                Gdx.app.log("DronePlacement", "Could not find enough valid positions for all drones.");
+                break; // Stop trying
+            }
+        }
+    }
+
 
 }
 

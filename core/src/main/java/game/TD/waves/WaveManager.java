@@ -3,6 +3,7 @@ package game.TD.waves;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.MapManager;
@@ -89,7 +90,12 @@ public class WaveManager {
 
         EnemyType type = EnemyType.valueOf(enemyType.toUpperCase());
         Entity enemy = enemyFactory.obtainEnemy(currentWaveIndex, type, path);
-        engine.addEntity(enemy);
+        if (!engine.getEntities().contains(enemy, true)) {
+            engine.addEntity(enemy);
+        } else {
+            Gdx.app.error("WaveManager", "Enemy already registered: " + enemy);
+            throw new IllegalStateException("Duplicate enemy add!");
+        }
     }
 
     private void rewardWaveCompletion(int waveIndex) {

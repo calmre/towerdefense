@@ -18,6 +18,7 @@ import game.TD.MapManager;
 import game.TD.TowerPreviewHandler;
 import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
+import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.waves.WaveManager;
 
@@ -30,7 +31,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,shapes,highlights,drones;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,highlights,drones;
     private TowerPreviewHandler towerPreviewHandler;
     private TiledMapTileLayer currentVisibleLayer;
     private MapManager mapManager;
@@ -63,7 +64,6 @@ public class RenderSystem extends EntitySystem {
         explosions = engine.getEntitiesFor(Family.all(ExplosionEffectComponent.class).get());
         bullets = engine.getEntitiesFor(Family.all(PositionComponent.class, SpriteComponent.class, BulletComponent.class).get());
         lasers = engine.getEntitiesFor(Family.all(LaserEffectComponent.class).get());
-        shapes = engine.getEntitiesFor(Family.all(ShapeComponent.class).get());
         highlights = engine.getEntitiesFor(Family.all(HighlightComponent.class).get());
         drones = engine.getEntitiesFor(Family.all(DroneComponent.class).get());
     }
@@ -92,6 +92,9 @@ public class RenderSystem extends EntitySystem {
 
 
         for (Entity enemy : enemyEntities) {
+            if (!getEngine().getEntities().contains(enemy, true)) continue;  // SKIP removed enemies
+
+
             PositionComponent position = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComponent = enemy.getComponent(SpriteComponent.class);
             EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
@@ -149,7 +152,6 @@ public class RenderSystem extends EntitySystem {
 
             if (spriteComponent != null && spriteComponent.sprite != null) {
                 boolean shouldHighlight = (hc != null && (hc.isHovered || tower.getComponent(SelectedTowerComponent.class) != null));
-
                 if (!shouldHighlight) {
                     Sprite sprite = spriteComponent.sprite;
                     sprite.setPosition(position.position.x, position.position.y);
@@ -170,6 +172,8 @@ public class RenderSystem extends EntitySystem {
             SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
             HighlightComponent hc = tower.getComponent(HighlightComponent.class);
             ShapeComponent sc = tower.getComponent(ShapeComponent.class);
+
+
             if (spriteComponent != null && spriteComponent.sprite != null && hc != null) {
                 boolean isSelected = tower.getComponent(SelectedTowerComponent.class) != null;
                 boolean shouldHighlight = (hc.isHovered || isSelected);
@@ -192,12 +196,40 @@ public class RenderSystem extends EntitySystem {
 
                     sprite.draw(batch);
                 }
+
             }
         }
 
         batch.setShader(null);
         batch.end();
 
+        //THIRD PASS FOR RANGE-------------------------
+
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        for(Entity tower : towerEntities){
+
+            PositionComponent position = tower.getComponent(PositionComponent.class);
+            TowerComponent tc = tower.getComponent(TowerComponent.class);
+            float range = TowerUpgradeTable.getStats(tc.type,tc.level).range;
+            if(tower.getComponent(SelectedTowerComponent.class) != null){
+                Gdx.app.log("", String.valueOf(tc.range));
+                shapeRenderer.setColor(0, 0, 1, 0.1f);
+                shapeRenderer.circle(position.center.x, position.center.y, range);
+                if(tc.type == TowerType.DEPLOYER){
+                    DroneMakerComponent dmc = tower.getComponent(DroneMakerComponent.class);
+                    for(Entity drone : dmc.activeDrones){
+                        PositionComponent dronePos = drone.getComponent(PositionComponent.class);
+                        shapeRenderer.circle(dronePos.center.x,dronePos.center.y,range*0.8f);
+                    }
+                }
+            }
+        }
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         // Handle explosions and lasers
         updateExplosionsAndLasers(deltaTime);
@@ -213,6 +245,9 @@ public class RenderSystem extends EntitySystem {
         //renderCircle();
         batch.end();
 
+    }
+
+    private void renderTowerRange(){
 
     }
 
@@ -277,50 +312,8 @@ public class RenderSystem extends EntitySystem {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    private void renderCircle(){
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(0, 0, 1, 0.1f);
-
-        for (Entity circle : shapes) {
-            ShapeComponent cir = circle.getComponent(ShapeComponent.class);
-            shapeRenderer.circle(cir.center.x, cir.center.y, cir.radius);
-            shapeRenderer.circle(cir.center.x, cir.center.y, cir.range);
-        }
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
-    }
 
 
-    private void renderTowerRange() {
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(0, 0, 1, 0.1f);
-
-        for (Entity tower : towerEntities) {
-            PositionComponent pos = tower.getComponent(PositionComponent.class);
-            TowerComponent towerComponent = tower.getComponent(TowerComponent.class);
-            SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
-            TowerStats stats = towerComponent.stats;
-            float w = spriteComponent.sprite.getWidth();
-            float h = spriteComponent.sprite.getHeight();
-            float cx = pos.position.x + w / 2;
-            float cy = pos.position.y + h / 2;
-
-            shapeRenderer.circle(cx, cy, stats.range);
-            shapeRenderer.rect(pos.position.x, pos.position.y, w, h);
-
-        }
-
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
-    }
 
     private void renderHitbox() {
 
@@ -359,18 +352,6 @@ public class RenderSystem extends EntitySystem {
         shapeRenderer.end();
 
     }
-        private void renderCandidates() {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(Color.RED);
-            for (Entity candidate : shapes) {
-                ShapeComponent pos = candidate.getComponent(ShapeComponent.class);
-                shapeRenderer.rect(pos.center.x, pos.center.y,2,2);
-            }
-            shapeRenderer.end();
-        }
-
 
         private void renderBulletHitbox() {
         shapeRenderer.setProjectionMatrix(camera.combined);

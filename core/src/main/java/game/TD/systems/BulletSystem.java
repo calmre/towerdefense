@@ -16,6 +16,7 @@ import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.event.EnemyDeathEvent;
+import game.TD.utils.EnemyUtil;
 
 import static game.TD.entities.towers.TowerType.BASIC;
 
@@ -88,6 +89,7 @@ public class BulletSystem extends EntitySystem {
             if (isOutOfRange(bulletPos.position, bulletComp)) {
                 engine.removeEntity(bullet);
                 bulletFactory.freeBullet(bullet);
+
             }
         }
     }
@@ -97,6 +99,8 @@ public class BulletSystem extends EntitySystem {
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
         PositionComponent enemyPosition = target.getComponent(PositionComponent.class);
+
+        if (enemyHp.isDead) return;
 
         Entity tower = bulletComponent.towerEntity;
         if (tower == null) return; // Fallback
@@ -117,12 +121,10 @@ public class BulletSystem extends EntitySystem {
 
         // --------------- PENETRATION CHECK -------------------
 
-        // If this is the same enemy we hit last time, don't apply damage again
         if (bulletComponent.lastEnemyHit == target) {
             return;
         }
 
-        // Mark this enemy as the last one hit
         bulletComponent.lastEnemyHit = target;
 
         // --------------- DAMAGE APPLICATION ------------------
@@ -136,14 +138,17 @@ public class BulletSystem extends EntitySystem {
 
         switch (towerComp.type) {
             case BASIC:
+                Gdx.app.log("Hp before", String.valueOf(enemyHp.health));
                 enemyHp.takeDamage(bulletComponent.damage);
                 enemyComponent.hitFlashTimer = 0.2f;
+                Gdx.app.log("Hp after", String.valueOf(enemyHp.health));
+
                 break;
             case BOMBER:
                 triggerExplosion(bullet, bulletComponent.bombRadius, bulletComponent.bombDamage, stats);
                 break;
             case SLOW:
-                Gdx.app.log("Interval", String.valueOf( bulletComponent.poisonInterval));
+                Gdx.app.log("Interval", String.valueOf(bulletComponent.poisonInterval));
                 triggerEffect(bullet, bulletComponent.slowMultiplier, bulletComponent.spreadRadius,
                     bulletComponent.slowDuration, bulletComponent.poisonInterval,
                     bulletComponent.poisonDamage, stats);
@@ -155,17 +160,7 @@ public class BulletSystem extends EntitySystem {
         }
 
         // --------------- KILL CHECK ------------------
-
-        if (enemyHp.isDead) {
-            EnemyComponent ec = target.getComponent(EnemyComponent.class);
-            PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
-
-            if (playerSystem != null) {
-                playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
-            }
-            getEngine().removeEntity(target);
-            enemyFactory.freeEnemy(target);
-        }
+        EnemyUtil.killEnemy(target, getEngine(), enemyFactory);
 
         // --------------- PENETRATION REDUCTION ------------------
 
@@ -176,6 +171,7 @@ public class BulletSystem extends EntitySystem {
             bulletFactory.freeBullet(bullet);
         }
     }
+
 
 
     private boolean checkCollision(Entity bullet, Entity enemy) {
@@ -214,6 +210,10 @@ public class BulletSystem extends EntitySystem {
             SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
             HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
             HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
+
+            if (enemyHealth.isDead) continue;  // skip already dead enemies
+
+
             boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
 
             Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
@@ -225,15 +225,15 @@ public class BulletSystem extends EntitySystem {
                     enemyHealth.takeDamage(explosionDamage);
                     enemyComp.hitFlashTimer = 0.2f;
                     if (enemyHealth.isDead) {
-                        getEngine().removeEntity(enemy);
-                        enemyFactory.freeEnemy(enemy);
+                        EnemyUtil.killEnemy(enemy, getEngine(), enemyFactory);
                     }
+
                 }
             }
         }
         // Remove the bomber bullet after explosion
         getEngine().removeEntity(bomberBullet);
-
+        bulletFactory.freeBullet(bomberBullet);
         Entity explosion = new Entity();
         explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
         getEngine().addEntity(explosion);
@@ -268,6 +268,7 @@ public class BulletSystem extends EntitySystem {
             }
         }
         getEngine().removeEntity(frostBullet);
+        bulletFactory.freeBullet(frostBullet);
 
         Entity explosion = new Entity();
         explosion.add(new ExplosionEffectComponent(explosionCenter, explosionRadius));
