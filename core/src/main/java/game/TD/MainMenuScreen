@@ -38,20 +38,19 @@ public class MainMenuScreen implements Screen {
         Label title = new Label("Tower Defense", titleStyle);
 
         TextButton playButton = new TextButton("Play", skin);
-        playButton.getLabel().setColor(Color.valueOf("#556B2F")); // Dark olive green
+        playButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
         TextButton loadGameButton = new TextButton("Load Game", skin);
         loadGameButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
         TextButton settingsButton = new TextButton("Settings", skin);
-        settingsButton.getLabel().setColor(Color.valueOf("#4B5320")); // Army green
+        settingsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
         TextButton creditsButton = new TextButton("Credits", skin);
-        creditsButton.getLabel().setColor(Color.valueOf("#3B3C36")); // Camouflage gray
+        creditsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
         TextButton exitButton = new TextButton("Exit", skin);
-        exitButton.getLabel().setColor(Color.valueOf("#8B4513")); // Saddle brown
-
+        exitButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         // Button listeners
         playButton.addListener(new ChangeListener() {
             @Override
