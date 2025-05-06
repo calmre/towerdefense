@@ -7,6 +7,8 @@ public class HitboxComponent implements Component {
     public float radius; // how big the hitbox is
     public Vector2 offset = new Vector2(); // optional, relative to sprite center
 
+    public HitboxComponent(){}
+
     public HitboxComponent(float radius) {
         this.radius = radius;
     }

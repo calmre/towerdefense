@@ -27,11 +27,13 @@ public class WaveManager {
     private int currentWaveIndex = 0;
     private boolean isSpawning = false;
     private MapManager mapManager;
+    private EnemyFactory enemyFactory;
 
-    public WaveManager(Engine engine, List<WaveData> waves, TiledMap map) {
+    public WaveManager(Engine engine,EnemyFactory enemyFactory, List<WaveData> waves, TiledMap map) {
         this.engine = engine;
         this.waves = waves;
         this.map = map;
+        this.enemyFactory = enemyFactory;
     }
 
     public void startNextWave() {
@@ -86,7 +88,7 @@ public class WaveManager {
         }
 
         EnemyType type = EnemyType.valueOf(enemyType.toUpperCase());
-        Entity enemy = EnemyFactory.createEnemy(currentWaveIndex, type, path);
+        Entity enemy = enemyFactory.obtainEnemy(currentWaveIndex, type, path);
         engine.addEntity(enemy);
     }
 

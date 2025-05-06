@@ -3,7 +3,7 @@ package game.TD.components;
 import com.badlogic.ashley.core.Component;
 
 public class SlownessComponent implements Component {
-    public float duration;
+    public float duration = 0;
     public float timer = 0;
     public float slowMultiplier;
 

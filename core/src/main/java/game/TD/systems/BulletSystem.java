@@ -9,7 +9,9 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.UIManager;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyFactory;
 import game.TD.entities.enemies.EnemyTag;
+import game.TD.entities.projectiles.BulletFactory;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -22,6 +24,8 @@ public class BulletSystem extends EntitySystem {
     private ImmutableArray<Entity> enemies;
     private ImmutableArray<Entity> towers,drones;
     private UIManager uiManager;
+    private BulletFactory bulletFactory;
+    private EnemyFactory enemyFactory;
 
     @Override
     public void addedToEngine(Engine engine) {
@@ -33,6 +37,8 @@ public class BulletSystem extends EntitySystem {
     public void setUiManager(UIManager uiManager){
         this.uiManager = uiManager;
     }
+    public void setBulletFactory(BulletFactory bulletFactory) {this.bulletFactory = bulletFactory;}
+    public void setEnemyFactory(EnemyFactory enemyFactory) {this.enemyFactory = enemyFactory;}
 
     @Override
     public void update(float deltaTime) {
@@ -81,6 +87,7 @@ public class BulletSystem extends EntitySystem {
             // Remove bullet if out of range
             if (isOutOfRange(bulletPos.position, bulletComp)) {
                 engine.removeEntity(bullet);
+                bulletFactory.freeBullet(bullet);
             }
         }
     }
@@ -157,6 +164,7 @@ public class BulletSystem extends EntitySystem {
                 playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
             }
             getEngine().removeEntity(target);
+            enemyFactory.freeEnemy(target);
         }
 
         // --------------- PENETRATION REDUCTION ------------------
@@ -165,6 +173,7 @@ public class BulletSystem extends EntitySystem {
 
         if (bulletComponent.health <= 0) {
             getEngine().removeEntity(bullet); // Bullet destroyed
+            bulletFactory.freeBullet(bullet);
         }
     }
 
@@ -217,6 +226,7 @@ public class BulletSystem extends EntitySystem {
                     enemyComp.hitFlashTimer = 0.2f;
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);
+                        enemyFactory.freeEnemy(enemy);
                     }
                 }
             }

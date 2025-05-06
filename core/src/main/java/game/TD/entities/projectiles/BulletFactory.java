@@ -4,56 +4,79 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Pool;
 import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
-import game.TD.entities.towers.TowerType;
-import game.TD.entities.towers.TowerUpgradeTable;
-import game.TD.utils.ShotIDGenerator;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class BulletFactory {
 
     private static final Texture BULLET_TEXTURE = new Texture("towers/tower_bullet.png");
 
-    public static Entity createBullets(float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
+    private final Pool<Entity> bulletPool;
 
-        float maxRange = stats.range * 1.15f;
+    public BulletFactory() {
+        bulletPool = new Pool<Entity>() {
+            @Override
+            protected Entity newObject() {
+                return createNewBullet();
+            }
+        };
+    }
 
-        // Basic bullet creation – extend this if needed for multi-shot, splash, etc.
-        Vector2 normalizedDirection = new Vector2(direction).nor();
-
+    private Entity createNewBullet() {
         Entity bullet = new Entity();
-        bullet.add(new VelocityComponent(speed));
-        bullet.add(new DirectionComponent(normalizedDirection));
-        BulletComponent bulletComp = new BulletComponent(new Vector2(x, y), maxRange, stats.getDamage(), stats.getBulletHp(),shotID);
+
+        // One-time setup — these components are always present.
+        bullet.add(new VelocityComponent());
+        bullet.add(new DirectionComponent());
+        bullet.add(new BulletComponent());
+        Sprite sprite = new Sprite(BULLET_TEXTURE);
+        sprite.setSize(24, 24);
+        sprite.setOriginCenter();
+        bullet.add(new SpriteComponent(sprite));
+        bullet.add(new PositionComponent());
+
+        return bullet;
+    }
+
+    public Entity obtainBullet(float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
+        Entity bullet = bulletPool.obtain();
+        resetBullet(bullet, x, y, speed, direction, stats, shotID);
+        return bullet;
+    }
+
+    public void freeBullet(Entity bullet) {
+        bulletPool.free(bullet);
+    }
+
+    private void resetBullet(Entity bullet, float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
+
+        bullet.getComponent(VelocityComponent.class).speed = speed;
+
+        bullet.getComponent(DirectionComponent.class).direction.set(direction);
+
+        BulletComponent bulletComp = bullet.getComponent(BulletComponent.class);
+        bulletComp.startPosition.set(x, y);
+        bulletComp.maxRange = stats.range * 1.15f;
+        bulletComp.damage = stats.getDamage();
+        bulletComp.health = stats.getBulletHp();
+        bulletComp.shotID = shotID;
 
         bulletComp.slowMultiplier = stats.slowMult;
         bulletComp.slowDuration = stats.duration;
-
         bulletComp.poisonDamage = stats.poisonDmg;
         bulletComp.poisonInterval = stats.interval;
-
         bulletComp.bombDamage = stats.bombDamage;
         bulletComp.bombRadius = stats.bombRadius;
         bulletComp.spreadRadius = stats.spreadRadius;
         bulletComp.ricochetCount = stats.ricochet;
 
-        bullet.add(bulletComp);
+        SpriteComponent spriteComp = bullet.getComponent(SpriteComponent.class);
+        spriteComp.sprite.setRotation(direction.angleDeg() - 90);
 
+        PositionComponent posComp = bullet.getComponent(PositionComponent.class);
+        posComp.position.set(x, y);
 
-
-        Sprite sprite = new Sprite(BULLET_TEXTURE);
-        sprite.setSize(24, 24); // Adjust size as needed
-        sprite.setOriginCenter();
-        sprite.setRotation(normalizedDirection.angleDeg() - 90);
-        SpriteComponent spriteComp = new SpriteComponent(sprite);
-        bullet.add(spriteComp);
-
-        bullet.add(new PositionComponent(x, y,spriteComp));
-
-
-        return bullet;
+        // Optionally reset other states here
     }
 }

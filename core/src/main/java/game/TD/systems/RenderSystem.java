@@ -95,18 +95,22 @@ public class RenderSystem extends EntitySystem {
             PositionComponent position = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComponent = enemy.getComponent(SpriteComponent.class);
             EnemyComponent enemyComp = enemy.getComponent(EnemyComponent.class);
+            SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
             if (spriteComponent != null && spriteComponent.sprite != null && waveManager != null) {
                 Sprite sprite = spriteComponent.sprite;
                 sprite.setPosition(position.position.x, position.position.y);
                 sprite.draw(batch);
             }
+            Color newColor = Color.WHITE;  // Default color
+
             if (enemyComp.hitFlashTimer > 0) {
-                spriteComponent.sprite.setColor(Color.RED);
+                newColor = Color.RED;
                 enemyComp.hitFlashTimer -= deltaTime;
-                if (enemyComp.hitFlashTimer <= 0) {
-                    spriteComponent.sprite.setColor(Color.WHITE);  // Reset to normal
-                }
+            } else if (slow != null && slow.duration > 0) {
+                newColor = new Color(0.6f, 0.8f, 1f, 1f);  // Pastel blue
             }
+            spriteComponent.sprite.setColor(newColor);
+
         }
 
 // ----------- Draw bullets ----------
@@ -202,11 +206,11 @@ public class RenderSystem extends EntitySystem {
 
         // Now, handle rendering additional effects like zoomed rectangle, tower range, etc.
         batch.begin();
-        renderCandidates();
-        renderTowerRange();
-        renderHitbox();
-        renderTestBox(); // CHECK PLACEMENT FOR DRONES
-        renderCircle();
+        //renderCandidates();
+        //renderTowerRange();
+        //renderHitbox();
+        //renderTestBox(); // CHECK PLACEMENT FOR DRONES
+        //renderCircle();
         batch.end();
 
 

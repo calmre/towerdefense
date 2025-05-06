@@ -4,8 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
-import static game.TD.Main.WORLD_HEIGHT;
-import static game.TD.Main.WORLD_WIDTH;
+import static game.TD.screens.GameplayScreen.WORLD_HEIGHT;
+import static game.TD.screens.GameplayScreen.WORLD_WIDTH;
 
 public class SpatialGrid {
     public final float cellSize;

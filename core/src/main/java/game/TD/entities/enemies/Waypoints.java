@@ -5,8 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import game.TD.Main;
 
-import static game.TD.Main.WORLD_WIDTH;
-import static game.TD.Main.WORLD_HEIGHT;
+import static game.TD.screens.GameplayScreen.WORLD_WIDTH;
+import static game.TD.screens.GameplayScreen.WORLD_HEIGHT;
 
 public enum Waypoints {
 

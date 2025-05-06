@@ -12,7 +12,7 @@ public class HealthComponent implements Component {
     public boolean isDead = false;
 
     public Set<Integer> hitByBulletIDs = new HashSet<>();
-
+    public HealthComponent (){}
 
     public HealthComponent(float health) {
         this.health = health;

@@ -7,10 +7,17 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyFactory;
 import game.TD.event.EnemyDeathEvent;
 
 public class SlownessAndPoisonSystem extends EntitySystem {
     private ImmutableArray<Entity> entities;
+    private EnemyFactory enemyFactory;
+
+
+    public void setEnemyFactory(EnemyFactory enemyFactory){
+        this.enemyFactory = enemyFactory;
+    }
 
     @Override
     public void addedToEngine(Engine engine) {
@@ -48,6 +55,7 @@ public class SlownessAndPoisonSystem extends EntitySystem {
                         playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
                     }
                     getEngine().removeEntity(e);
+                    enemyFactory.freeEnemy(e);
                 }
             }
 

@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.UIManager;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyFactory;
 import game.TD.entities.enemies.EnemyTag;
 import game.TD.entities.projectiles.BulletFactory;
 import game.TD.entities.towers.TowerStats;
@@ -27,10 +28,17 @@ public class ShootingSystem extends EntitySystem {
     private final TowerTrackingSystem towerTrackingSystem;
     private final Set<Entity> ricochetKilled = new HashSet<>(); // put this in your system class
     private UIManager uiManager;
+    private BulletFactory bulletFactory;
+    private EnemyFactory enemyFactory;
 
 
-    public ShootingSystem(TowerTrackingSystem towerTrackingSystem) {
+    public ShootingSystem(TowerTrackingSystem towerTrackingSystem, BulletFactory bulletFactory) {
         this.towerTrackingSystem = towerTrackingSystem;
+        this.bulletFactory = bulletFactory;
+    }
+    public void setEnemyFactory(EnemyFactory enemyFactory){
+        this.enemyFactory = enemyFactory;
+
     }
 
     @Override
@@ -201,7 +209,7 @@ public class ShootingSystem extends EntitySystem {
             Vector2 spawnPos = new Vector2(towerPos.center).add(lateralOffset);
 
             int shotID = ShotIDGenerator.generateShotID();
-            Entity bullet = BulletFactory.createBullets(
+            Entity bullet = bulletFactory.obtainBullet( // note: bulletFactory is now an instance, not static
                 spawnPos.x, spawnPos.y,
                 BULLET_SPEED, spreadDir,
                 stats,
@@ -210,9 +218,6 @@ public class ShootingSystem extends EntitySystem {
 
             getEngine().addEntity(bullet);
             bullet.getComponent(BulletComponent.class).towerEntity = tower;
-
-           // System.out.println("bulletcreated by:"+ bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type);
-
         }
         if (droneComp != null){
             droneComp.resetFireTimer();
@@ -293,6 +298,7 @@ public class ShootingSystem extends EntitySystem {
                         playerSystem.onEnemyDeath(new EnemyDeathEvent(eComp.type, eComp.type.gold));
                     }
                     getEngine().removeEntity(enemy);
+                    enemyFactory.freeEnemy(enemy);
                 }
             }
         }
@@ -319,6 +325,8 @@ public class ShootingSystem extends EntitySystem {
             }
 
             getEngine().removeEntity(targetEnemy);
+            enemyFactory.freeEnemy(targetEnemy);
+
         }
         performRicochet(targetEnemy, towerComp);
 
@@ -388,6 +396,7 @@ public class ShootingSystem extends EntitySystem {
                 }
                 ricochetKilled.add(closest); // Mark it as "killed" for ricochet tracking
                 getEngine().removeEntity(closest);
+                enemyFactory.freeEnemy(closest);
                 // Optional: You can remove the enemy from the game here if desired
             }
 
@@ -446,6 +455,7 @@ public class ShootingSystem extends EntitySystem {
                             playerSystem.onEnemyDeath(new EnemyDeathEvent(enemyComp.type, enemyComp.type.gold));
                         }
                         getEngine().removeEntity(enemy);
+                        enemyFactory.freeEnemy(enemy);
                     }
                 }
             }

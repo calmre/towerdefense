@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.math.Vector2;
 import game.TD.components.*;
+import game.TD.entities.enemies.EnemyFactory;
 import game.TD.event.EnemyEndEvent;
 
 public class WaypointSystem extends EntitySystem {
@@ -16,7 +17,12 @@ public class WaypointSystem extends EntitySystem {
     private final ComponentMapper<SpriteComponent> spriteMapper = ComponentMapper.getFor(SpriteComponent.class);
     private final ComponentMapper<HealthComponent> healthMapper = ComponentMapper.getFor(HealthComponent.class);
     private static final float REACH_THRESHOLD = 1f;
+    private EnemyFactory enemyFactory;
 
+
+    public void setEnemyFactory(EnemyFactory enemyFactory){
+        this.enemyFactory = enemyFactory;
+    }
     @Override
     public void update(float deltaTime) {
         ImmutableArray<Entity> entities = getEngine().getEntitiesFor(
@@ -69,11 +75,12 @@ public class WaypointSystem extends EntitySystem {
                 sprite.setPosition(snapPos.x, snapPos.y);
 
                 if (!waypoint.advanceToNextWaypoint()) {
-                    /*PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                    PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
                     if(playerSystem!=null){
                         playerSystem.onEnemyEnd(new EnemyEndEvent(hc.health));
                     }
-                    getEngine().removeEntity(entity);*/
+                    getEngine().removeEntity(entity);
+                    enemyFactory.freeEnemy(entity);
                 }
             }
         }

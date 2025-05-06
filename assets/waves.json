@@ -3,9 +3,9 @@
     "waveNumber": 1,
     "paths": [
       {
-        "path": "testPath",
+        "path": "path1",
         "enemies": [
-          { "type": "BASIC", "count": 1, "spawnInterval": 0.7}
+          { "type": "FAST", "count": 1, "spawnInterval": 0.7}
         ],
         "betweenTypes": 1
       }

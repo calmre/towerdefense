@@ -7,7 +7,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class BulletComponent implements Component {
-    public int bulletID;
+
+
+    public BulletComponent() {}
+
+        public int bulletID;
 
     // Base combat stats
     public float damage;       // Damage per shot
