@@ -49,10 +49,6 @@ public class PlayerSystem extends IteratingSystem {
             uiManager.updatePlayerGold(pc.playerGold);
             uiManager.previewTowerBoxes(pc);
 
-            // Log the result for debugging
-            Gdx.app.log("PlayerSystem",
-                "Enemy died - gold added: " + event.goldValue +
-                    " Total: " + pc.playerGold +" Wave: "+waveManager.getCurrentWave());
         }
     }
     public void onTowerSell(TowerSellEvent event){

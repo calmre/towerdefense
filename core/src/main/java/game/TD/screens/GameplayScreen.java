@@ -98,7 +98,7 @@ public class GameplayScreen implements Screen {
         engine.addSystem(bulletSys);
         towerTrackingSystem = new TowerTrackingSystem();
         engine.addSystem(towerTrackingSystem);
-        BulletFactory bulletFactory = new BulletFactory();
+        BulletFactory bulletFactory = new BulletFactory(engine);
         ShootingSystem shootSys = new ShootingSystem(towerTrackingSystem,bulletFactory);
         engine.addSystem(shootSys);
         engine.addSystem(new BuffSystem());

@@ -280,30 +280,32 @@ public class BulletSystem extends EntitySystem {
         SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
         PoisonComponent poison = enemy.getComponent(PoisonComponent.class);
 
-        // If no existing slow/poison, add fresh
-        if (slow == null || poison == null) {
-            enemy.add(new SlownessComponent(slowMul, duration));
-            enemy.add(new PoisonComponent(dotDmg, duration, dotInterval));
+        if (slow == null) {
+            slow = new SlownessComponent(slowMul, duration);
+            enemy.add(slow);
         } else {
-            // Refresh slow effect always
             slow.duration = duration;
             slow.slowMultiplier = slowMul;
             slow.timer = 0;
+        }
 
-            // For poison: only update timer if this is a stronger poison OR faster interval
+        if (poison == null) {
+            poison = new PoisonComponent(dotDmg, duration, dotInterval);
+            enemy.add(poison);
+        } else {
             boolean strongerPoison = dotDmg > poison.dot;
             boolean fasterTick = dotInterval < poison.interval;
 
             if (strongerPoison || fasterTick) {
                 poison.dot = dotDmg;
                 poison.interval = dotInterval;
-                poison.timer = 0;  // Reset timer only if poison changed
+                poison.timer = 0;
             }
 
-            // Always refresh duration
             poison.duration = duration;
         }
     }
+
 
 
 }

@@ -96,7 +96,6 @@ public class ShootingSystem extends EntitySystem {
         Entity targetEnemy = towerComp.getTargetEnemy();
 
         if (targetEnemy == null){
-            Gdx.app.log("whatt","jav");
             return;
         }
         switch(towerComp.type) {

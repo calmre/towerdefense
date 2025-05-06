@@ -77,6 +77,9 @@ public class EnemyFactory {
 
     // 4️⃣ Reset the enemy fields for each spawn
     private void resetEnemy(Entity enemy, int wave, EnemyType enemyType, List<Vector2> path) {
+        // --- remove old Components ---
+        enemy.remove(SlownessComponent.class);
+        enemy.remove(PoisonComponent.class);
         // --- Sprite ---
         TextureRegion texture = ATLAS.findRegion(enemyType.spriteName);
         SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);

@@ -18,32 +18,23 @@ public class EnemyUtil {
 
         if (hp == null || ec == null) return;
 
-        // Sync health & death state
         if (hp.health <= 0) {
             hp.isDead = true;
         }
 
-        // Already dead or removed
         if (!hp.isDead) return;
         if (hp.markedForRemoval) return;
 
-        hp.markedForRemoval = true;
+        hp.markedForRemoval = true;  // Only mark for removal
+        ec.hitFlashTimer = 0;
 
-        // Check still present in engine
-        if (!engine.getEntities().contains(enemy, true)) return;
-
-        // Give gold/reward
+        // Reward player now (this part is fine to do immediately)
         PlayerSystem playerSystem = engine.getSystem(PlayerSystem.class);
         if (playerSystem != null) {
             playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
         }
 
-        // Actually remove & free
-        engine.removeEntity(enemy);
-        enemyFactory.freeEnemy(enemy);
-
-        ec.hitFlashTimer = 0;
-
-        Gdx.app.log("EnemyUtil", "Enemy killed & removed properly: " + enemy);
+        Gdx.app.log("EnemyUtil", "Enemy marked for removal: " + enemy);
     }
+
 }

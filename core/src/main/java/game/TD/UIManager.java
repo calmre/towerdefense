@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import game.TD.actors.FloatingText;
 import game.TD.components.*;
@@ -157,7 +158,66 @@ public class UIManager {
         waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
         waveTable.add(waveNo).width(100).height(50).padRight(5);
 
-        previewTowerBoxes(pc);
+
+        TextButton.TextButtonStyle towerBoxStyle = new TextButton.TextButtonStyle();
+        towerBoxStyle.font = font;
+        towerBoxStyle.up = skin.getDrawable("default-round");
+        towerBoxStyle.down = skin.getDrawable("default-round");
+
+        Table boxContainer = new Table();
+        boxContainer.left().top();
+
+        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow", "Deployer", "Buff"};
+        int[] price = {450, 550, 500, 500, 700, 450, 850, 1000};
+
+        for (int i = 0; i < towerTypes.length; i++) {
+            final int index = i;
+            final String towerTypeString = towerTypes[i];
+            String nameAndPrice = towerTypeString + "\n" + price[i];
+
+            TextButton button = new TextButton(nameAndPrice, towerBoxStyle);
+            button.getLabel().setFontScale(1f);
+            button.pad(0);
+
+            // -------- Listener only added ONCE here --------
+            button.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    PlayerComponent currentPc = playerEntity.getComponent(PlayerComponent.class);
+                    if (currentPc.playerGold >= price[index]) {
+                        TowerType towerType = TowerType.valueOf(towerTypeString.toUpperCase());
+                        towerPreviewHandler.setTowerType(towerType);
+                        UIManager.this.towerType = towerType;
+                    } else {
+                        Vector2 buttonPos = button.localToStageCoordinates(new Vector2(-button.getWidth() / 2, -button.getHeight() / 2));
+                        showFloatingText("Cannot afford tower!",
+                            new Vector2(
+                                buttonPos.x + button.getWidth() / 2,
+                                buttonPos.y + button.getHeight()
+                            ), Color.RED);
+                    }
+                }
+            });
+
+            // Save button for future updates
+            towerButtons.add(button);
+
+            boxContainer.add(button).left().width(100).height(100).pad(5).row();
+        }
+
+        towerScrollPane = new ScrollPane(boxContainer, skin);
+        towerScrollPane.setScrollingDisabled(true, false);
+        towerScrollPane.setFadeScrollBars(false);
+        towerScrollPane.setScrollbarsOnTop(true);
+        towerScrollPane.setForceScroll(false, true);
+
+        uiStage.setScrollFocus(towerScrollPane);
+
+        rightPanel.clearChildren();
+        rightPanel.add(waveTable);
+        rightPanel.row();
+        rightPanel.add(towerScrollPane).width(130).height(600).top().right();
+
 
 
         uiStage.addActor(rightPanel);
@@ -178,69 +238,18 @@ public class UIManager {
         uiStage.addActor(bottomRight);
     }
 
+    private Array<TextButton> towerButtons = new Array<>();
+
     public void previewTowerBoxes(PlayerComponent pc){
-        TextButton.TextButtonStyle towerBoxStyle = new TextButton.TextButtonStyle();
-        towerBoxStyle.font = font;
-        towerBoxStyle.up = skin.getDrawable("default-round");
-        towerBoxStyle.down = skin.getDrawable("default-round");
 
-        Table boxContainer = new Table();
-        boxContainer.left().top();
-
-        String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow", "Deployer", "Buff"};
         int[] price = {450, 550, 500, 500, 700, 450, 850, 1000};
-        int i = 0;
-        for (String towerTypeString : towerTypes) {
-            String nameAndPrice = towerTypeString + "\n" + price[i];
-            TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle(towerBoxStyle);
+        for (int i = 0; i < towerButtons.size; i++) {
+            TextButton button = towerButtons.get(i);
             boolean canAfford = pc.playerGold >= price[i];
-            Gdx.app.log("canAfford", String.valueOf(canAfford));
-            buttonStyle.fontColor = (canAfford) ? Color.WHITE : Color.GRAY;
+            button.getLabel().setColor(canAfford ? Color.WHITE : Color.GRAY);  // <--- IMPORTANT
 
-            TextButton towerBox = new TextButton(nameAndPrice, buttonStyle);
-            towerBox.setDisabled(true);
-            towerBox.getLabel().setFontScale(1f);
-            towerBox.pad(0);
-
-            PlayerComponent currentPc = playerEntity.getComponent(PlayerComponent.class);
-            boolean currentlyAffordable = currentPc.playerGold >= price[i];
-
-            towerBox.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    if (currentlyAffordable) {
-                        TowerType towerType = TowerType.valueOf(towerTypeString.toUpperCase());
-                        towerPreviewHandler.setTowerType(towerType);
-                        UIManager.this.towerType = towerType;
-                    } else {
-                        Vector2 buttonPos = towerBox.localToStageCoordinates(new Vector2(-towerBox.getWidth()/2, -towerBox.getHeight()/2));
-                        showFloatingText("Cannot afford tower!",
-                            new Vector2(
-                                buttonPos.x + towerBox.getWidth()/2,
-                                buttonPos.y + towerBox.getHeight()
-                            ),Color.RED);
-                    }
-                }
-            });
-
-
-            boxContainer.add(towerBox).left().width(100).height(100).pad(5).row();
-            i++;
-        }
-        if (towerScrollPane != null) {
-            towerScrollPane.remove();
         }
 
-        towerScrollPane = new ScrollPane(boxContainer, skin);
-        towerScrollPane.setScrollingDisabled(true, false);
-        towerScrollPane.setFadeScrollBars(false);
-        towerScrollPane.setScrollbarsOnTop(true);
-        towerScrollPane.setForceScroll(false, true);
-
-        rightPanel.clearChildren(); // Clear existing children
-        rightPanel.add(waveTable);
-        rightPanel.row();
-        rightPanel.add(towerScrollPane).width(130).height(600).top().right();
     }
 
     private void updateButtonState(TextButton button, boolean canAfford) {

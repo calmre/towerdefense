@@ -7,6 +7,8 @@ import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import game.TD.components.EnemyComponent;
 import game.TD.components.HealthComponent;
+import game.TD.components.PoisonComponent;
+import game.TD.components.SlownessComponent;
 import game.TD.entities.enemies.EnemyFactory;
 
 public class CleanupSystem extends EntitySystem {
@@ -21,6 +23,8 @@ public class CleanupSystem extends EntitySystem {
             Family.all(HealthComponent.class, EnemyComponent.class).get());
 
         for (Entity enemy : enemies) {
+            enemy.remove(SlownessComponent.class);
+            enemy.remove(PoisonComponent.class);
             HealthComponent hp = enemy.getComponent(HealthComponent.class);
             if (hp != null && hp.markedForRemoval) {
 
