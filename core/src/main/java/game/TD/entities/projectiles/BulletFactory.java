@@ -28,6 +28,18 @@ public class BulletFactory {
         bullet.add(new VelocityComponent(speed));
         bullet.add(new DirectionComponent(normalizedDirection));
         BulletComponent bulletComp = new BulletComponent(new Vector2(x, y), maxRange, stats.getDamage(), stats.getBulletHp(),shotID);
+
+        bulletComp.slowMultiplier = stats.slowMult;
+        bulletComp.slowDuration = stats.duration;
+
+        bulletComp.poisonDamage = stats.poisonDmg;
+        bulletComp.poisonInterval = stats.interval;
+
+        bulletComp.bombDamage = stats.bombDamage;
+        bulletComp.bombRadius = stats.bombRadius;
+        bulletComp.spreadRadius = stats.spreadRadius;
+        bulletComp.ricochetCount = stats.ricochet;
+
         bullet.add(bulletComp);
 
 

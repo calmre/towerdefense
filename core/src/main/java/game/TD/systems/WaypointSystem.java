@@ -69,7 +69,7 @@ public class WaypointSystem extends EntitySystem {
                 sprite.setPosition(snapPos.x, snapPos.y);
 
                 if (!waypoint.advanceToNextWaypoint()) {
-                   /* PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
+                    /*PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
                     if(playerSystem!=null){
                         playerSystem.onEnemyEnd(new EnemyEndEvent(hc.health));
                     }

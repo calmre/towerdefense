@@ -69,7 +69,9 @@ public class PlayerSystem extends IteratingSystem {
         for (Entity player : getEntities()){
             PlayerComponent pc = player.getComponent(PlayerComponent.class);
             pc.playerHealth -= event.enemyHp;
-
+            if(pc.playerHealth < 0 ){
+                pc.playerHealth = 0;
+            }
             uiManager.updatePlayerHealth(pc.playerHealth);
         }
     }

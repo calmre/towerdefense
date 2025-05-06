@@ -133,11 +133,13 @@ public class BulletSystem extends EntitySystem {
                 enemyComponent.hitFlashTimer = 0.2f;
                 break;
             case BOMBER:
-                triggerExplosion(bullet, stats.bombRadius, stats.bombDamage, stats);
-                enemyComponent.hitFlashTimer = 0.2f;
+                triggerExplosion(bullet, bulletComponent.bombRadius, bulletComponent.bombDamage, stats);
                 break;
             case SLOW:
-                triggerEffect(bullet, stats.slowMult, stats.spreadRadius, stats.duration, stats);
+                Gdx.app.log("Interval", String.valueOf( bulletComponent.poisonInterval));
+                triggerEffect(bullet, bulletComponent.slowMultiplier, bulletComponent.spreadRadius,
+                    bulletComponent.slowDuration, bulletComponent.poisonInterval,
+                    bulletComponent.poisonDamage, stats);
                 break;
             default:
                 enemyHp.takeDamage(bulletComponent.damage);
@@ -212,6 +214,7 @@ public class BulletSystem extends EntitySystem {
                         continue; // Skip if tower can't shoot air units
                     }
                     enemyHealth.takeDamage(explosionDamage);
+                    enemyComp.hitFlashTimer = 0.2f;
                     if (enemyHealth.isDead) {
                         getEngine().removeEntity(enemy);
                     }
@@ -227,7 +230,7 @@ public class BulletSystem extends EntitySystem {
     }
 
 
-    private void triggerEffect(Entity frostBullet,float slowMult,float explosionRadius,float duration, TowerStats stats){
+    private void triggerEffect(Entity frostBullet,float slowMult,float explosionRadius,float duration,float interval, int poisonDmg, TowerStats stats){
         PositionComponent bulletPos = frostBullet.getComponent(PositionComponent.class);
         SpriteComponent bulletSprite = frostBullet.getComponent(SpriteComponent.class);
         float Hheight = bulletSprite.sprite.getHeight()/2;
@@ -245,14 +248,12 @@ public class BulletSystem extends EntitySystem {
 
             Vector2 enemyCenter = enemyPos.position.cpy().add(spriteComp.sprite.getWidth()/2f,spriteComp.sprite.getHeight()/2f);
             boolean isFlying = enemyComp.type.tags.contains(EnemyTag.FLYING);
-
             if (enemyCenter != null && enemyHealth != null) {
                 if (explosionCenter.dst(enemyCenter) <= explosionRadius+ hitbox.radius) {
                     if (isFlying && !stats.canShootAir) {
                         continue; // Skip if tower can't shoot air units
                     }
-                    Gdx.app.log("Interval", String.valueOf(stats.interval));
-                    applySlowAndPosion(enemy,slowMult,duration,stats.poisonDmg,stats.interval);
+                    applySlowAndPosion(enemy,slowMult,duration,poisonDmg,interval);
                 }
             }
         }
@@ -264,21 +265,35 @@ public class BulletSystem extends EntitySystem {
     }
 
     private void applySlowAndPosion(Entity enemy, float slowMul, float duration, int dotDmg, float dotInterval) {
+
         SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
         PoisonComponent poison = enemy.getComponent(PoisonComponent.class);
 
+        // If no existing slow/poison, add fresh
         if (slow == null || poison == null) {
             enemy.add(new SlownessComponent(slowMul, duration));
-            enemy.add(new PoisonComponent(dotDmg,duration,dotInterval));
+            enemy.add(new PoisonComponent(dotDmg, duration, dotInterval));
         } else {
+            // Refresh slow effect always
             slow.duration = duration;
             slow.slowMultiplier = slowMul;
-            poison.dot = dotDmg;
-            poison.duration = duration;
             slow.timer = 0;
-            poison.timer = 0;
+
+            // For poison: only update timer if this is a stronger poison OR faster interval
+            boolean strongerPoison = dotDmg > poison.dot;
+            boolean fasterTick = dotInterval < poison.interval;
+
+            if (strongerPoison || fasterTick) {
+                poison.dot = dotDmg;
+                poison.interval = dotInterval;
+                poison.timer = 0;  // Reset timer only if poison changed
+            }
+
+            // Always refresh duration
+            poison.duration = duration;
         }
     }
+
 
 }
 

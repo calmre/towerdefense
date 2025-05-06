@@ -3,7 +3,7 @@ package game.TD.entities.enemies;
 import java.util.EnumSet;
 
 public enum EnemyType {
-    BASIC("worm",1, 200,8),
+    BASIC("worm",50, 200,8),
     GRUNT("crab", 2, 150,EnumSet.of(EnemyTag.ARMORED),16),
     FAST("roach", 1, 500,12),
     BOSS("scorpion",20,100,100),

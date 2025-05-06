@@ -23,6 +23,7 @@ public class SlownessAndPoisonSystem extends EntitySystem {
             SlownessComponent slow = e.getComponent(SlownessComponent.class);
             PoisonComponent poison = e.getComponent(PoisonComponent.class);
             VelocityComponent vel = e.getComponent(VelocityComponent.class);
+            EnemyComponent ec = e.getComponent(EnemyComponent.class);
             // Apply slowed speed
             float originalSpeed = vel.originalSpeed; // You should store this somewhere
             vel.speed = originalSpeed * slow.slowMultiplier;
@@ -30,19 +31,18 @@ public class SlownessAndPoisonSystem extends EntitySystem {
             slow.timer += deltaTime;
             poison.timer += deltaTime;
             float interval = poison.interval;
-            Gdx.app.log("poisontimer", String.valueOf(poison.timer));
-            Gdx.app.log("interval", String.valueOf(interval));
+
             if(interval != 0){
                 HealthComponent hp = e.getComponent(HealthComponent.class);
                 if(poison.timer >= interval){
                     hp.takeDamage(poison.dot);
+                    ec.hitFlashTimer = 0.2f;
                     poison.resetTimer();
                 }
                 if(hp.health == 0){
                     hp.isDead = true;
                 }
                 if(hp.isDead){
-                    EnemyComponent ec = e.getComponent(EnemyComponent.class);
                     PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
                     if (playerSystem != null) {
                         playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));

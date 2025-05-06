@@ -366,15 +366,13 @@ public class UIManager {
         int nextLevel = towerComp.level + 1;
 
         towerComp.level = nextLevel;
-        towerComp.stats = TowerUpgradeTable.getStats(towerComp.type,nextLevel);
+        // No need to set stats here — BuffSystem will handle it in the next frame.
 
-        towerComp.originalStats = towerComp.stats.copy();
-
-        if(towerComp.type == TowerType.DEPLOYER){
+        if (towerComp.type == TowerType.DEPLOYER) {
             updateDroneRanges(tower);
         }
-
     }
+
 
     public void updateDroneRanges(Entity tower) {
         DroneMakerComponent dmc = tower.getComponent(DroneMakerComponent.class);

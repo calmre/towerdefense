@@ -286,6 +286,7 @@ public class ShootingSystem extends EntitySystem {
                     continue;
                 }
                 eHealth.takeDamage(damage);
+                eComp.hitFlashTimer = 0.2f;
                 if (eHealth.isDead){
                     PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
                     if (playerSystem != null) {
@@ -301,12 +302,15 @@ public class ShootingSystem extends EntitySystem {
 
 
     private void snipe(Entity targetEnemy, TowerComponent towerComp) {
+        EnemyComponent enemyComp = targetEnemy.getComponent(EnemyComponent.class);
         if (targetEnemy == null) return;
         HealthComponent enemyHealth = targetEnemy.getComponent(HealthComponent.class);
         if (enemyHealth == null) return;
         TowerStats stats = towerComp.stats;
         // Kill the main target
         enemyHealth.takeDamage(stats.damage);
+        enemyComp.hitFlashTimer = 0.2f;
+
         if (enemyHealth.isDead) {
             EnemyComponent ec = targetEnemy.getComponent(EnemyComponent.class);
             PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
@@ -435,6 +439,7 @@ public class ShootingSystem extends EntitySystem {
                         continue;
                     }
                     enemyHealth.takeDamage(explosionDamage);
+                    enemyComp.hitFlashTimer = 0.2f;
                     if (enemyHealth.isDead) {
                         PlayerSystem playerSystem = getEngine().getSystem(PlayerSystem.class);
                         if (playerSystem != null) {

@@ -158,6 +158,7 @@ public class TowerStats {
         this.duration = other.duration;
         this.maxDrones = other.maxDrones;
         this.price = other.price;
+        this.interval = other.interval;
     }
 
     public TowerStats copy() {

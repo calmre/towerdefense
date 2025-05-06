@@ -2,6 +2,7 @@ package game.TD.systems;
 
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.Gdx;
 import game.TD.components.*;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
@@ -33,11 +34,11 @@ public class BuffSystem extends EntitySystem {
             TowerComponent towerComp = tm.get(regularTower);
             PositionComponent towerPos = pm.get(regularTower);
 
-            // Revert to original stats or capture them the first time
-            if (towerComp.originalStats == null) {
-                towerComp.originalStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
-            }
-            TowerStats baseStats = towerComp.originalStats.copy();
+            // ✅ Always start from the latest stats for the current level
+
+            float intervalCheck = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).interval;
+
+            TowerStats baseStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
 
             // Buff accumulators
             float totalRangeMultiplier = 1f;
@@ -46,7 +47,7 @@ public class BuffSystem extends EntitySystem {
             boolean canShootAir = baseStats.canShootAir;
             boolean canShootTank = baseStats.canShootTank;
 
-            // Find the highest level buff tower in range (your existing logic)
+            // ✅ Find the highest level buff tower in range
             Entity strongestBuffTower = null;
             int highestLevel = -1;
 
@@ -61,7 +62,7 @@ public class BuffSystem extends EntitySystem {
                 }
             }
 
-            // Apply buffs if we found a valid buff tower
+            // ✅ Apply buffs if we found one
             if (strongestBuffTower != null) {
                 TowerStats buffStats = tm.get(strongestBuffTower).stats;
 
@@ -74,15 +75,17 @@ public class BuffSystem extends EntitySystem {
                 canShootTank |= buffStats.canShootTank;
             }
 
-            // Clamp values
+            // ✅ Clamp range multiplier
             totalRangeMultiplier = Math.min(totalRangeMultiplier, 2.0f);
 
-            // Apply accumulated buffs to stats
+            // ✅ Apply buffs to the base stats
             baseStats.range *= totalRangeMultiplier;
 
             if (towerComp.type == TowerType.BOMBER || towerComp.type == TowerType.AOE) {
                 baseStats.bombDamage += totalDamageBonus;
-            } else if (towerComp.type != TowerType.SLOW) {
+            } else if (towerComp.type == TowerType.SLOW) {
+                baseStats.poisonDmg += totalDamageBonus;
+            }else{
                 baseStats.damage += totalDamageBonus;
             }
 
@@ -92,9 +95,17 @@ public class BuffSystem extends EntitySystem {
             baseStats.canShootAir = canShootAir;
             baseStats.canShootTank = canShootTank;
 
-            // Finally, assign the new stats
+            // ✅ Finally, assign the fully buffed stats
+
+           // if (towerComp.type == TowerType.SLOW) {
+            //    Gdx.app.log("Buffed Poison Tower Stats",
+            //        "poisonDmg=" + baseStats.poisonDmg +
+            //            ", interval=" + baseStats.interval);
+           // }
+
             towerComp.stats = baseStats;
             towerComp.isBuffed = strongestBuffTower != null;
         }
     }
 }
+
