@@ -4,6 +4,7 @@ import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.*;
@@ -16,7 +17,7 @@ public class MainMenuScreen implements Screen {
     private Skin skin;
     private Texture backgroundTexture;
     private Image backgroundImage;
-
+    private FreeTypeFontGenerator generator;
     public MainMenuScreen(Main game )
     {
         this.game = game;
@@ -28,7 +29,7 @@ public class MainMenuScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         // Placeholder background image
-        backgroundTexture = new Texture(Gdx.files.internal("placeholder_background.jpg")); // Replace with your background file
+        backgroundTexture = new Texture(Gdx.files.internal("viceganda.png")); // Replace with your background file
         backgroundImage = new Image(backgroundTexture);
         backgroundImage.setFillParent(true);
         stage.addActor(backgroundImage);
@@ -36,20 +37,31 @@ public class MainMenuScreen implements Screen {
         // Load default skin
         skin = new Skin(Gdx.files.internal("uiskin.json"));
 
+        generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/ThaleahFat.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        parameter.size = 200;  // Font size
+        /// BORDER
+        parameter.borderWidth = 10f; // adjust thickness as needed
+        parameter.borderColor = Color.BLACK;
+
+        BitmapFont titleFont = generator.generateFont(parameter);
+
         // Use a standard LibGDX font suited for the game
-        BitmapFont standardFont = skin.getFont("default-font");
-        Label.LabelStyle titleStyle = new Label.LabelStyle(standardFont, Color.valueOf("#BDB76B")); // Army khaki title text
+        Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.valueOf("#35530A")); // Army khaki title text
         Label title = new Label("Tower Defense", titleStyle);
 
         TextButton playButton = new TextButton("Play", skin);
+        playButton.getLabel().setFontScale(2f); // Olive drab
         playButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
 
         TextButton settingsButton = new TextButton("Settings", skin);
         settingsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
+        settingsButton.getLabel().setFontScale(2f); // Olive drab
 
         TextButton creditsButton = new TextButton("Credits", skin);
         creditsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
+        creditsButton.getLabel().setFontScale(2f); // Olive drab
 
         TextButton exitButton = new TextButton("Exit", skin);
         exitButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
@@ -90,10 +102,9 @@ public class MainMenuScreen implements Screen {
         table.center();
 
         table.add(title).padBottom(40).row();
-        table.add(playButton).pad(10).row();
-        table.add(settingsButton).pad(10).row();
-        table.add(creditsButton).pad(10).row();
-        table.add(exitButton).pad(10).row();
+        table.add(playButton).width(400).height(100).pad(10).row();
+        table.add(creditsButton).width(400).height(100).pad(10).row();
+        table.add(exitButton).width(400).height(100).pad(10).row();
 
         stage.addActor(table);
     }
@@ -113,5 +124,7 @@ public class MainMenuScreen implements Screen {
         stage.dispose();
         skin.dispose();
         backgroundTexture.dispose();
+        generator.dispose();
+
     }
 }

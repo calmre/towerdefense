@@ -558,6 +558,4 @@ public class UIManager {
             showWinDialog();
         }
     }
-
-
 }
