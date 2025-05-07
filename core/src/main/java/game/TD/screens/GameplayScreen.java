@@ -166,6 +166,7 @@ public class GameplayScreen implements Screen {
 
     @Override
     public void render(float delta) {
+
         // Clear the screen
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         Gdx.gl.glClearColor(0.15f, 0.15f, 0.2f, 1f);
@@ -175,9 +176,11 @@ public class GameplayScreen implements Screen {
 
         // Let the engine handle all rendering (including map)
         float deltaTime = Gdx.graphics.getDeltaTime();
-        waveManager.update(deltaTime);
 
-        engine.update(deltaTime);
+
+            waveManager.update(deltaTime);
+            engine.update(deltaTime);
+
 
         // Update and draw UI element
         uiManager.update(deltaTime);
@@ -187,6 +190,12 @@ public class GameplayScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && waveManager.isWaveComplete()) {
             waveManager.startNextWave();
         }
+
+        if(uiManager.isRequestGoHome()){
+            game.setScreen(new MainMenuScreen(game));
+            dispose();
+        }
+
     }
 
     @Override
@@ -195,7 +204,6 @@ public class GameplayScreen implements Screen {
         uiManager.getUiStage().getViewport().update(width, height, true); // Update UI stage as well
     }
     @Override public void pause() {
-
     }
     @Override public void resume() {
 

@@ -2,11 +2,14 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.EntitySystem;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -14,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import game.TD.actors.FloatingText;
@@ -22,17 +26,19 @@ import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 import game.TD.event.TowerSellEvent;
+import game.TD.screens.MainMenuScreen;
 import game.TD.systems.PlayerSystem;
+import game.TD.systems.RenderSystem;
 import game.TD.targeting.TargetingMode;
 import game.TD.waves.WaveManager;
 
 public class UIManager {
     private final Engine engine; // Add at the top
-
+    private Image dim;
     private Stage uiStage;
     private BitmapFont font;
     private WaveManager waveManager;
-    private Skin skin;
+    private Skin skin,settingSkin;
     private TowerPreviewHandler towerPreviewHandler;
     private ImmutableArray<Entity> towers;
 
@@ -53,7 +59,9 @@ public class UIManager {
     private Table waveTable;
     //LOWER RIGHT PANEL
     private TextButton upgradeButton;
+    private Button pauseButton;
     private PlayerComponent pc;
+
 
 
 
@@ -67,10 +75,12 @@ public class UIManager {
 
         loadSkin();
         createUI();
+        areYouDone();
     }
 
     private void loadSkin() {
         skin = new Skin(Gdx.files.internal("uiskin.json"), new TextureAtlas(Gdx.files.internal("uiskin.atlas")));
+        settingSkin = new Skin (Gdx.files.internal("ui/settingButton.json"));
     }
 
     private void createUI() {
@@ -153,6 +163,19 @@ public class UIManager {
         rightPanel.top().right().pad(10);
         rightPanel.setFillParent(true);
 
+        Table pauseTable = new Table();
+        pauseButton = new Button(settingSkin);
+
+        pauseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                showPauseDialog();
+            }
+        });
+
+        pauseTable.add(pauseButton).width(50).height(50).pad(5);
+
+
         waveTable = new Table();
         Label waveNo = new Label(null, skin);
         waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
@@ -214,6 +237,8 @@ public class UIManager {
         uiStage.setScrollFocus(towerScrollPane);
 
         rightPanel.clearChildren();
+        rightPanel.add(pauseTable);
+        rightPanel.row();
         rightPanel.add(waveTable);
         rightPanel.row();
         rightPanel.add(towerScrollPane).width(130).height(600).top().right();
@@ -223,7 +248,7 @@ public class UIManager {
         uiStage.addActor(rightPanel);
         //Right Panel END
 
-        TextButton startWaveButton = new TextButton("Start Wave", defaultStyle);
+        TextButton startWaveButton = new TextButton("Start Wave", skin);
         startWaveButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -251,12 +276,115 @@ public class UIManager {
         }
 
     }
+    private boolean requestGoHome = false;
+    private boolean isPaused = false;
 
-    private void updateButtonState(TextButton button, boolean canAfford) {
-        button.getStyle().fontColor = canAfford ? Color.WHITE : Color.GRAY;
-        button.setDisabled(!canAfford);
-        button.setTouchable(canAfford ? Touchable.enabled : Touchable.disabled);
+    public void showPauseDialog(){
+        isPaused = true;
+        pauseGame();
+
+        Dialog pauseDialog = new Dialog("Game Paused", skin) {
+            @Override
+            protected void result(Object object) {
+                if (object.equals("home")) {
+                    requestGoHome = true;
+                } else if (object.equals("continue")) {
+                    isPaused = false; // Resume game logic
+                    resumeGame();
+                }
+            }
+        };
+
+        dim = new Image(new TextureRegionDrawable(new TextureRegion(
+            new Texture(Gdx.files.internal("ui/util/black.jpg"))))); // a 1x1 black texture
+
+        dim.setSize(uiStage.getWidth(), uiStage.getHeight());
+        dim.setColor(0, 0, 0, 0.5f); // 50% transparent black
+
+        uiStage.addActor(dim);
+        uiStage.addActor(pauseDialog);
+
+        pauseDialog.getContentTable().pad(20); // Add padding inside the dialog
+        pauseDialog.setSize(600, 400); // Make the dialog bigger
+        pauseDialog.setMovable(false); // Optional: don't let user drag it
+
+
+
+        pauseDialog.text("What would you like to do?");
+
+        pauseDialog.button("Go Home", "home");
+        pauseDialog.button("Continue", "continue");
+
+        pauseDialog.show(uiStage); // stage = your UI Stage
     }
+
+
+    public void showWinDialog(){
+        isPaused = true;
+        pauseGame();
+
+        Dialog pauseDialog = new Dialog("YOU WIN!!", skin) {
+            @Override
+            protected void result(Object object) {
+                if (object.equals("home")) {
+                    requestGoHome = true;
+                }
+            }
+        };
+        if (dim == null) {
+            dim = new Image(new TextureRegionDrawable(new TextureRegion(
+                new Texture(Gdx.files.internal("ui/util/black.jpg"))))); // a 1x1 black texture
+
+            dim.setSize(uiStage.getWidth(), uiStage.getHeight());
+            dim.setColor(0, 0, 0, 0.5f); // 50% transparent black
+        }
+
+        uiStage.addActor(dim);
+        uiStage.addActor(pauseDialog);
+
+        pauseDialog.getContentTable().pad(20); // Add padding inside the dialog
+        pauseDialog.setSize(600, 400); // Make the dialog bigger
+        pauseDialog.setMovable(false); // Optional: don't let user drag it
+
+        pauseDialog.text("EDI IKAW NA!!");
+
+        pauseDialog.button("Go Home", "home");
+
+        pauseDialog.show(uiStage); // stage = your UI Stage
+
+    }
+
+    public void pauseGame() {
+
+        for (EntitySystem system : engine.getSystems()) {
+            if (!(system instanceof RenderSystem)) {
+                system.setProcessing(false);
+            }
+        }
+    }
+
+    public void resumeGame() {
+        for (EntitySystem system : engine.getSystems()) {
+            if (!(system instanceof RenderSystem)) {
+                system.setProcessing(true);
+            }
+        }
+        dim.remove();
+    }
+
+
+    public boolean isRequestGoHome() {
+        return requestGoHome;
+    }
+    public boolean isGamePaused(){
+        return isPaused;
+    }
+    public void tryPause(boolean pauseState){
+        if(pauseState = true){
+            this.isPaused = pauseState;
+        }
+    }
+
 
     public void update(float deltaTime) {
         uiStage.act(deltaTime);
@@ -424,6 +552,11 @@ public class UIManager {
     }
     public Table getLeftContainer(){
         return leftContainer;
+    }
+    public void areYouDone(){
+        if(waveManager.getCurrentWave() >= waveManager.getWaveSize()){
+            showWinDialog();
+        }
     }
 
 
