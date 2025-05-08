@@ -383,15 +383,15 @@ public class RenderSystem extends EntitySystem {
         }
         if(waveManager.isWaveComplete()){
             switch(waveManager.getCurrentWave()){
-                case 5:
+                /*case 0:
                     mapManager.setVisibleLayer("Tile Layer 2");
                     //ANIM
-                    break;
-                case 20:
+                    break;*/
+                case 0:
                     mapManager.setVisibleLayer("Tile Layer 3");
 
                     break;
-                case 50:
+                case 29:
                     mapManager.setVisibleLayer("Tile Layer 4");
                     break;
             }

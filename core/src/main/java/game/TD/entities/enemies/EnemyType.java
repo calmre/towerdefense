@@ -6,11 +6,11 @@ public enum EnemyType {
     BASIC("worm",1, 200,8),
     GRUNT("crab", 2, 150,EnumSet.of(EnemyTag.ARMORED),16),
     FAST("roach", 1, 500,12),
-    BOSS("scorpion",20,100,100),
+    BOSS("scorpion",50,100,100),
     AIR("locust",1,250,EnumSet.of(EnemyTag.FLYING),12),
     AIR_GRUNT("beetle",2,150,EnumSet.of(EnemyTag.FLYING, EnemyTag.ARMORED),18),
     AIR_FAST("butterfly",1,500,EnumSet.of(EnemyTag.FLYING),16),
-    AIR_BOSS("bee",30,100,EnumSet.of(EnemyTag.FLYING),150);
+    AIR_BOSS("bee",70,100,EnumSet.of(EnemyTag.FLYING),150);
 
     public final String spriteName;
     public final float health;

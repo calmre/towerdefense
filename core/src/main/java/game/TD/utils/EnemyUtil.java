@@ -32,6 +32,7 @@ public class EnemyUtil {
         PlayerSystem playerSystem = engine.getSystem(PlayerSystem.class);
         if (playerSystem != null) {
             playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
+
         }
 
         Gdx.app.log("EnemyUtil", "Enemy marked for removal: " + enemy);

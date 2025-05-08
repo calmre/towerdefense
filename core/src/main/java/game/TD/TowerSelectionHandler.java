@@ -46,7 +46,8 @@ public class TowerSelectionHandler extends InputAdapter {
                     selectedTower = clickedTower;
                 }
                 uiManager.showTowerStats(clickedTower);
-                uiManager.showUpgradeButton(clickedTower);
+                uiManager.setSelectedTower(clickedTower);
+                uiManager.showUpgradeButton();
 
             } else {
                 // First check: did we click the UI?

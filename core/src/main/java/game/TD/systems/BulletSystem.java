@@ -3,10 +3,12 @@ package game.TD.systems;
 import com.badlogic.ashley.core.*;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import game.TD.UIManager;
 import game.TD.components.*;
 import game.TD.entities.enemies.EnemyFactory;
@@ -27,6 +29,7 @@ public class BulletSystem extends EntitySystem {
     private UIManager uiManager;
     private BulletFactory bulletFactory;
     private EnemyFactory enemyFactory;
+    private Camera camera;
 
     @Override
     public void addedToEngine(Engine engine) {
@@ -99,7 +102,7 @@ public class BulletSystem extends EntitySystem {
         EnemyComponent enemyComponent = target.getComponent(EnemyComponent.class);
         HealthComponent enemyHp = target.getComponent(HealthComponent.class);
         PositionComponent enemyPosition = target.getComponent(PositionComponent.class);
-
+        SpriteComponent spriteComp = target.getComponent(SpriteComponent.class);
         if (enemyHp.isDead) return;
 
         Entity tower = bulletComponent.towerEntity;
@@ -130,32 +133,35 @@ public class BulletSystem extends EntitySystem {
         // --------------- DAMAGE APPLICATION ------------------
 
         boolean isArmored = enemyComponent.type.tags.contains(EnemyTag.ARMORED);
+        Vector3 worldPos = new Vector3(enemyPosition.position.x+spriteComp.sprite.getWidth()/2 ,
+            enemyPosition.position.y+spriteComp.sprite.getHeight()/2, 0);
+        Vector3 screenPos = camera.project(worldPos);
 
         if (isArmored && !stats.canShootTank && towerComp.type != TowerType.SLOW) {
-            uiManager.showFloatingText("Blocked!", enemyPosition.position.cpy().add(new Vector2(-70, 20)), Color.ORANGE);
+            uiManager.showFloatingText("Blocked!", new Vector2(screenPos.x, screenPos.y), Color.ORANGE);
             bulletComponent.damage = 0;
         }
 
         switch (towerComp.type) {
             case BASIC:
-                Gdx.app.log("Hp before", String.valueOf(enemyHp.health));
                 enemyHp.takeDamage(bulletComponent.damage);
-                enemyComponent.hitFlashTimer = 0.2f;
-                Gdx.app.log("Hp after", String.valueOf(enemyHp.health));
-
+                if(!isArmored){
+                    enemyComponent.hitFlashTimer = 0.2f;
+                }
                 break;
             case BOMBER:
                 triggerExplosion(bullet, bulletComponent.bombRadius, bulletComponent.bombDamage, stats);
                 break;
             case SLOW:
-                Gdx.app.log("Interval", String.valueOf(bulletComponent.poisonInterval));
                 triggerEffect(bullet, bulletComponent.slowMultiplier, bulletComponent.spreadRadius,
                     bulletComponent.slowDuration, bulletComponent.poisonInterval,
                     bulletComponent.poisonDamage, stats);
                 break;
             default:
                 enemyHp.takeDamage(bulletComponent.damage);
-                enemyComponent.hitFlashTimer = 0.2f;
+                if(!isArmored){
+                    enemyComponent.hitFlashTimer = 0.2f;
+                }
                 break;
         }
 
@@ -267,6 +273,7 @@ public class BulletSystem extends EntitySystem {
                 }
             }
         }
+
         getEngine().removeEntity(frostBullet);
         bulletFactory.freeBullet(frostBullet);
 
@@ -304,6 +311,10 @@ public class BulletSystem extends EntitySystem {
 
             poison.duration = duration;
         }
+    }
+
+    public void setCamera(Camera camera){
+        this.camera = camera;
     }
 
 

@@ -293,8 +293,10 @@ public class ShootingSystem extends EntitySystem {
 
             if (perpendicularDistance <= halfThickness + hitbox.radius) {
                 int damage = stats.damage;
-                if(isFlying && !stats.canShootAir || isArmored && !stats.canShootTank){
+                if(isArmored && !stats.canShootTank){
                     uiManager.showFloatingText("Blocked!",ePos.position.cpy().add(new Vector2(-70,20)),Color.ORANGE);
+                    continue;
+                }else if(isFlying && !stats.canShootAir){
                     continue;
                 }
                 eHealth.takeDamage(damage);

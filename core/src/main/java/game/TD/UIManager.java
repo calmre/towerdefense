@@ -62,8 +62,11 @@ public class UIManager {
     private Button pauseButton;
     private PlayerComponent pc;
 
+    private Entity currentlySelectedTower;
+    private boolean winDialogShown = false;
 
-
+    public Label waveNo;
+    public TextButton startWaveButton;
 
     public UIManager(Engine engine,WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
         this.engine = engine;
@@ -75,7 +78,6 @@ public class UIManager {
 
         loadSkin();
         createUI();
-        areYouDone();
     }
 
     private void loadSkin() {
@@ -145,10 +147,7 @@ public class UIManager {
         left.row();
         left.add(leftContainer).left().width(200).height(350);
 
-        left.debug();
-        leftContainer.debug();
-        playerStats.debug();
-
+        
         uiStage.addActor(left);
 
 
@@ -177,8 +176,9 @@ public class UIManager {
 
 
         waveTable = new Table();
-        Label waveNo = new Label(null, skin);
+        waveNo = new Label(null, skin);
         waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
+
         waveTable.add(waveNo).width(100).height(50).padRight(5);
 
 
@@ -191,7 +191,7 @@ public class UIManager {
         boxContainer.left().top();
 
         String[] towerTypes = {"Basic", "Bomber", "AOE", "Sniper", "Laser", "Slow", "Deployer", "Buff"};
-        int[] price = {450, 550, 500, 500, 700, 450, 850, 1000};
+        int[] price = {450, 600, 500, 900, 750, 450, 1000, 1500};
 
         for (int i = 0; i < towerTypes.length; i++) {
             final int index = i;
@@ -248,26 +248,42 @@ public class UIManager {
         uiStage.addActor(rightPanel);
         //Right Panel END
 
-        TextButton startWaveButton = new TextButton("Start Wave", skin);
+        startWaveButton = new TextButton("Start Wave", skin);
+        previewWaveButton();
+
+        bottomRight.add(startWaveButton).width(200).height(80);
+        uiStage.addActor(bottomRight);
+
+    }
+
+    public void previewWaveButton(){
+        if(startWaveButton == null) return;
+        startWaveButton.clearListeners();
+
+        if (!waveManager.isWaveComplete()) {
+            startWaveButton.getLabel().setColor(Color.GRAY);
+            startWaveButton.setDisabled(true);
+        } else {
+            startWaveButton.getLabel().setColor(Color.WHITE);
+            startWaveButton.setDisabled(false);
+        }
+
         startWaveButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (waveManager.isWaveComplete()) {
                     waveManager.startNextWave();
-                    waveNo.setText("Wave : "+waveManager.getCurrentWave()+"/"+waveManager.getWaveSize());
+                    waveNo.setText("Wave : " + waveManager.getCurrentWave() + "/" + waveManager.getWaveSize());
                 }
             }
         });
-
-        bottomRight.add(startWaveButton).width(200).height(80);
-        uiStage.addActor(bottomRight);
     }
 
     private Array<TextButton> towerButtons = new Array<>();
 
     public void previewTowerBoxes(PlayerComponent pc){
 
-        int[] price = {450, 550, 500, 500, 700, 450, 850, 1000};
+        int[] price = {450, 600, 500, 900, 750, 450, 1000, 1500};
         for (int i = 0; i < towerButtons.size; i++) {
             TextButton button = towerButtons.get(i);
             boolean canAfford = pc.playerGold >= price[i];
@@ -320,10 +336,11 @@ public class UIManager {
 
 
     public void showWinDialog(){
+        winDialogShown = true;
         isPaused = true;
         pauseGame();
 
-        Dialog pauseDialog = new Dialog("YOU WIN!!", skin) {
+        Dialog winDialog = new Dialog("YOU WIN!!", skin) {
             @Override
             protected void result(Object object) {
                 if (object.equals("home")) {
@@ -340,18 +357,18 @@ public class UIManager {
         }
 
         uiStage.addActor(dim);
-        uiStage.addActor(pauseDialog);
+        uiStage.addActor(winDialog);
 
-        pauseDialog.getContentTable().pad(20); // Add padding inside the dialog
-        pauseDialog.setSize(600, 400); // Make the dialog bigger
-        pauseDialog.setMovable(false); // Optional: don't let user drag it
+        winDialog.getContentTable().pad(20); // Add padding inside the dialog
+        winDialog.setSize(600, 400); // Make the dialog bigger
+        winDialog.setMovable(false); // Optional: don't let user drag it
 
-        pauseDialog.text("EDI IKAW NA!!");
+        winDialog.text("EDI IKAW NA!!");
 
-        pauseDialog.button("Go Home", "home");
+        winDialog.button("Go Home", "home");
 
-        pauseDialog.show(uiStage); // stage = your UI Stage
-
+        winDialog.show(uiStage); // stage = your UI Stage
+        Gdx.input.setInputProcessor(uiStage);
     }
 
     public void pauseGame() {
@@ -403,11 +420,16 @@ public class UIManager {
             skin.dispose();
         }
     }
-    public void showUpgradeButton(Entity tower){
+    public void showUpgradeButton(){
+        if (currentlySelectedTower==null)return;
+
+        Entity tower = currentlySelectedTower;
+
         TowerComponent towerComp = tower.getComponent(TowerComponent.class);
         PlayerComponent pc = playerEntity.getComponent(PlayerComponent.class);
         int currentLevel = towerComp.level;
         TowerType type = towerComp.type;
+
         TowerStats nextStats = TowerUpgradeTable.getStats(type, currentLevel + 1);
 
         TextButton.TextButtonStyle upgradeStyle = upgradeButton.getStyle();
@@ -429,7 +451,7 @@ public class UIManager {
                 public void clicked(InputEvent event, float x, float y) {
                     pc.playerGold -= nextStats.price;
                     upgradeTower(tower);
-                    showUpgradeButton(tower);
+                    showUpgradeButton();
                     showTowerStats(tower);
                     previewTowerBoxes(pc);
                     updatePlayerGold(pc.playerGold);
@@ -553,9 +575,17 @@ public class UIManager {
     public Table getLeftContainer(){
         return leftContainer;
     }
+
     public void areYouDone(){
-        if(waveManager.getCurrentWave() >= waveManager.getWaveSize()){
+        if (!winDialogShown) {
             showWinDialog();
+            winDialogShown = true;
         }
+    }
+    public void setSelectedTower(Entity selectedTower){
+        this.currentlySelectedTower = selectedTower;
+    }
+    public void setRequestGoHome(boolean state){
+        this.requestGoHome = state;
     }
 }

@@ -77,7 +77,9 @@ public class BulletFactory {
 
     private void resetBullet(Entity bullet, float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
 
-        bullet.getComponent(VelocityComponent.class).speed = speed;
+        VelocityComponent vel = bullet.getComponent(VelocityComponent.class);
+        vel.speed = speed;
+        vel.originalSpeed = speed; // IMPORTANT
 
         bullet.getComponent(DirectionComponent.class).direction.set(direction);
 
@@ -97,12 +99,16 @@ public class BulletFactory {
         bulletComp.spreadRadius = stats.spreadRadius;
         bulletComp.ricochetCount = stats.ricochet;
 
+        bulletComp.lastEnemyHit = null; // reset to prevent duplicate hit blocking
+
+        // CRITICAL: Make sure to set the tower that fired this bullet!
+        bulletComp.towerEntity = stats.ownerTowerEntity; // ← assuming you track this when shooting!
+
         SpriteComponent spriteComp = bullet.getComponent(SpriteComponent.class);
         spriteComp.sprite.setRotation(direction.angleDeg() - 90);
 
         PositionComponent posComp = bullet.getComponent(PositionComponent.class);
         posComp.position.set(x, y);
-
-        // Optionally reset other states here
     }
+
 }

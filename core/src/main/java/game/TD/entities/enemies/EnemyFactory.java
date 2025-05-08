@@ -84,7 +84,17 @@ public class EnemyFactory {
         TextureRegion texture = ATLAS.findRegion(enemyType.spriteName);
         SpriteComponent spriteComp = enemy.getComponent(SpriteComponent.class);
         spriteComp.sprite.setRegion(texture);
-        spriteComp.sprite.setSize(enemyType == EnemyType.FAST ? 180 : 100, 100);
+        switch(enemyType){
+            case FAST:
+                spriteComp.sprite.setSize(180,90);
+                break;
+            case BOSS:
+                spriteComp.sprite.setSize(200,100);
+                break;
+            default:
+                spriteComp.sprite.setSize(100,100);
+                break;
+        }
         spriteComp.sprite.setOriginCenter();
 
         // --- Position ---

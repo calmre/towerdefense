@@ -89,8 +89,7 @@ public class GameplayScreen implements Screen {
 
         // Initialize engine & systems
         engine = new Engine();
-        SlownessAndPoisonSystem saps = new SlownessAndPoisonSystem();
-        engine.addSystem(saps);
+
         engine.addSystem(new EnemyHitResetSystem());
         WaypointSystem waypointSystem = new WaypointSystem();
         engine.addSystem(waypointSystem);
@@ -102,7 +101,8 @@ public class GameplayScreen implements Screen {
         ShootingSystem shootSys = new ShootingSystem(towerTrackingSystem,bulletFactory);
         engine.addSystem(shootSys);
         engine.addSystem(new BuffSystem());
-
+        SlownessAndPoisonSystem saps = new SlownessAndPoisonSystem();
+        engine.addSystem(saps);
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
@@ -135,14 +135,17 @@ public class GameplayScreen implements Screen {
         waveManager = new WaveManager(engine,enemyFactory,waves,map);
         uiManager = new UIManager(engine,waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         engine.addSystem(new CleanupSystem(enemyFactory));
+        towerPreviewHandler.setUIManager(uiManager);
 
         waveManager.setUIManager(uiManager);
         bulletSys.setUiManager(uiManager);
         bulletSys.setBulletFactory(bulletFactory);
         bulletSys.setEnemyFactory(enemyFactory);
+        bulletSys.setCamera(camera);
         shootSys.setEnemyFactory(enemyFactory);
         shootSys.setUIManager(uiManager);
         waypointSystem.setEnemyFactory(enemyFactory);
+
         saps.setEnemyFactory(enemyFactory);
 
 
@@ -150,6 +153,8 @@ public class GameplayScreen implements Screen {
         multiplexer.addProcessor(uiManager.getUiStage()); // for UI buttons, scroll, etc.
         multiplexer.addProcessor(new TowerPlacementHandler(camera,zoneManager,uiManager,towerPreviewHandler,engine,player));
         multiplexer.addProcessor(new TowerSelectionHandler(camera, engine, uiManager));
+        multiplexer.addProcessor(towerPreviewHandler);
+
         Gdx.input.setInputProcessor(multiplexer);
 
         engine.addSystem(new PlayerSystem(uiManager,waveManager));
@@ -177,9 +182,12 @@ public class GameplayScreen implements Screen {
         // Let the engine handle all rendering (including map)
         float deltaTime = Gdx.graphics.getDeltaTime();
 
+        waveManager.update(deltaTime);
+        engine.update(deltaTime);
 
-            waveManager.update(deltaTime);
-            engine.update(deltaTime);
+        if(waveManager.getCurrentWave() >= waveManager.getWaveSize() && waveManager.isWaveComplete()) {
+            uiManager.areYouDone();
+        }
 
 
         // Update and draw UI element
@@ -192,9 +200,16 @@ public class GameplayScreen implements Screen {
         }
 
         if(uiManager.isRequestGoHome()){
+            uiManager.setRequestGoHome(false);
             game.setScreen(new MainMenuScreen(game));
             dispose();
         }
+        if(uiManager.startWaveButton!=null) {
+            uiManager.previewWaveButton();
+        }
+
+
+
 
     }
 

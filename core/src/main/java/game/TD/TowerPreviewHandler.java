@@ -2,6 +2,8 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -14,7 +16,7 @@ import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
 
-public class TowerPreviewHandler {
+public class TowerPreviewHandler implements InputProcessor {
 
     private final OrthographicCamera camera;
     private final BuildZoneManager buildZoneManager;
@@ -28,11 +30,15 @@ public class TowerPreviewHandler {
 
     private Engine engine;
     public Entity circleEntity;
+    private UIManager uiManager;
 
-    public TowerPreviewHandler(OrthographicCamera camera, BuildZoneManager buildZoneManager, TextureAtlas atlas) {
+    public TowerPreviewHandler (OrthographicCamera camera, BuildZoneManager buildZoneManager, TextureAtlas atlas) {
         this.camera = camera;
         this.buildZoneManager = buildZoneManager;
         this.atlas = atlas;
+    }
+    public void setUIManager(UIManager uiManager){
+        this.uiManager = uiManager;
     }
 
     public void init(Engine engine) {
@@ -110,4 +116,54 @@ public class TowerPreviewHandler {
     public TowerType getCurrentTowerType() {
         return currentTowerType;
     }
+
+    @Override
+    public boolean keyDown(int keycode) {
+        if (keycode == Input.Keys.ESCAPE) {
+            uiManager.clearSelectedTowerType();
+            clearPreview();
+            return true; // Escape key handled
+        }
+        return false;
+    }
+
+    @Override
+    public boolean keyUp(int keycode) {
+        return false;
+    }
+
+    @Override
+    public boolean keyTyped(char character) {
+        return false;
+    }
+
+    @Override
+    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
+    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
+    public boolean touchDragged(int screenX, int screenY, int pointer) {
+        return false;
+    }
+
+    @Override
+    public boolean mouseMoved(int screenX, int screenY) {
+        return false;
+    }
+
+    @Override
+    public boolean scrolled(float amountX, float amountY) {
+        return false;
+    }
+    @Override
+    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
 }

@@ -25,6 +25,7 @@ public class WaypointSystem extends EntitySystem {
     }
     @Override
     public void update(float deltaTime) {
+
         ImmutableArray<Entity> entities = getEngine().getEntitiesFor(
             Family.all(PositionComponent.class, VelocityComponent.class, WaypointComponent.class,
                 DirectionComponent.class, SpriteComponent.class, HealthComponent.class).get()
@@ -37,6 +38,9 @@ public class WaypointSystem extends EntitySystem {
             DirectionComponent direction = directionMapper.get(entity);
             SpriteComponent spriteComp = spriteMapper.get(entity);
             HealthComponent hc = healthMapper.get(entity);
+
+            velocity.speed = velocity.originalSpeed;
+
 
             Sprite sprite = spriteComp.sprite;
             float halfWidth = sprite.getWidth() / 2f;
@@ -84,6 +88,7 @@ public class WaypointSystem extends EntitySystem {
                 }
             }
         }
+
     }
 
 }

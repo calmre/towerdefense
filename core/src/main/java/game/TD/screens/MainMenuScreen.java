@@ -29,7 +29,7 @@ public class MainMenuScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
 
         // Placeholder background image
-        backgroundTexture = new Texture(Gdx.files.internal("viceganda.png")); // Replace with your background file
+        backgroundTexture = new Texture(Gdx.files.internal("brick.png")); // Replace with your background file
         backgroundImage = new Image(backgroundTexture);
         backgroundImage.setFillParent(true);
         stage.addActor(backgroundImage);
@@ -48,7 +48,7 @@ public class MainMenuScreen implements Screen {
 
         // Use a standard LibGDX font suited for the game
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.valueOf("#35530A")); // Army khaki title text
-        Label title = new Label("Tower Defense", titleStyle);
+        Label title = new Label("Praybeyt\nBenjamin", titleStyle);
 
         TextButton playButton = new TextButton("Play", skin);
         playButton.getLabel().setFontScale(2f); // Olive drab
@@ -59,12 +59,9 @@ public class MainMenuScreen implements Screen {
         settingsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         settingsButton.getLabel().setFontScale(2f); // Olive drab
 
-        TextButton creditsButton = new TextButton("Credits", skin);
-        creditsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
-        creditsButton.getLabel().setFontScale(2f); // Olive drab
-
         TextButton exitButton = new TextButton("Exit", skin);
         exitButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
+        exitButton.getLabel().setFontScale(2f); // Olive drab
 
         // Button listeners
         playButton.addListener(new ChangeListener() {
@@ -82,12 +79,6 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-        creditsButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                // Credits screen logic here
-            }
-        });
 
         exitButton.addListener(new ChangeListener() {
             @Override
@@ -103,7 +94,6 @@ public class MainMenuScreen implements Screen {
 
         table.add(title).padBottom(40).row();
         table.add(playButton).width(400).height(100).pad(10).row();
-        table.add(creditsButton).width(400).height(100).pad(10).row();
         table.add(exitButton).width(400).height(100).pad(10).row();
 
         stage.addActor(table);

@@ -39,7 +39,7 @@ public class WaveManager {
 
     public void startNextWave() {
         if (!isWaveComplete()) return; // optional sanity check
-        if (currentWaveIndex >= waves.size()) return;
+        if (currentWaveIndex >= waves.size()+1) return;
 
         WaveData currentWave = waves.get(currentWaveIndex);
         activePathSpawners.clear();
@@ -56,8 +56,9 @@ public class WaveManager {
     }
 
     public void update(float delta) {
-        if (!isSpawning || currentWaveIndex >= waves.size()) return;
 
+        if (!isSpawning || currentWaveIndex >= waves.size()+1) return;
+        Gdx.app.log("WaveManager", "Update running. Wave " + currentWaveIndex + "/" + waves.size() + " | Spawning: " + isSpawning);
         boolean allPathsComplete = true;
 
         // Update all active path spawners
@@ -75,6 +76,7 @@ public class WaveManager {
             activePathSpawners.clear();
             rewardWaveCompletion(currentWaveIndex-1);
         }
+
     }
 
     private void spawnEnemy(String enemyType, String pathName) {
@@ -148,11 +150,14 @@ public class WaveManager {
         public PathSpawner(WaveData.PathGroup pathGroup) {
             this.pathGroup = pathGroup;
         }
-
         public void update(float delta) {
+            Gdx.app.log("PathSpawner", "TypeIndex: " + typeIndex + " | EnemyIndex: " + enemyIndex + " / " + (pathGroup.enemies.size() > 0 ? pathGroup.enemies.get(typeIndex).count : "none"));
+
+
             if (typeIndex >= pathGroup.enemies.size()) {
                 return; // This path is complete
             }
+
 
             WaveData.EnemySpawn spawnData = pathGroup.enemies.get(typeIndex);
             timeSinceLastSpawn += delta;

@@ -48,6 +48,7 @@ public class PlayerSystem extends IteratingSystem {
             // Update the UI immediately with the new gold value
             uiManager.updatePlayerGold(pc.playerGold);
             uiManager.previewTowerBoxes(pc);
+            uiManager.showUpgradeButton();
 
         }
     }
@@ -55,8 +56,9 @@ public class PlayerSystem extends IteratingSystem {
         for (Entity player : getEntities()){
             PlayerComponent pc = player.getComponent(PlayerComponent.class);
             pc.playerGold += event.sellAmount;
-
             uiManager.updatePlayerGold(pc.playerGold);
+            uiManager.previewTowerBoxes(pc);
+            uiManager.showUpgradeButton();
         }
     }
 
