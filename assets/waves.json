@@ -27,10 +27,6 @@
 
 
 
-
-
-
-
   {
     "waveNumber": 3,
     "paths": [
@@ -47,10 +43,6 @@
       }
     ]
   },
-
-
-
-
 
 
 
@@ -76,10 +68,6 @@
 
 
 
-
-
-
-
   {
     "waveNumber": 5,
     "paths": [
@@ -92,10 +80,6 @@
       }
     ]
   },
-
-
-
-
 
 
 
@@ -128,6 +112,8 @@
 
 
 
+
+
   {
     "waveNumber": 7,
     "paths": [
@@ -138,7 +124,7 @@
           { "type": "FAST", "count":  2, "spawnInterval": 2},
           { "type": "BASIC", "count": 10, "spawnInterval": 0.7 },
           { "type": "FAST", "count":  2, "spawnInterval": 1.7},
-          { "type": "GRUNT", "count":  1, "spawnInterval": 25}
+          { "type": "GRUNT", "count":  1, "spawnInterval": 10}
         ],
         "betweenTypes": 1
       },
@@ -156,10 +142,6 @@
       }
     ]
   },
-
-
-
-
 
 
 
@@ -185,10 +167,6 @@
 
 
 
-
-
-
-
   {
     "waveNumber": 9,
     "paths": [
@@ -202,8 +180,6 @@
       }
     ]
   },
-
-
 
 
 
@@ -228,10 +204,6 @@
 
 
 
-
-
-
-
   {
     "waveNumber": 11,
     "paths": [
@@ -248,6 +220,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -260,6 +238,8 @@
       }
     ]
   },
+
+
 
 
   {
@@ -278,6 +258,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -290,6 +276,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -308,6 +300,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -320,6 +318,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -337,6 +341,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -347,6 +357,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -361,6 +377,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -370,6 +392,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -384,6 +412,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -393,6 +427,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -422,6 +462,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -448,6 +494,12 @@
   },
 
 
+
+
+
+
+
+
   {
     "waveNumber": 18,
     "paths": [
@@ -458,6 +510,12 @@
         ],
         "betweenTypes": 1
       },
+
+
+
+
+
+
 
 
       {
@@ -472,6 +530,12 @@
   },
 
 
+
+
+
+
+
+
   {
     "waveNumber": 19,
     "paths": [
@@ -482,6 +546,12 @@
         ],
         "betweenTypes": 1
       },
+
+
+
+
+
+
 
 
       {
@@ -495,6 +565,12 @@
   },
 
 
+
+
+
+
+
+
   {
     "waveNumber": 20,
     "paths": [
@@ -506,7 +582,7 @@
           { "type": "AIR", "count": 2, "spawnInterval": 0.5 },
           { "type": "GRUNT", "count": 2, "spawnInterval": 0.7 },
           { "type": "BOSS", "count": 1, "spawnInterval": 7 },
-          { "type": "BASIC", "count": 1, "spawnInterval": 18},
+          { "type": "BASIC", "count": 1, "spawnInterval": 13},
           { "type": "FAST", "count": 2, "spawnInterval": 0.5 },
           { "type": "AIR", "count": 2, "spawnInterval": 0.5 },
           { "type": "GRUNT", "count": 2, "spawnInterval": 0.7 },
@@ -521,6 +597,12 @@
         ],
         "betweenTypes": 0
       },
+
+
+
+
+
+
 
 
       {
@@ -539,6 +621,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -568,6 +656,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -584,6 +678,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -613,6 +713,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -631,6 +737,12 @@
   },
 
 
+
+
+
+
+
+
   {
     "waveNumber": 23,
     "paths": [
@@ -645,6 +757,12 @@
   },
 
 
+
+
+
+
+
+
   {
     "waveNumber": 24,
     "paths": [
@@ -657,6 +775,12 @@
       },
 
 
+
+
+
+
+
+
       {
         "path": "path2",
         "enemies": [
@@ -667,6 +791,12 @@
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -690,6 +820,8 @@
       },
 
 
+
+
       {
         "path": "path2",
         "enemies": [
@@ -710,9 +842,24 @@
           { "type": "GRUNT", "count": 4, "spawnInterval": 0.7 }
         ],
         "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 20, "spawnInterval": 20 }
+        ],
+        "betweenTypes": 0
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -728,12 +875,10 @@
           { "type": "FAST", "count": 20, "spawnInterval": 0.5 },
           { "type": "AIR", "count": 4, "spawnInterval": 0.5 },
           { "type": "GRUNT", "count": 20, "spawnInterval": 0.7 },
-          { "type": "AIR-FAST", "count": 4, "spawnInterval": 0.5 }
+          { "type": "AIR_FAST", "count": 4, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       },
-
-
       {
         "path": "path2",
         "enemies": [
@@ -750,13 +895,28 @@
           { "type": "GRUNT", "count": 4, "spawnInterval": 0.7 },
           { "type": "BASIC", "count": 4, "spawnInterval": 0.5 },
           { "type": "FAST", "count": 4, "spawnInterval": 0.5 },
-          { "type": "AIR-FAST", "count": 4, "spawnInterval": 0.5 },
-          { "type": "AIR-GRUNT", "count": 4, "spawnInterval": 0.5 }
+          { "type": "AIR_FAST", "count": 4, "spawnInterval": 0.5 },
+          { "type": "AIR_GRUNT", "count": 4, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 20, "spawnInterval": 0.2 }
         ],
         "betweenTypes": 0
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -765,12 +925,28 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "FAST", "count": 100, "spawnInterval": 0.5 }
+          { "type": "FAST", "count": 100, "spawnInterval": 0.4 }
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 1, "spawnInterval": 20 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -779,12 +955,35 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "AIR-FAST", "count": 75, "spawnInterval": 0.5 }
+          { "type": "AIR_FAST", "count": 75, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 5, "spawnInterval": 4}
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 1, "spawnInterval": 20 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -793,12 +992,41 @@
       {
         "path": "path1",
         "enemies": [
-          { "type": "AIR-GRUNT", "count": 50, "spawnInterval": 0.5 }
+          { "type": "GRUNT", "count": 100, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 100, "spawnInterval": 0.5 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "GRUNT", "count": 100, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 100, "spawnInterval": 0.5 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 1, "spawnInterval": 5 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       }
     ]
   },
+
+
+
+
+
+
 
 
   {
@@ -808,19 +1036,19 @@
         "path": "path1",
         "enemies": [
           { "type": "AIR", "count": 20, "spawnInterval": 0.5 },
-          { "type": "AIR-FAST", "count": 20, "spawnInterval": 0.5 },
-          { "type": "AIR-GRUNT", "count": 20, "spawnInterval": 0.5 }
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 0.5 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       },
-
-
       {
         "path": "path2",
         "enemies": [
           { "type": "AIR", "count": 10, "spawnInterval": 0.5 },
-          { "type": "AIR-FAST", "count": 10, "spawnInterval": 0.5 },
-          { "type": "AIR-GRUNT", "count": 10, "spawnInterval": 0.5 }
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 10, "spawnInterval": 0.5 },
+          { "type": "AIR_GRUNT", "count": 10, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       },
@@ -829,22 +1057,875 @@
       {
         "path": "path3",
         "enemies": [
-          { "type": "BASIC", "count": 1, "spawnInterval": 50},
-          { "type": "AIR", "count": 5, "spawnInterval": 0.5 },
-          { "type": "AIR-FAST", "count": 5, "spawnInterval": 0.5 },
-          { "type": "AIR-GRUNT", "count": 5, "spawnInterval": 0.5 }
+          { "type": "GRUNT", "count": 1, "spawnInterval": 5 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.5 }
         ],
         "betweenTypes": 0
       }
     ]
+  },
+
+
+  {
+    "waveNumber": 31,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BASIC", "count": 100, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 100, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR", "count": 100, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BASIC", "count": 100, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 100, "spawnInterval": 0.5 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR", "count": 100, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "FAST", "count":20, "spawnInterval":0.3 }
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 1, "spawnInterval": 5 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 0
+      }
+    ]
+  },
+  {
+    "waveNumber": 32,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "GRUNT", "count": 50, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.5 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR", "count": 20, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BASIC", "count": 50, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.5 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.3 },
+          { "type": "AIR", "count": 20, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 0
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "GRUNT", "count": 20, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 0
+      }
+    ]
+  },
+  {
+    "waveNumber": 33,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 2, "spawnInterval": 0.2 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.4 },
+          { "type": "AIR_GRUNT", "count": 10, "spawnInterval": 0.2 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.2 },
+          { "type": "AIR_GRUNT", "count": 10, "spawnInterval": 0.2 }
+
+
+
+
+        ],
+        "betweenTypes": 0
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 2, "spawnInterval": 0.2 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.4 },
+          { "type": "AIR_GRUNT", "count": 10, "spawnInterval": 0.2 },
+          { "type": "FAST", "count": 50, "spawnInterval": 0.4 },
+          { "type": "AIR_GRUNT", "count": 10, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 0
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 34,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.2 },
+          { "type": "GRUNT", "count": 50, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.2 },
+          { "type": "GRUNT", "count": 50, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.2 },
+          { "type": "GRUNT", "count": 50, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.2 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "FAST", "count": 100, "spawnInterval": 0.1 },
+          { "type": "AIR_FAST", "count": 100, "spawnInterval": 0.1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 35,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.2 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 7 },
+          { "type": "BOSS", "count": 3, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 3, "spawnInterval": 0.1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 15 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 36,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 7 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 0.1 }
+
+
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 20 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 37,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 0.3 }
+
+
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 10, "spawnInterval": 0.3 }
+
+
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 38,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_GRUNT", "count": 50, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 4, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 0.3 }
+
+
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 10, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_FAST", "count": 50, "spawnInterval": 20 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 10, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 39,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 20 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 40,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 10 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 2, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 20 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_FAST", "count": 5, "spawnInterval": 0.3 },
+          { "type": "AIR_GRUNT", "count": 5, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+
+
+  {
+    "waveNumber": 41,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 8, "spawnInterval": 2 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 5, "spawnInterval": 2 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 15 },
+          { "type": "BOSS", "count": 1, "spawnInterval": 0.1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 3
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 42,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 8, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 15 },
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 0.1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.5 }
+        ],
+        "betweenTypes": 3
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 43,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 8, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 5, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 15 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 3
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 44,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 10, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 3 },
+          { "type": "FAST", "count": 30, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 1, "spawnInterval": 15 },
+          { "type": "BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 0.3 }
+        ],
+        "betweenTypes": 3
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 45,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "BOSS", "count": 5, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 46,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 30, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "BOSS", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "BOSS", "count": 5, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 47,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "FAST", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 48,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 10, "spawnInterval": 1 }
+
+
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 10, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 5, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 3, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 49,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 10, "spawnInterval": 1 }
+
+
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "FAST", "count": 40, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 40, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 10, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 10, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 5, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 5, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+
+
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 1, "spawnInterval": 1 },
+          { "type": "AIR_FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "AIR_GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "FAST", "count": 20, "spawnInterval": 1 },
+          { "type": "GRUNT", "count": 20, "spawnInterval": 1 },
+          { "type": "BOSS", "count": 3, "spawnInterval": 1 },
+          { "type": "AIR_BOSS", "count": 3, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+
+
+  {
+    "waveNumber": 50,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 50, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 50, "spawnInterval": 10 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 20, "spawnInterval": 0.7 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "BOSS", "count": 20, "spawnInterval": 0.7 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
+  },
+
+
+  {
+    "waveNumber": 51,
+    "paths": [
+      {
+        "path": "path1",
+        "enemies": [
+          { "type": "BOSS", "count": 50, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path2",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 50, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path3",
+        "enemies": [
+          { "type": "AIR_BOSS", "count": 50, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      },
+      {
+        "path": "path4",
+        "enemies": [
+          { "type": "BOSS", "count": 50, "spawnInterval": 1 }
+        ],
+        "betweenTypes": 1
+      }
+    ]
   }
 ]
-
-
-
-
-
-
-
 
 

@@ -6,6 +6,7 @@ uniform sampler2D u_texture;
 uniform vec2 u_texelSize;
 uniform vec4 u_hoverColor;
 uniform int u_highlight;
+uniform int u_pulse; // NEW!
 
 uniform float u_time;
 uniform float u_thicknessBase;
@@ -22,7 +23,12 @@ void main() {
         if (alpha < 0.1) {
             float outline = 0.0;
 
-            float thickness = u_thicknessBase + u_pulseStrength * abs(sin(u_time * u_pulseSpeed));
+            float thickness = u_thicknessBase;
+
+            // Only pulse if explicitly requested
+            if (u_pulse == 1) {
+                thickness += u_pulseStrength * abs(sin(u_time * u_pulseSpeed));
+            }
 
             for (float x = -thickness; x <= thickness; x++) {
                 for (float y = -thickness; y <= thickness; y++) {

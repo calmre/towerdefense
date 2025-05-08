@@ -18,7 +18,7 @@ public class TowerInfoScreen1 implements Screen {
     private Texture backgroundTexture;
     private Image backgroundImage;
     private FreeTypeFontGenerator generator;
-    
+
     public TowerInfoScreen1(Main game )
     {
         this.game = game;
@@ -50,8 +50,8 @@ public class TowerInfoScreen1 implements Screen {
         // Use a standard LibGDX font suited for the game
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.valueOf("#35530A")); // Army khaki title text
         Label title = new Label("Praybeyt\nBenjamin", titleStyle);
-        
-        
+
+
         TextButton backButton = new TextButton("Back to Main Menu", skin);
         backButton.getLabel().setFontScale(2f); // Olive drab
         backButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
@@ -59,7 +59,7 @@ public class TowerInfoScreen1 implements Screen {
         TextButton enemyButton = new TextButton("Enemies", skin);
         enemyButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         enemyButton.getLabel().setFontScale(2f); // Olive drab
-        
+
         TextButton nextButton = new TextButton("Next", skin);
         nextButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         nextButton.getLabel().setFontScale(2f); // Olive drab
@@ -80,7 +80,7 @@ public class TowerInfoScreen1 implements Screen {
             	game.setScreen(new EnemyInfoScreen(game));
             }
         });
-        
+
         nextButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

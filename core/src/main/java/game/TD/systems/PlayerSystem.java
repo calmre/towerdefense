@@ -33,8 +33,7 @@ public class PlayerSystem extends IteratingSystem {
 
         // Game over check
         if (player.playerHealth <= 0) {
-            Gdx.app.log("PlayerSystem", "Game Over!");
-            return;
+            uiManager.deathScreen();
         }
     }
 

@@ -18,7 +18,7 @@ public class TowerInfoScreen2 implements Screen {
     private Texture backgroundTexture;
     private Image backgroundImage;
     private FreeTypeFontGenerator generator;
-    
+
     public TowerInfoScreen2(Main game )
     {
         this.game = game;
@@ -50,8 +50,8 @@ public class TowerInfoScreen2 implements Screen {
         // Use a standard LibGDX font suited for the game
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.valueOf("#35530A")); // Army khaki title text
         Label title = new Label("Praybeyt\nBenjamin", titleStyle);
-        
-        
+
+
         TextButton menuButton = new TextButton("Back to Main Menu", skin);
         menuButton.getLabel().setFontScale(2f); // Olive drab
         menuButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
@@ -59,12 +59,12 @@ public class TowerInfoScreen2 implements Screen {
         TextButton enemyButton = new TextButton("Enemies", skin);
         enemyButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         enemyButton.getLabel().setFontScale(2f); // Olive drab
-        
+
         TextButton nextButton = new TextButton("Next", skin);
         nextButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         nextButton.getLabel().setFontScale(2f); // Olive drab
 
-        
+
         TextButton backButton = new TextButton("Back", skin);
         backButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         backButton.getLabel().setFontScale(2f); // Olive drab
@@ -85,7 +85,7 @@ public class TowerInfoScreen2 implements Screen {
             	game.setScreen(new EnemyInfoScreen(game));
             }
         });
-        
+
         backButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -93,8 +93,8 @@ public class TowerInfoScreen2 implements Screen {
             }
         });
 
-        
-        
+
+
         nextButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

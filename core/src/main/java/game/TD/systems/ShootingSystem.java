@@ -151,14 +151,11 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent enemyPos = targetEnemy.getComponent(PositionComponent.class);
         VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
-        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
+
 
         if (TspriteComp == null || EspriteComp == null || direction == null || towerPos == null || enemyPos == null || enemyVel == null || enemyDir == null) return;
 
         Vector2 predictedPos = predictEnemyPosition(towerPos.center, calculateCenter(enemyPos,EspriteComp), enemyVel, enemyDir);
-        if(towerComp.type == TowerType.SNIPER){
-            predictedPos = calculateCenter(enemyPos,EspriteComp);
-        }
         float angle = calculateRotationAngle(towerPos.center, predictedPos, direction);
         TspriteComp.sprite.setOriginCenter();
         TspriteComp.sprite.setRotation(angle);
@@ -231,7 +228,6 @@ public class ShootingSystem extends EntitySystem {
 
             bullet.getComponent(BulletComponent.class).towerEntity = tower;
 
-            Gdx.app.log("BulletCheck","buletl shot by? "+bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type.toString());
 
         }
         if (droneComp != null){

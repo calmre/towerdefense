@@ -93,7 +93,10 @@ public class EnemyFactory {
                 spriteComp.sprite.setSize(180,90);
                 break;
             case BOSS:
-                spriteComp.sprite.setSize(200,100);
+                spriteComp.sprite.setSize(200,200);
+                break;
+            case AIR_BOSS:
+                spriteComp.sprite.setSize(200,200);
                 break;
             default:
                 spriteComp.sprite.setSize(100,100);

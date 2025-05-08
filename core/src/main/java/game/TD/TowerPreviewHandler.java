@@ -50,6 +50,11 @@ public class TowerPreviewHandler implements InputProcessor {
 
     public void setTowerType(TowerType towerType) {
         this.currentTowerType = towerType;
+        if (currentTowerType != null) {
+            uiManager.updatePreviewHint(true);
+        } else {
+            uiManager.updatePreviewHint(false);
+        }
         TextureRegion region = atlas.findRegion(towerType.getTextureName());
 
         if (region != null) {
@@ -67,6 +72,8 @@ public class TowerPreviewHandler implements InputProcessor {
         currentTowerType = null;
         previewSprite = null;
         visible = false;
+
+        uiManager.updatePreviewHint(false); // HIDE THE HINT WHEN CLEARED
     }
 
     public void updatePosition(float screenX, float screenY) {

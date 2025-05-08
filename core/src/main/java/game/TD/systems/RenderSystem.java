@@ -154,6 +154,7 @@ public class RenderSystem extends EntitySystem {
             PositionComponent position = tower.getComponent(PositionComponent.class);
             SpriteComponent spriteComponent = tower.getComponent(SpriteComponent.class);
             HighlightComponent hc = tower.getComponent(HighlightComponent.class);
+            TowerComponent tc = tower.getComponent(TowerComponent.class);
 
             if (spriteComponent != null && spriteComponent.sprite != null) {
                 boolean shouldHighlight = (hc != null && (hc.isHovered || tower.getComponent(SelectedTowerComponent.class) != null));
@@ -161,13 +162,28 @@ public class RenderSystem extends EntitySystem {
                     Sprite sprite = spriteComponent.sprite;
                     sprite.setPosition(position.position.x, position.position.y);
 
-                    shader.setUniformf("u_texelSize",
-                        1f / sprite.getTexture().getWidth(),
-                        1f / sprite.getTexture().getHeight());
+                    if (tc != null) {
+                        Color tierColor = new Color(0f, 0f, 0f, 0f); // default transparent
+
+                        switch (tc.level) {
+                            case 2: tierColor.set(0.95f, 0.77f, 0.06f, 1f); break; // Gold
+                            case 3: tierColor.set(0.20f, 0.60f, 0.86f, 1f); break; // Blue
+                            case 4: tierColor.set(0.61f, 0.35f, 0.71f, 1f); break; // Purple
+                        }
+
+                        batch.flush(); // ← THIS IS KEY
+
+                        shader.setUniformf("u_texelSize", 1f / sprite.getTexture().getWidth(), 1f / sprite.getTexture().getHeight());
+                        shader.setUniformf("u_hoverColor", tierColor);
+                        shader.setUniformi("u_highlight", tc.level > 1 ? 1 : 0);
+                        shader.setUniformi("u_pulse", 0);
+
+                    }
 
                     sprite.draw(batch);
                 }
             }
+
         }
 
 // ----------- Draw towers WITH highlight ----------
@@ -198,6 +214,7 @@ public class RenderSystem extends EntitySystem {
                     shader.setUniformf("u_hoverColor", hc.highlightColor);
                     shader.setUniformi("u_highlight", 1);
                     shader.setUniformf("u_thickness", hc.thickness);
+                    shader.setUniformi("u_pulse", 1);
 
                     sprite.draw(batch);
                 }
@@ -385,11 +402,10 @@ public class RenderSystem extends EntitySystem {
                 case 5:
                     mapManager.setVisibleLayer("Tile Layer 2");
                     break;
-                case 20:
+                case 24:
                     mapManager.setVisibleLayer("Tile Layer 3");
-
                     break;
-                case 29:
+                case 44:
                     mapManager.setVisibleLayer("Tile Layer 4");
                     break;
             }

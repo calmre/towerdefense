@@ -5,11 +5,13 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.EntitySystem;
 import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -22,6 +24,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import game.TD.actors.FloatingText;
 import game.TD.components.*;
+import game.TD.dialogs.EnemyInfoDialog;
 import game.TD.entities.towers.TowerStats;
 import game.TD.entities.towers.TowerType;
 import game.TD.entities.towers.TowerUpgradeTable;
@@ -36,9 +39,8 @@ public class UIManager {
     private final Engine engine; // Add at the top
     private Image dim;
     private Stage uiStage;
-    private BitmapFont font;
     private WaveManager waveManager;
-    private Skin skin,settingSkin;
+    private Skin skin,settingSkin,iconSkin;
     private TowerPreviewHandler towerPreviewHandler;
     private ImmutableArray<Entity> towers;
 
@@ -59,20 +61,45 @@ public class UIManager {
     private Table waveTable;
     //LOWER RIGHT PANEL
     private TextButton upgradeButton;
-    private Button pauseButton;
+    private Button pauseButton,iconButton;
     private PlayerComponent pc;
 
     private Entity currentlySelectedTower;
     private boolean winDialogShown = false;
+    private boolean goToInfoScreen = false;
 
     public Label waveNo;
     public TextButton startWaveButton;
+    public BitmapFont smallFont,bigFont;
 
-    public UIManager(Engine engine,WaveManager waveManager, BitmapFont font, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
+    private Label previewHintLabel;
+    private Image previewHintImage;
+
+
+    public UIManager(Engine engine,WaveManager waveManager, TowerPreviewHandler towerPreviewHandler, Entity playerEntity) {
         this.engine = engine;
         this.waveManager = waveManager;
         this.uiStage = new Stage(new ScreenViewport());
-        this.font = font;
+
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/ThaleahFat.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+
+        FreeTypeFontGenerator.FreeTypeFontParameter small = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        small.size = 14;
+
+        FreeTypeFontGenerator.FreeTypeFontParameter medium = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        medium.size = 20;
+        medium.borderWidth = 1f;
+        medium.borderColor = Color.BLACK;
+
+        FreeTypeFontGenerator.FreeTypeFontParameter large = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        large.size = 30;
+        large.borderWidth = 1f;
+        large.borderColor = Color.BLACK;
+
+        this.smallFont = generator.generateFont(medium);
+        this.bigFont = generator.generateFont(large);
+
         this.towerPreviewHandler = towerPreviewHandler;
         this.playerEntity = playerEntity;
 
@@ -83,19 +110,22 @@ public class UIManager {
     private void loadSkin() {
         skin = new Skin(Gdx.files.internal("uiskin.json"), new TextureAtlas(Gdx.files.internal("uiskin.atlas")));
         settingSkin = new Skin (Gdx.files.internal("ui/settingButton.json"));
+        iconSkin = new Skin (Gdx.files.internal("ui/iconButton.json"));
     }
+
+    public boolean requestInfo = false;
+
 
     private void createUI() {
         TextButton.TextButtonStyle defaultStyle = new TextButton.TextButtonStyle();
-        defaultStyle.font = font;
+        defaultStyle.font = smallFont;
         defaultStyle.up = skin.getDrawable("default-round");
         defaultStyle.down = skin.getDrawable("default-round");
 
         TextButton.TextButtonStyle upgradeStyle = new TextButton.TextButtonStyle();
-        upgradeStyle.font = font;
+        upgradeStyle.font = smallFont;
         upgradeStyle.up = skin.getDrawable("default-round");
         upgradeStyle.down = skin.getDrawable("default-round");
-        upgradeStyle.fontColor = Color.WHITE; // default color
 
 
 
@@ -110,23 +140,30 @@ public class UIManager {
 
         leftContainer = new Table();
         leftContainer.pad(10);
-        goldLabel = new Label(null, skin);
-        healthLabel = new Label(null, skin);
+
+        Label.LabelStyle labelStyle = new Label.LabelStyle();
+        labelStyle.font = this.bigFont;
+
+        goldLabel = new Label(null, labelStyle);
+        healthLabel = new Label(null, labelStyle);
 
         pc = playerEntity.getComponent(PlayerComponent.class);
 
         goldLabel.setText("Gold: " + pc.playerGold);
         healthLabel.setText("HP: " + pc.playerHealth);
 
+        Label.LabelStyle towerStyle = new Label.LabelStyle();
+        towerStyle.font = this.smallFont;
 
         upgradeButton = new TextButton("Upgrade", upgradeStyle);
-        towerNameLabel = new Label(null, skin);
-        levelLabel = new Label(null, skin);
+        towerNameLabel = new Label(null, towerStyle);
+
+        levelLabel = new Label(null, towerStyle);
         targetingModeButton = new TextButton(null, defaultStyle);
         sellButton = new TextButton("Sell Tower", defaultStyle);
 
-        playerStats.add(goldLabel).width(180).height(60).padRight(2);
-        playerStats.add(healthLabel).width(180).height(60).padRight(2);
+        playerStats.add(goldLabel).width(180).height(60).padLeft(30);
+        playerStats.add(healthLabel).width(180).height(60).padLeft(30);
         playerStats.setVisible(true);
 
 
@@ -147,7 +184,7 @@ public class UIManager {
         left.row();
         left.add(leftContainer).left().width(200).height(350);
 
-        
+
         uiStage.addActor(left);
 
 
@@ -164,6 +201,18 @@ public class UIManager {
 
         Table pauseTable = new Table();
         pauseButton = new Button(settingSkin);
+        iconButton = new Button(iconSkin);
+
+        iconButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                pauseGame(); // Pause systems
+                EnemyInfoDialog infoDialog = new EnemyInfoDialog(UIManager.this);
+                uiStage.addActor(infoDialog);
+                infoDialog.show(uiStage);
+            }
+        });
+
 
         pauseButton.addListener(new ClickListener() {
             @Override
@@ -172,18 +221,23 @@ public class UIManager {
             }
         });
 
-        pauseTable.add(pauseButton).width(50).height(50).pad(5);
+        pauseTable.add(pauseButton).width(50).height(50).padRight(30);
+        pauseTable.add(iconButton).width(50).height(50).padRight(30);
 
 
         waveTable = new Table();
-        waveNo = new Label(null, skin);
+
+        Label.LabelStyle waveStyle = new Label.LabelStyle();
+        waveStyle.font = this.smallFont;
+
+        waveNo = new Label(null, waveStyle);
         waveNo.setText("Wave : "+(waveManager.getCurrentWave()+1)+"/"+waveManager.getWaveSize());
 
         waveTable.add(waveNo).width(100).height(50).padRight(5);
 
 
         TextButton.TextButtonStyle towerBoxStyle = new TextButton.TextButtonStyle();
-        towerBoxStyle.font = font;
+        towerBoxStyle.font = smallFont;
         towerBoxStyle.up = skin.getDrawable("default-round");
         towerBoxStyle.down = skin.getDrawable("default-round");
 
@@ -248,11 +302,45 @@ public class UIManager {
         uiStage.addActor(rightPanel);
         //Right Panel END
 
-        startWaveButton = new TextButton("Start Wave", skin);
+        TextButton.TextButtonStyle waveButtonStyle = new TextButton.TextButtonStyle();
+        waveButtonStyle.font = smallFont;
+        waveButtonStyle.up = skin.getDrawable("default-round");
+        waveButtonStyle.down = skin.getDrawable("default-round");
+
+        startWaveButton = new TextButton("Start Wave", waveButtonStyle);
         previewWaveButton();
 
         bottomRight.add(startWaveButton).width(200).height(80);
         uiStage.addActor(bottomRight);
+
+
+        // Load your ESC button texture
+        Texture escTexture = new Texture(Gdx.files.internal("keys/esc.png")); // Use your actual path
+        Image escImage = new Image(escTexture);
+        escImage.setSize(200, 200); // or whatever size looks good
+
+        Label.LabelStyle hintStyle = new Label.LabelStyle();
+        hintStyle.font = smallFont;
+
+
+        Label previewHint = new Label("Deselect tower", hintStyle);
+        previewHint.setColor(Color.WHITE);
+        previewHint.setVisible(false); // hidden by default
+
+// Place them in a row inside a table
+        Table hintTable = new Table();
+        hintTable.bottom().left().pad(10);
+        hintTable.setFillParent(true);
+        hintTable.add(escImage).size(50,50).padRight(5);
+        hintTable.add(previewHint);
+
+        uiStage.addActor(hintTable);
+
+        previewHint.setVisible(false);
+        escImage.setVisible(false); // Hide the image too
+
+        this.previewHintLabel = previewHint;
+        this.previewHintImage = escImage;
 
     }
 
@@ -333,7 +421,7 @@ public class UIManager {
 
         pauseDialog.show(uiStage); // stage = your UI Stage
     }
-
+    public boolean requestRetry = false;
 
     public void showWinDialog(){
         winDialogShown = true;
@@ -371,6 +459,46 @@ public class UIManager {
         Gdx.input.setInputProcessor(uiStage);
     }
 
+    public void deathScreen(){
+        isPaused = true;
+        pauseGame();
+
+        Dialog deathDialog = new Dialog("You Lose!", skin) {
+            @Override
+            protected void result(Object object) {
+                if (object.equals("home")) {
+                    requestGoHome = true;
+                } else if (object.equals("retry")) {
+                    requestRetry = true;
+                }
+            }
+        };
+
+        if (dim == null) {
+            dim = new Image(new TextureRegionDrawable(new TextureRegion(
+                new Texture(Gdx.files.internal("ui/util/black.jpg"))))); // a 1x1 black texture
+
+            dim.setSize(uiStage.getWidth(), uiStage.getHeight());
+            dim.setColor(0, 0, 0, 0.5f); // 50% transparent black
+        }
+        uiStage.addActor(dim);
+        uiStage.addActor(deathDialog);
+
+        deathDialog.getContentTable().pad(20); // Add padding inside the dialog
+        deathDialog.setSize(600, 400); // Make the dialog bigger
+        deathDialog.setMovable(false); // Optional: don't let user drag it
+
+
+
+        deathDialog.text("You lose, would you like to try again?");
+
+        deathDialog.button("Go Home", "home");
+        deathDialog.button("Retry?", "retry");
+
+        deathDialog.show(uiStage); // stage = your UI Stage
+
+    }
+
     public void pauseGame() {
 
         for (EntitySystem system : engine.getSystems()) {
@@ -386,12 +514,20 @@ public class UIManager {
                 system.setProcessing(true);
             }
         }
-        dim.remove();
+        if(dim != null){
+            dim.remove();
+        }
     }
 
 
     public boolean isRequestGoHome() {
         return requestGoHome;
+    }
+    public boolean isRequestRetry(){
+        return requestRetry;
+    }
+    public void setRequestRetry(boolean state){
+        this.requestRetry = state;
     }
     public boolean isGamePaused(){
         return isPaused;
@@ -511,7 +647,7 @@ public class UIManager {
     public void showFloatingText(String message, Vector2 position, Color color) {
         FloatingText text = new FloatingText(
             message,
-            font,
+            smallFont,
             color,
             position
         );
@@ -582,10 +718,21 @@ public class UIManager {
             winDialogShown = true;
         }
     }
+
     public void setSelectedTower(Entity selectedTower){
         this.currentlySelectedTower = selectedTower;
     }
     public void setRequestGoHome(boolean state){
         this.requestGoHome = state;
     }
+    public Skin getSkin(){
+        return skin;
+    }
+    public void updatePreviewHint(boolean show) {
+        previewHintLabel.setVisible(show);
+        previewHintImage.setVisible(show);
+    }
+
+
+
 }

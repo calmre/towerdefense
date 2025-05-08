@@ -6,11 +6,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
@@ -44,10 +46,11 @@ public class GameplayScreen implements Screen {
     private WaveManager waveManager;
     private TowerTrackingSystem towerTrackingSystem;
     private UIManager uiManager; // UIManager to handle UI elements
-    private BitmapFont font; // Font for UI elements
     private OrthogonalTiledMapRenderer mapRenderer;
     private TiledMap map;
     private TiledMapTileLayer currentVisibleLayer;
+    private FreeTypeFontGenerator generator;
+
 
 
     public GameplayScreen(Main game) {
@@ -122,10 +125,8 @@ public class GameplayScreen implements Screen {
 
 
         // Initialize the font (use an actual font here or load a bitmap font)
-        font = new BitmapFont();
 
         // Initialize UIManager
-
 
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
@@ -140,10 +141,8 @@ public class GameplayScreen implements Screen {
         WaypointSystem waypointSystem = new WaypointSystem();
         engine.addSystem(waypointSystem);
 
-
-
         waveManager = new WaveManager(engine,enemyFactory,waves,map);
-        uiManager = new UIManager(engine,waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
+        uiManager = new UIManager(engine,waveManager, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         engine.addSystem(new CleanupSystem(enemyFactory));
         towerPreviewHandler.setUIManager(uiManager);
 
@@ -215,6 +214,13 @@ public class GameplayScreen implements Screen {
             game.setScreen(new MainMenuScreen(game));
             dispose();
         }
+
+        if(uiManager.isRequestRetry()){
+            uiManager.setRequestRetry(false);
+            game.setScreen(new GameplayScreen(game));
+            dispose();
+        }
+
         if(uiManager.startWaveButton!=null) {
             uiManager.previewWaveButton();
         }
@@ -241,10 +247,12 @@ public class GameplayScreen implements Screen {
     @Override
     public void dispose() {
         batch.dispose();
-        font.dispose(); // Dispose font to free memory
         renderSystem.dispose(); // Dispose RenderSystem resources
         if (map != null) map.dispose();
         if (uiManager != null) uiManager.dispose();
+    }
+    public UIManager getUiManager(){
+        return uiManager;
     }
 
 }

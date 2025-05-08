@@ -18,7 +18,7 @@ public class EnemyInfoScreen implements Screen {
     private Texture backgroundTexture;
     private Image backgroundImage;
     private FreeTypeFontGenerator generator;
-    
+
     public EnemyInfoScreen(Main game )
     {
         this.game = game;
@@ -50,8 +50,8 @@ public class EnemyInfoScreen implements Screen {
         // Use a standard LibGDX font suited for the game
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.valueOf("#35530A")); // Army khaki title text
         Label title = new Label("Praybeyt\nBenjamin", titleStyle);
-        
-        
+
+
         TextButton backButton = new TextButton("Back to Main Menu", skin);
         backButton.getLabel().setFontScale(2f); // Olive drab
         backButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
