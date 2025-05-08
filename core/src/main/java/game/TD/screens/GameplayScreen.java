@@ -90,9 +90,8 @@ public class GameplayScreen implements Screen {
         // Initialize engine & systems
         engine = new Engine();
 
-        engine.addSystem(new EnemyHitResetSystem());
-        WaypointSystem waypointSystem = new WaypointSystem();
-        engine.addSystem(waypointSystem);
+
+
         BulletSystem bulletSys = new BulletSystem();
         engine.addSystem(bulletSys);
         towerTrackingSystem = new TowerTrackingSystem();
@@ -101,8 +100,7 @@ public class GameplayScreen implements Screen {
         ShootingSystem shootSys = new ShootingSystem(towerTrackingSystem,bulletFactory);
         engine.addSystem(shootSys);
         engine.addSystem(new BuffSystem());
-        SlownessAndPoisonSystem saps = new SlownessAndPoisonSystem();
-        engine.addSystem(saps);
+
 
         Entity player = new Entity();
         player.add(new PlayerComponent());
@@ -132,6 +130,18 @@ public class GameplayScreen implements Screen {
         TowerPreviewHandler towerPreviewHandler = new TowerPreviewHandler(camera,zoneManager,new TextureAtlas(Gdx.files.internal("atlas/towers.atlas")));
         towerPreviewHandler.init(engine); // pass in your Ashley engine
         EnemyFactory enemyFactory = new EnemyFactory(engine);
+
+        SlownessAndPoisonSystem saps = new SlownessAndPoisonSystem();
+        engine.addSystem(saps);
+        saps.setEnemyFactory(enemyFactory);
+
+        engine.addSystem(new EnemyHitResetSystem());
+
+        WaypointSystem waypointSystem = new WaypointSystem();
+        engine.addSystem(waypointSystem);
+
+
+
         waveManager = new WaveManager(engine,enemyFactory,waves,map);
         uiManager = new UIManager(engine,waveManager, font, towerPreviewHandler,player); // Pass the font and viewport to UIManager
         engine.addSystem(new CleanupSystem(enemyFactory));
@@ -146,7 +156,6 @@ public class GameplayScreen implements Screen {
         shootSys.setUIManager(uiManager);
         waypointSystem.setEnemyFactory(enemyFactory);
 
-        saps.setEnemyFactory(enemyFactory);
 
 
 
@@ -165,6 +174,8 @@ public class GameplayScreen implements Screen {
         MapManager mapManager = new MapManager(map);
         renderSystem = new RenderSystem(camera, batch,waveManager, mapManager, mapRenderer,towerPreviewHandler,shader);
         engine.addSystem(renderSystem);
+
+
 
         // Move everything from Main.create() into here.
     }

@@ -151,10 +151,14 @@ public class ShootingSystem extends EntitySystem {
         PositionComponent enemyPos = targetEnemy.getComponent(PositionComponent.class);
         VelocityComponent enemyVel = targetEnemy.getComponent(VelocityComponent.class);
         DirectionComponent enemyDir = targetEnemy.getComponent(DirectionComponent.class);
+        TowerComponent towerComp = tower.getComponent(TowerComponent.class);
 
         if (TspriteComp == null || EspriteComp == null || direction == null || towerPos == null || enemyPos == null || enemyVel == null || enemyDir == null) return;
 
         Vector2 predictedPos = predictEnemyPosition(towerPos.center, calculateCenter(enemyPos,EspriteComp), enemyVel, enemyDir);
+        if(towerComp.type == TowerType.SNIPER){
+            predictedPos = calculateCenter(enemyPos,EspriteComp);
+        }
         float angle = calculateRotationAngle(towerPos.center, predictedPos, direction);
         TspriteComp.sprite.setOriginCenter();
         TspriteComp.sprite.setRotation(angle);
@@ -224,7 +228,11 @@ public class ShootingSystem extends EntitySystem {
             }
 
             //getEngine().addEntity(bullet);
+
             bullet.getComponent(BulletComponent.class).towerEntity = tower;
+
+            Gdx.app.log("BulletCheck","buletl shot by? "+bullet.getComponent(BulletComponent.class).towerEntity.getComponent(TowerComponent.class).type.toString());
+
         }
         if (droneComp != null){
             droneComp.resetFireTimer();
@@ -312,88 +320,98 @@ public class ShootingSystem extends EntitySystem {
 
 
     private void snipe(Entity targetEnemy, TowerComponent towerComp) {
-        EnemyComponent enemyComp = targetEnemy.getComponent(EnemyComponent.class);
         if (targetEnemy == null) return;
+
         HealthComponent enemyHealth = targetEnemy.getComponent(HealthComponent.class);
-        if (enemyHealth == null) return;
+        EnemyComponent enemyComp = targetEnemy.getComponent(EnemyComponent.class);
+        if (enemyHealth == null || enemyComp == null) return;
+
         TowerStats stats = towerComp.stats;
-        // Kill the main target
+
+        // Deal damage to main target
         enemyHealth.takeDamage(stats.damage);
         enemyComp.hitFlashTimer = 0.2f;
 
         if (enemyHealth.isDead) {
             EnemyUtil.killEnemy(targetEnemy, getEngine(), enemyFactory);
         }
+
+        // Start ricochet chain
         performRicochet(targetEnemy, towerComp);
 
         towerComp.resetFireTimer();
     }
 
-    private void performRicochet(Entity fromEnemy, TowerComponent towerComp) {
-        ricochetKilled.clear(); // clear previous state
+    private void performRicochet(Entity startEnemy, TowerComponent towerComp) {
         TowerStats stats = towerComp.stats;
-        int ricochetLeft = stats.ricochet;
-        if (ricochetLeft <= 0) return;
+        int ricochetsLeft = stats.ricochet;
+        if (ricochetsLeft <= 0) return;
 
-        // Start the recursive ricochet
-        recursiveRicochet(fromEnemy, towerComp, ricochetLeft);
+        Set<Entity> alreadyHit = new HashSet<>();
+        alreadyHit.add(startEnemy);
+
+        Entity currentEnemy = startEnemy;
+
+        while (ricochetsLeft > 0) {
+            Entity nextEnemy = findClosestEnemy(currentEnemy, alreadyHit);
+            if (nextEnemy == null) break;
+
+            HealthComponent nextHealth = nextEnemy.getComponent(HealthComponent.class);
+            if (nextHealth != null && !nextHealth.isDead) {
+                nextHealth.takeDamage(stats.damage);
+                EnemyComponent enemyComp = nextEnemy.getComponent(EnemyComponent.class);
+                if (enemyComp != null) {
+                    enemyComp.hitFlashTimer = 0.2f;
+                }
+
+                if (nextHealth.isDead) {
+                    EnemyUtil.killEnemy(nextEnemy, getEngine(), enemyFactory);
+                }
+            }
+
+            alreadyHit.add(nextEnemy);
+            currentEnemy = nextEnemy;
+            ricochetsLeft--;
+        }
     }
 
-    private void recursiveRicochet(Entity fromEnemy, TowerComponent towerComp, int ricochetLeft) {
-        if (ricochetLeft <= 0) return;
-
-        float ricochetRadius = 150f; // or towerComp.ricochetRadius
-        TowerStats stats = towerComp.stats;
+    private Entity findClosestEnemy(Entity fromEnemy, Set<Entity> excludedEnemies) {
         PositionComponent fromPos = fromEnemy.getComponent(PositionComponent.class);
         SpriteComponent fromSprite = fromEnemy.getComponent(SpriteComponent.class);
-        if (fromPos == null || fromSprite == null) return;
+        if (fromPos == null || fromSprite == null) return null;
 
-        Vector2 origin = calculateCenter(fromPos, fromSprite);
+        Vector2 fromCenter = calculateCenter(fromPos, fromSprite);
+        float ricochetRadius = 150f;
+
+        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(
+            Family.all(PositionComponent.class, SpriteComponent.class, HealthComponent.class,
+                EnemyComponent.class, HitboxComponent.class).get()
+        );
 
         Entity closest = null;
         float closestDist = Float.MAX_VALUE;
 
-        ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(Family.all(
-            PositionComponent.class, SpriteComponent.class, HealthComponent.class,
-            EnemyComponent.class, HitboxComponent.class).get());
-
         for (Entity enemy : enemies) {
-            if (enemy == fromEnemy || ricochetKilled.contains(enemy)) continue; // Skip already processed enemies
+            if (excludedEnemies.contains(enemy)) continue;
 
-            PositionComponent pos = enemy.getComponent(PositionComponent.class);
-            SpriteComponent sprite = enemy.getComponent(SpriteComponent.class);
-            HealthComponent health = enemy.getComponent(HealthComponent.class);
-            HitboxComponent hitbox = enemy.getComponent(HitboxComponent.class);
-            if (pos == null || sprite == null || health == null || hitbox == null) continue;
+            PositionComponent enemyPos = enemy.getComponent(PositionComponent.class);
+            SpriteComponent enemySprite = enemy.getComponent(SpriteComponent.class);
+            HealthComponent enemyHealth = enemy.getComponent(HealthComponent.class);
+            HitboxComponent enemyHitbox = enemy.getComponent(HitboxComponent.class);
 
-            // Skip dead enemies, but don't remove them from the game yet
-            if (health.isDead && ricochetKilled.contains(enemy)) continue;
+            if (enemyPos == null || enemySprite == null || enemyHealth == null || enemyHitbox == null) continue;
+            if (enemyHealth.isDead) continue; // Only alive enemies
 
-            Vector2 enemyCenter = calculateCenter(pos, sprite);
-            float distance = origin.dst(enemyCenter);
+            Vector2 enemyCenter = calculateCenter(enemyPos, enemySprite);
+            float distance = fromCenter.dst(enemyCenter);
 
-            if (distance <= ricochetRadius + hitbox.radius && distance < closestDist) {
+            if (distance <= ricochetRadius + enemyHitbox.radius && distance < closestDist) {
                 closest = enemy;
                 closestDist = distance;
             }
         }
 
-        if (closest != null) {
-            // Ricochet hit an enemy, apply damage
-            HealthComponent targetHealth = closest.getComponent(HealthComponent.class);
-            targetHealth.takeDamage(stats.damage);
-
-            // If the enemy is dead, add it to ricochetKilled (don't remove it yet)
-            if (targetHealth.isDead && !ricochetKilled.contains(closest)) {
-                EnemyUtil.killEnemy(closest,getEngine(),enemyFactory);
-            }
-
-            // Recursively ricochet to the next closest enemy, even if this one is dead
-            recursiveRicochet(closest, towerComp, ricochetLeft - 1);
-        } else {
-            // No more targets in range, stop the ricochet
-            ricochetLeft = 0;
-        }
+        return closest;
     }
 
 

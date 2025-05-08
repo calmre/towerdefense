@@ -21,21 +21,15 @@ public class SlownessAndPoisonSystem extends EntitySystem {
     }
 
     @Override
-    public void addedToEngine(Engine engine) {
-        entities = engine.getEntitiesFor(Family.all(VelocityComponent.class)
-            .one(SlownessComponent.class, PoisonComponent.class).get());
-    }
-
-    @Override
     public void update(float deltaTime) {
 
         // Freshly query matching entities every frame:
         ImmutableArray<Entity> currentEntities = getEngine().getEntitiesFor(
             Family.all(VelocityComponent.class)
                 .one(SlownessComponent.class, PoisonComponent.class)
-                .get());
-
-        Gdx.app.log("SlownessSystem", "Processing " + currentEntities.size() + " entities.");
+                .get()
+        );
+       // Gdx.app.log("SlownessSystem", "Processing " + currentEntities.size() + " entities.");
 
         for (Entity e : currentEntities) {
 
@@ -43,6 +37,8 @@ public class SlownessAndPoisonSystem extends EntitySystem {
             PoisonComponent poison = e.getComponent(PoisonComponent.class);
             VelocityComponent vel = e.getComponent(VelocityComponent.class);
             EnemyComponent ec = e.getComponent(EnemyComponent.class);
+
+
 
             float originalSpeed = vel.originalSpeed;
 
@@ -66,10 +62,15 @@ public class SlownessAndPoisonSystem extends EntitySystem {
                     hp.takeDamage(poison.dot);
                     ec.hitFlashTimer = 0.2f;
                     poison.resetTimer();
+                    if(hp.isDead){
+                        EnemyUtil.killEnemy(e,getEngine(),enemyFactory);
+                    }
                 }
             }
 
         }
+
     }
+
 
 }

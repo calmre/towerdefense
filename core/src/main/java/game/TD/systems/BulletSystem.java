@@ -142,6 +142,8 @@ public class BulletSystem extends EntitySystem {
             bulletComponent.damage = 0;
         }
 
+        Gdx.app.log("CollisionCheck","bullet shot by "+towerComp.type+" and hit an enemy!");
+
         switch (towerComp.type) {
             case BASIC:
                 enemyHp.takeDamage(bulletComponent.damage);
@@ -269,7 +271,7 @@ public class BulletSystem extends EntitySystem {
                     if (isFlying && !stats.canShootAir) {
                         continue; // Skip if tower can't shoot air units
                     }
-                    applySlowAndPosion(enemy,slowMult,duration,poisonDmg,interval);
+                    applySlowAndPoison(enemy,slowMult,duration,poisonDmg,interval);
                 }
             }
         }
@@ -282,36 +284,50 @@ public class BulletSystem extends EntitySystem {
         getEngine().addEntity(explosion);
     }
 
-    private void applySlowAndPosion(Entity enemy, float slowMul, float duration, int dotDmg, float dotInterval) {
-
+    private void applySlowAndPoison(Entity enemy, float slowMul, float duration, int dotDmg, float dotInterval) {
         SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
         PoisonComponent poison = enemy.getComponent(PoisonComponent.class);
 
+        Gdx.app.log("ApplySlow", "Applying slow to enemy: " + enemy);
+
+        // Handle SLOW
         if (slow == null) {
             slow = new SlownessComponent(slowMul, duration);
             enemy.add(slow);
         } else {
-            slow.duration = duration;
-            slow.slowMultiplier = slowMul;
-            slow.timer = 0;
+            // Only update slow if stronger
+            if (slowMul < slow.slowMultiplier) {
+                slow.slowMultiplier = slowMul;
+                slow.timer = 0; // reset if stronger slow
+            }
+            if (duration > slow.duration) {
+                slow.duration = duration;
+            }
         }
 
-        if (poison == null) {
-            poison = new PoisonComponent(dotDmg, duration, dotInterval);
-            enemy.add(poison);
-        } else {
-            boolean strongerPoison = dotDmg > poison.dot;
-            boolean fasterTick = dotInterval < poison.interval;
+        // Handle POISON
+        if (dotDmg > 0 && dotInterval > 0) {
+            if (poison == null) {
+                poison = new PoisonComponent(dotDmg, duration, dotInterval);
+                enemy.add(poison);
+            } else {
+                boolean strongerPoison = dotDmg > poison.dot;
+                boolean fasterTick = dotInterval < poison.interval;
 
-            if (strongerPoison || fasterTick) {
-                poison.dot = dotDmg;
-                poison.interval = dotInterval;
-                poison.timer = 0;
+                if (strongerPoison || fasterTick) {
+                    poison.dot = dotDmg;
+                    poison.interval = dotInterval;
+                    poison.timer = 0; // reset timer ONLY if stronger poison
+                }
+                poison.duration = Math.max(poison.duration, duration);
             }
-
-            poison.duration = duration;
+        } else {
+            if (poison != null) {
+                enemy.remove(PoisonComponent.class);
+            }
         }
     }
+
 
     public void setCamera(Camera camera){
         this.camera = camera;

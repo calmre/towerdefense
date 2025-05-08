@@ -39,7 +39,6 @@ public class WaypointSystem extends EntitySystem {
             SpriteComponent spriteComp = spriteMapper.get(entity);
             HealthComponent hc = healthMapper.get(entity);
 
-            velocity.speed = velocity.originalSpeed;
 
 
             Sprite sprite = spriteComp.sprite;
@@ -87,6 +86,7 @@ public class WaypointSystem extends EntitySystem {
                     enemyFactory.freeEnemy(entity);
                 }
             }
+
         }
 
     }

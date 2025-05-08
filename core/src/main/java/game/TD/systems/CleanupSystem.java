@@ -18,17 +18,20 @@ public class CleanupSystem extends EntitySystem {
         this.enemyFactory = factory;
     }
 
+    @Override
     public void update(float deltaTime) {
         ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(
-            Family.all(HealthComponent.class, EnemyComponent.class).get());
+            Family.all(HealthComponent.class, EnemyComponent.class).get()
+        );
 
         for (Entity enemy : enemies) {
-            enemy.remove(SlownessComponent.class);
-            enemy.remove(PoisonComponent.class);
             HealthComponent hp = enemy.getComponent(HealthComponent.class);
             if (hp != null && hp.markedForRemoval) {
 
-                // Only remove once
+                // ✅ NOW safe to clean debuffs
+                enemy.remove(SlownessComponent.class);
+                enemy.remove(PoisonComponent.class);
+
                 if (getEngine().getEntities().contains(enemy, true)) {
                     Gdx.app.log("[CleanupSystem]", "Removing enemy: " + enemy);
                     getEngine().removeEntity(enemy);
@@ -36,10 +39,10 @@ public class CleanupSystem extends EntitySystem {
 
                 enemyFactory.freeEnemy(enemy);
 
-                // 👇 VERY IMPORTANT: clear marker to avoid repeat freeing!
                 hp.markedForRemoval = false;
             }
         }
     }
+
 
 }

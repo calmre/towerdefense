@@ -70,8 +70,11 @@ public class BulletFactory {
             return; // Abort freeing — let CleanupSystem or next frame handle it.
         }
 
-        bullet.getComponent(BulletComponent.class).lastEnemyHit = null;
+        BulletComponent bulletComp = bullet.getComponent(BulletComponent.class);
+        bulletComp.lastEnemyHit = null;
+        bulletComp.towerEntity = null; // <-- RESET THIS TOO
         bulletPool.free(bullet);
+
     }
 
 
@@ -100,9 +103,6 @@ public class BulletFactory {
         bulletComp.ricochetCount = stats.ricochet;
 
         bulletComp.lastEnemyHit = null; // reset to prevent duplicate hit blocking
-
-        // CRITICAL: Make sure to set the tower that fired this bullet!
-        bulletComp.towerEntity = stats.ownerTowerEntity; // ← assuming you track this when shooting!
 
         SpriteComponent spriteComp = bullet.getComponent(SpriteComponent.class);
         spriteComp.sprite.setRotation(direction.angleDeg() - 90);

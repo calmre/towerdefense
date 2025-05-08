@@ -31,7 +31,7 @@ public class RenderSystem extends EntitySystem {
     private Texture beamTexture;
     private ShapeRenderer shapeRenderer;
     private OrthogonalTiledMapRenderer mapRenderer;
-    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,highlights,drones;
+    private ImmutableArray<Entity> renderEntities, towerEntities, explosions, enemyEntities, lasers, bullets,highlights,drones,circles;
     private TowerPreviewHandler towerPreviewHandler;
     private TiledMapTileLayer currentVisibleLayer;
     private MapManager mapManager;
@@ -82,7 +82,7 @@ public class RenderSystem extends EntitySystem {
 
 
         if (towerPreviewHandler.hasPreview()) {
-            towerPreviewHandler.render(batch);
+            towerPreviewHandler.render(batch,shapeRenderer);
         }
         batch.end();
 
@@ -93,6 +93,7 @@ public class RenderSystem extends EntitySystem {
 
         for (Entity enemy : enemyEntities) {
             if (!getEngine().getEntities().contains(enemy, true)) continue;  // SKIP removed enemies
+            Gdx.app.log("RenderEnemy", "Rendering enemy: " + enemy);
 
 
             PositionComponent position = enemy.getComponent(PositionComponent.class);
@@ -106,12 +107,16 @@ public class RenderSystem extends EntitySystem {
             }
             Color newColor = Color.WHITE;  // Default color
 
+            Gdx.app.log("is it null", String.valueOf((enemy.getComponent(SlownessComponent.class)==null)));
+
             if (enemyComp.hitFlashTimer > 0) {
                 newColor = Color.RED;
                 enemyComp.hitFlashTimer -= deltaTime;
-            } else if (slow != null && slow.duration > 0) {
+            } else if (slow != null) {
+                Gdx.app.log("is it slowing","yes");
                 newColor = new Color(0.6f, 0.8f, 1f, 1f);  // Pastel blue
             }
+
             spriteComponent.sprite.setColor(newColor);
 
         }
@@ -214,9 +219,8 @@ public class RenderSystem extends EntitySystem {
 
             PositionComponent position = tower.getComponent(PositionComponent.class);
             TowerComponent tc = tower.getComponent(TowerComponent.class);
-            float range = TowerUpgradeTable.getStats(tc.type,tc.level).range;
+            float range = tc.stats.range;
             if(tower.getComponent(SelectedTowerComponent.class) != null){
-                Gdx.app.log("", String.valueOf(tc.range));
                 shapeRenderer.setColor(0, 0, 1, 0.1f);
                 shapeRenderer.circle(position.center.x, position.center.y, range);
                 if(tc.type == TowerType.DEPLOYER){
@@ -242,12 +246,7 @@ public class RenderSystem extends EntitySystem {
         //renderTowerRange();
         //renderHitbox();
         //renderTestBox(); // CHECK PLACEMENT FOR DRONES
-        //renderCircle();
         batch.end();
-
-    }
-
-    private void renderTowerRange(){
 
     }
 
@@ -383,11 +382,10 @@ public class RenderSystem extends EntitySystem {
         }
         if(waveManager.isWaveComplete()){
             switch(waveManager.getCurrentWave()){
-                /*case 0:
+                case 5:
                     mapManager.setVisibleLayer("Tile Layer 2");
-                    //ANIM
-                    break;*/
-                case 0:
+                    break;
+                case 20:
                     mapManager.setVisibleLayer("Tile Layer 3");
 
                     break;

@@ -110,7 +110,7 @@ public class TowerStats {
         this.interval = interval;
         this.duration = duration;
         this.canShootAir = false;
-
+        this.damage = 0;
     }
 
     //FOR BASIC DEPLOYER

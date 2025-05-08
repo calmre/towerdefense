@@ -2,13 +2,16 @@ package game.TD;
 
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import game.TD.components.*;
@@ -43,9 +46,6 @@ public class TowerPreviewHandler implements InputProcessor {
 
     public void init(Engine engine) {
         this.engine = engine;
-        circleEntity = new Entity();
-        circleEntity.add(new ShapeComponent(position.cpy(), radius));
-        engine.addEntity(circleEntity);
     }
 
     public void setTowerType(TowerType towerType) {
@@ -82,23 +82,28 @@ public class TowerPreviewHandler implements InputProcessor {
             !buildZoneManager.isCollidingWithTower(position.x, position.y, radius);
         previewSprite.setColor(buildable ? 0f : 1f, buildable ? 1f : 0f, 0f, 0.5f); // green or red
 
-        if (circleEntity != null) {
-
-            ShapeComponent circle = circleEntity.getComponent(ShapeComponent.class);
-            if (circle != null) {
-                circle.center.set(position);
-                circle.radius = radius;
-                circle.range = stats.range;
-            }
-
-        }
     }
 
-    public void render(SpriteBatch batch) {
+    public void render(SpriteBatch batch, ShapeRenderer shapeRenderer) {
         if (visible && previewSprite != null) {
             previewSprite.draw(batch);
+
+
+            batch.end();  // ShapeRenderer can't draw while SpriteBatch is drawing
+
+            shapeRenderer.setProjectionMatrix(camera.combined);
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapeRenderer.setColor(0f, 0f, 1f, 0.1f);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.circle(position.x, position.y, TowerUpgradeTable.getStats(currentTowerType, 1).range);
+            shapeRenderer.end();
+            Gdx.gl.glDisable(GL20.GL_BLEND);
+
+            batch.begin();
         }
     }
+
 
     public boolean hasPreview() {
         return visible && previewSprite != null;
@@ -109,13 +114,6 @@ public class TowerPreviewHandler implements InputProcessor {
         return position;
     }
 
-    public boolean isVisible() {
-        return visible;
-    }
-
-    public TowerType getCurrentTowerType() {
-        return currentTowerType;
-    }
 
     @Override
     public boolean keyDown(int keycode) {
