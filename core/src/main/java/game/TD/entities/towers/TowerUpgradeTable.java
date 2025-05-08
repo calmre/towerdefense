@@ -11,7 +11,7 @@ public class TowerUpgradeTable {
         Map<Integer, TowerStats> basicLevels = new HashMap<>();
         basicLevels.put(1, new TowerStats(450,300, 1.25f, 1, 2,1,false));
         basicLevels.put(2, new TowerStats(1125,325, 1.0f, 2, 3,2,true));
-        basicLevels.put(3, new TowerStats(3000,350, 0.75f, 4, 4,3,true));
+        basicLevels.put(3, new TowerStats(4000,350, 0.75f, 4, 4,3,true));
         basicLevels.put(4, new TowerStats(21900,400, 0.5f, 6, 5,4,true));
 
         upgradeStats.put(TowerType.BASIC, basicLevels);
@@ -43,7 +43,7 @@ public class TowerUpgradeTable {
         laserLevels.put(1, new TowerStats(750,400, 1.75f, 1));
         laserLevels.put(2, new TowerStats(1600,420, 1.5f, 3));
         laserLevels.put(3, new TowerStats(5000,480, 0.9f, 4));
-        laserLevels.put(4, new TowerStats(21000,520, 0.6f, 6));
+        laserLevels.put(4, new TowerStats(22500,520, 0.6f, 6));
 
         upgradeStats.put(TowerType.LASER, laserLevels);
 
