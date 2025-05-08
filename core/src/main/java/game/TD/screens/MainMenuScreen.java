@@ -55,9 +55,9 @@ public class MainMenuScreen implements Screen {
         playButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
 
 
-        TextButton settingsButton = new TextButton("Settings", skin);
-        settingsButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
-        settingsButton.getLabel().setFontScale(2f); // Olive drab
+        TextButton almanacButton = new TextButton("Battle Almanac", skin);
+        almanacButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
+        almanacButton.getLabel().setFontScale(2f); // Olive drab
 
         TextButton exitButton = new TextButton("Exit", skin);
         exitButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
@@ -72,10 +72,10 @@ public class MainMenuScreen implements Screen {
         });
 
 
-        settingsButton.addListener(new ChangeListener() {
+        almanacButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Settings screen logic here
+            	game.setScreen(new EnemyInfoScreen(game));
             }
         });
 
@@ -94,6 +94,7 @@ public class MainMenuScreen implements Screen {
 
         table.add(title).padBottom(40).row();
         table.add(playButton).width(400).height(100).pad(10).row();
+        table.add(almanacButton).width(400).height(100).pad(10).row();
         table.add(exitButton).width(400).height(100).pad(10).row();
 
         stage.addActor(table);
