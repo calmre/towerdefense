@@ -14,7 +14,6 @@ public class WaypointLoader {
 
         MapLayer layer = map.getLayers().get(layerName);
         if (layer == null) {
-            System.err.println("Waypoint layer '" + layerName + "' not found in the map.");
             return waypoints;
         }
 

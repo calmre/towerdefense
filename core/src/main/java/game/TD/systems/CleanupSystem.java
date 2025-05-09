@@ -33,7 +33,6 @@ public class CleanupSystem extends EntitySystem {
                 enemy.remove(PoisonComponent.class);
 
                 if (getEngine().getEntities().contains(enemy, true)) {
-                    Gdx.app.log("[CleanupSystem]", "Removing enemy: " + enemy);
                     getEngine().removeEntity(enemy);
                 }
 

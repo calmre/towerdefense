@@ -34,8 +34,6 @@ public class BuffSystem extends EntitySystem {
             TowerComponent towerComp = tm.get(regularTower);
             PositionComponent towerPos = pm.get(regularTower);
 
-            // ✅ Always start from the latest stats for the current level
-
             float intervalCheck = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).interval;
 
             TowerStats baseStats = TowerUpgradeTable.getStats(towerComp.type, towerComp.level).copy();
@@ -47,7 +45,6 @@ public class BuffSystem extends EntitySystem {
             boolean canShootAir = baseStats.canShootAir;
             boolean canShootTank = baseStats.canShootTank;
 
-            // ✅ Find the highest level buff tower in range
             Entity strongestBuffTower = null;
             int highestLevel = -1;
 
@@ -75,10 +72,8 @@ public class BuffSystem extends EntitySystem {
                 canShootTank |= buffStats.canShootTank;
             }
 
-            // ✅ Clamp range multiplier
             totalRangeMultiplier = Math.min(totalRangeMultiplier, 2.0f);
 
-            // ✅ Apply buffs to the base stats
             baseStats.range *= totalRangeMultiplier;
 
             if (towerComp.type == TowerType.BOMBER || towerComp.type == TowerType.AOE) {
@@ -94,14 +89,6 @@ public class BuffSystem extends EntitySystem {
 
             baseStats.canShootAir = canShootAir;
             baseStats.canShootTank = canShootTank;
-
-            // ✅ Finally, assign the fully buffed stats
-
-           // if (towerComp.type == TowerType.SLOW) {
-            //    Gdx.app.log("Buffed Poison Tower Stats",
-            //        "poisonDmg=" + baseStats.poisonDmg +
-            //            ", interval=" + baseStats.interval);
-           // }
 
             towerComp.stats = baseStats;
             towerComp.isBuffed = strongestBuffTower != null;

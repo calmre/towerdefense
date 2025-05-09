@@ -297,7 +297,7 @@ public class UIManager {
         rightPanel.row();
         rightPanel.add(towerScrollPane).width(130).height(600).top().right();
 
-
+        previewTowerBoxes(pc);
 
         uiStage.addActor(rightPanel);
         //Right Panel END
@@ -413,7 +413,6 @@ public class UIManager {
         pauseDialog.setMovable(false); // Optional: don't let user drag it
 
 
-
         pauseDialog.text("What would you like to do?");
 
         pauseDialog.button("Go Home", "home");
@@ -433,6 +432,8 @@ public class UIManager {
             protected void result(Object object) {
                 if (object.equals("home")) {
                     requestGoHome = true;
+                }else if(object.equals("retry")){
+                    requestRetry = true;
                 }
             }
         };
@@ -454,6 +455,7 @@ public class UIManager {
         winDialog.text("EDI IKAW NA!!");
 
         winDialog.button("Go Home", "home");
+        winDialog.button("Retry","retry");
 
         winDialog.show(uiStage); // stage = your UI Stage
         Gdx.input.setInputProcessor(uiStage);

@@ -56,21 +56,11 @@ public class EnemyFactory {
         Entity enemy = enemyPool.obtain();
         resetEnemy(enemy, wave, enemyType, path);
 
-        if (engine.getEntities().contains(enemy, true)) {
-            Gdx.app.error("EnemyFactory", "OBTAINED ENEMY STILL IN ENGINE: " + enemy);
-        } else {
-            Gdx.app.log("EnemyFactory", "Obtained clean enemy: " + enemy);
-        }
         return enemy;
     }
 
     // 3️⃣ Public method to free an enemy back to the pool
     public void freeEnemy(Entity enemy) {
-        if (engine.getEntities().contains(enemy, true)) {
-            Gdx.app.error("EnemyFactory", "WARNING: freeing enemy that is still registered in the engine! " + enemy);
-        } else {
-            Gdx.app.log("EnemyFactory", "Freeing a CLEAN enemy: " + enemy);
-        }
         enemyPool.free(enemy);
     }
 

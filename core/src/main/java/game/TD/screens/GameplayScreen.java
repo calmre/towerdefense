@@ -207,6 +207,7 @@ public class GameplayScreen implements Screen {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && waveManager.isWaveComplete()) {
             waveManager.startNextWave();
+            uiManager.waveNo.setText("Wave : " + waveManager.getCurrentWave() + "/" + waveManager.getWaveSize());
         }
 
         if(uiManager.isRequestGoHome()){

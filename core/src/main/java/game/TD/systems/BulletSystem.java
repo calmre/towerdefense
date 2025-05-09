@@ -142,8 +142,6 @@ public class BulletSystem extends EntitySystem {
             bulletComponent.damage = 0;
         }
 
-        Gdx.app.log("CollisionCheck","bullet shot by "+towerComp.type+" and hit an enemy!");
-
         switch (towerComp.type) {
             case BASIC:
                 enemyHp.takeDamage(bulletComponent.damage);
@@ -288,8 +286,6 @@ public class BulletSystem extends EntitySystem {
         SlownessComponent slow = enemy.getComponent(SlownessComponent.class);
         PoisonComponent poison = enemy.getComponent(PoisonComponent.class);
 
-        Gdx.app.log("ApplySlow", "Applying slow to enemy: " + enemy);
-
         // Handle SLOW
         if (slow == null) {
             slow = new SlownessComponent(slowMul, duration);
@@ -328,12 +324,9 @@ public class BulletSystem extends EntitySystem {
         }
     }
 
-
     public void setCamera(Camera camera){
         this.camera = camera;
     }
-
-
 
 }
 

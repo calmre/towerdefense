@@ -18,7 +18,6 @@ public class DroneFactory {
         this.placementSystem = placementSystem;
     }
         public Entity createDrone(Entity towerEntity, float x, float y) {
-            Gdx.app.log("EntityAddDebug", "Trying to add entity: drone");
 
             Entity drone = new Entity();
             Texture droneTexture = new Texture("towers/torso_01.png");

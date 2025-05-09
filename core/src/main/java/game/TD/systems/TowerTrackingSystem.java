@@ -94,31 +94,6 @@ public class TowerTrackingSystem extends EntitySystem {
 
         towerComp.setTargetEnemy(target);
 
-        /*if (target != null) {
-            PositionComponent enemyPos = target.getComponent(PositionComponent.class);
-            SpriteComponent enemySprite = target.getComponent(SpriteComponent.class);
-            WaypointComponent waypointComp = target.getComponent(WaypointComponent.class);
-
-
-            // Create new highlight only if one doesn't already exist
-            if (towerComp.previousHighlight == null) {
-                Entity highlight = new Entity();
-                highlight.add(new HighlightComponent(enemyPos.position, enemySprite.sprite));
-                engine.addEntity(highlight);
-                towerComp.previousHighlight = highlight;
-            } else {
-                // Update existing highlight’s position (optional, if needed)
-                HighlightComponent hc = towerComp.previousHighlight.getComponent(HighlightComponent.class);
-                if (hc != null) {
-                    hc.position = enemyPos.position;
-                    hc.sprite = enemySprite.sprite;
-                }
-            }
-
-            //System.out.println("Tower targeting enemy at: " + enemyPos.position);
-        } else {
-            //System.out.println("No enemy in range for this tower.");
-        }*/
     }
 
 

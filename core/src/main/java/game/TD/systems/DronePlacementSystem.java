@@ -55,7 +55,6 @@ public class DronePlacementSystem extends IteratingSystem {
             activeDronePositions.add(bestPosition);
             dmc.droneGrid.add(bestPosition); // Update this tower's grid
         }else{
-            Gdx.app.log("DronePlacement", "No valid position found. Refreshing all drone positions...");
             refreshDronePositions(entity);
 
         }
@@ -341,10 +340,7 @@ public class DronePlacementSystem extends IteratingSystem {
             if (bestPosition != null) {
                 dmc.droneGrid.add(bestPosition);
                 activeDronePositions.add(bestPosition);
-                // TODO: Actually spawn the drone at this position
-                // You probably have a DroneFactory or similar
             } else {
-                Gdx.app.log("DronePlacement", "Could not find enough valid positions for all drones.");
                 break; // Stop trying
             }
         }

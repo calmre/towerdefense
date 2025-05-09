@@ -74,7 +74,6 @@ public class DroneMakerSystem extends IteratingSystem {
             }
 
             Entity drone = droneFactory.createDrone(tower, spawnPos.x, spawnPos.y);
-            Gdx.app.log("DroneFactory","Made drone no. "+(slotIndex+1));
             getEngine().addEntity(drone);
 
             // Update tracking
@@ -92,13 +91,11 @@ public class DroneMakerSystem extends IteratingSystem {
                                          DroneMakerComponent dmc) {
         // Check range
         if (towerPos.dst(spawnPos) > towerRange) {
-            System.out.println("out of range");
             return false;
         }
 
         // Check tower collision
         if (towerPos.dst(spawnPos) < TOWER_SPACE_RADIUS) {
-            System.out.println("within the tower");
             return false;
         }
 
@@ -107,8 +104,6 @@ public class DroneMakerSystem extends IteratingSystem {
             if (existingDrone != null) {
                 PositionComponent existingPos = existingDrone.getComponent(PositionComponent.class);
                 if (existingPos != null && existingPos.position.dst(spawnPos) < DRONE_RADIUS * 2) {
-                    System.out.println("colliding with drones");
-
                     return false;
                 }
             }

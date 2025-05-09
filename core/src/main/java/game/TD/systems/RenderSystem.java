@@ -93,8 +93,6 @@ public class RenderSystem extends EntitySystem {
 
         for (Entity enemy : enemyEntities) {
             if (!getEngine().getEntities().contains(enemy, true)) continue;  // SKIP removed enemies
-            Gdx.app.log("RenderEnemy", "Rendering enemy: " + enemy);
-
 
             PositionComponent position = enemy.getComponent(PositionComponent.class);
             SpriteComponent spriteComponent = enemy.getComponent(SpriteComponent.class);
@@ -107,13 +105,10 @@ public class RenderSystem extends EntitySystem {
             }
             Color newColor = Color.WHITE;  // Default color
 
-            Gdx.app.log("is it null", String.valueOf((enemy.getComponent(SlownessComponent.class)==null)));
-
             if (enemyComp.hitFlashTimer > 0) {
                 newColor = Color.RED;
                 enemyComp.hitFlashTimer -= deltaTime;
             } else if (slow != null) {
-                Gdx.app.log("is it slowing","yes");
                 newColor = new Color(0.6f, 0.8f, 1f, 1f);  // Pastel blue
             }
 
@@ -256,14 +251,6 @@ public class RenderSystem extends EntitySystem {
         updateExplosionsAndLasers(deltaTime);
         renderLasers();
         renderEffects();
-
-        // Now, handle rendering additional effects like zoomed rectangle, tower range, etc.
-        batch.begin();
-        //renderCandidates();
-        //renderTowerRange();
-        //renderHitbox();
-        //renderTestBox(); // CHECK PLACEMENT FOR DRONES
-        batch.end();
 
     }
 
@@ -419,30 +406,6 @@ public class RenderSystem extends EntitySystem {
         mapRenderer.setView(camera);
         mapRenderer.render(); // This will only render visible layers
     }
-
-    /*private void renderHighlights(){
-
-        batch.setShader(shader);
-
-        for(Entity tower : towerEntities){
-            HighlightComponent hc = tower.getComponent(HighlightComponent.class);
-            SpriteComponent sc = tower.getComponent(SpriteComponent.class);
-            Sprite sprite = sc.sprite;
-
-            if (hc != null) {
-                Gdx.app.log("","highlighting");
-                shader.setUniformf("u_hoverColor", hc.highlightColor);
-                shader.setUniformi("u_highlight", 1);
-                shader.setUniformf("u_thickness", hc.thickness);
-            } else {
-                Gdx.app.log("hc is","null");
-                shader.setUniformi("u_highlight", 0);
-            }
-            sprite.draw(batch);
-        }
-        batch.setShader(null);
-    }*/
-
 
 
     @Override

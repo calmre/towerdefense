@@ -27,8 +27,6 @@ public class BulletFactory {
     }
 
     private Entity createNewBullet() {
-        Gdx.app.log("EntityAddDebug", "Trying to add entity: bullet");
-
 
         Entity bullet = new Entity();
 
@@ -48,17 +46,9 @@ public class BulletFactory {
 
     public Entity obtainBullet(float x, float y, float speed, Vector2 direction, TowerStats stats, int shotID) {
 
-
-
         Entity bullet = bulletPool.obtain();
         bullet.getComponent(BulletComponent.class).lastEnemyHit = null;
         resetBullet(bullet, x, y, speed, direction, stats, shotID);
-
-
-        if (engine.getEntities().contains(bullet, true)) {
-            Gdx.app.error("BulletFactory", "Trying to add a bullet already registered in the engine!");
-            throw new IllegalStateException("Duplicate bullet entity add!");
-        }
 
         return bullet;
     }
@@ -66,7 +56,6 @@ public class BulletFactory {
     public void freeBullet(Entity bullet) {
         // Only free if the bullet is FULLY removed from engine
         if (engine.getEntities().contains(bullet, true)) {
-            Gdx.app.error("BulletFactory", "Trying to free bullet still in engine! Delaying free.");
             return; // Abort freeing — let CleanupSystem or next frame handle it.
         }
 

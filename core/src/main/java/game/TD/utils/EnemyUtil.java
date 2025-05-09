@@ -34,8 +34,6 @@ public class EnemyUtil {
             playerSystem.onEnemyDeath(new EnemyDeathEvent(ec.type, ec.type.gold));
 
         }
-
-        Gdx.app.log("EnemyUtil", "Enemy marked for removal: " + enemy);
     }
 
 }

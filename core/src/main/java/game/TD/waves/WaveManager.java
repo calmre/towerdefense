@@ -95,7 +95,6 @@ public class WaveManager {
         if (!engine.getEntities().contains(enemy, true)) {
             engine.addEntity(enemy);
         } else {
-            Gdx.app.error("WaveManager", "Enemy already registered: " + enemy);
             throw new IllegalStateException("Duplicate enemy add!");
         }
     }
