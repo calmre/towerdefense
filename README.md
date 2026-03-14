@@ -41,6 +41,6 @@ For example, `core:clean` removes `build` folder only from the `core` project.
 
 Get the latest version here:
 
-https://github.com/yourname/yourrepo/releases
+https://github.com/calmre/towerdefense/releases
 
 
