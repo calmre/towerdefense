@@ -63,6 +63,10 @@ public class MainMenuScreen implements Screen {
         exitButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
         exitButton.getLabel().setFontScale(2f); // Olive drab
 
+        TextButton testGameButton = new TextButton("TestGame", skin);
+        testGameButton.getLabel().setColor(Color.valueOf("#6B8E23")); // Olive drab
+        testGameButton.getLabel().setFontScale(2f); // Olive drab
+
         // Button listeners
         playButton.addListener(new ChangeListener() {
             @Override
@@ -87,6 +91,15 @@ public class MainMenuScreen implements Screen {
             }
         });
 
+        testGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.setScreen(new NewGameScreen(game)); 
+            }
+        });
+
+
+
         // Layout UI
         Table table = new Table();
         table.setFillParent(true);
@@ -96,6 +109,7 @@ public class MainMenuScreen implements Screen {
         table.add(playButton).width(400).height(100).pad(10).row();
         table.add(almanacButton).width(400).height(100).pad(10).row();
         table.add(exitButton).width(400).height(100).pad(10).row();
+        table.add(testGameButton).width(400).height(100).pad(10).row();
 
         stage.addActor(table);
     }
